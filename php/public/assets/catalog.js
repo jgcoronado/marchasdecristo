@@ -89,7 +89,7 @@
             iframe.title = 'Reproductor de vídeo de YouTube';
             iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
             iframe.setAttribute('allowfullscreen', '');
-            embed.innerHTML = '';
+            embed.replaceChildren();
             embed.appendChild(iframe);
         });
     }
@@ -115,7 +115,7 @@
 
         function close() {
             panel.hidden = true;
-            panel.innerHTML = '';
+            panel.replaceChildren();
             input.setAttribute('aria-expanded', 'false');
             input.removeAttribute('aria-activedescendant');
             items = []; active = -1;
@@ -134,7 +134,7 @@
         }
 
         function render(data) {
-            panel.innerHTML = '';
+            panel.replaceChildren();
             items = []; active = -1;
             var grupos = (data && data.grupos) || {};
             var n = 0;

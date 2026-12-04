@@ -7,7 +7,7 @@
     const chosen = document.getElementById('otraBandaChosen');
     if (!search || !hidden || !suggest) return;
 
-    function closeSuggest() { suggest.hidden = true; suggest.innerHTML = ''; }
+    function closeSuggest() { suggest.hidden = true; suggest.replaceChildren(); }
 
     function setChosen(id, label) {
         hidden.value = id;
@@ -31,7 +31,7 @@
                 const data = await res.json();
                 const rows = Array.isArray(data.data) ? data.data : [];
                 if (!rows.length) { closeSuggest(); return; }
-                suggest.innerHTML = '';
+                suggest.replaceChildren();
                 rows.forEach((r) => {
                     const label = r.LABEL || ('#' + r.ID_BANDA);
                     const b = document.createElement('button');

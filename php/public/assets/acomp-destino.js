@@ -69,7 +69,7 @@
     function predictivo(form, input) {
         var box = input.parentNode.querySelector('.suggest');
         var cursor = -1;
-        var cerrar = function () { box.hidden = true; box.innerHTML = ''; cursor = -1; };
+        var cerrar = function () { box.hidden = true; box.replaceChildren(); cursor = -1; };
         var marcar = function (n) {
             var items = box.querySelectorAll('.suggest-item');
             if (!items.length) return;
@@ -103,7 +103,7 @@
             // Con un valor ya existente se ofrece todo (para cambiarlo); si no, se filtra.
             var exacta = todas.some(function (o) { return mismo(q, o.valor); });
             var lista = q === '' || exacta ? todas : todas.filter(function (o) { return slug(o.valor).indexOf(slug(q)) !== -1; });
-            box.innerHTML = '';
+            box.replaceChildren();
             cursor = -1;
             lista.forEach(function (o) {
                 item(o.valor, o.meta, 'suggest-item', function () { elegir(o.valor); });

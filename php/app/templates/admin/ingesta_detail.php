@@ -339,12 +339,12 @@ document.querySelectorAll('.sugerido-autor').forEach(function (btn) {
     if (!input || !suggest) return;
     var bandaLoc = input.dataset.bandaLocalidad || '';
 
-    function closeSuggest() { suggest.hidden = true; suggest.innerHTML = ''; }
+    function closeSuggest() { suggest.hidden = true; suggest.replaceChildren(); }
     function norm(t) { return (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
 
     function pintar(rows) {
         if (!rows.length) { closeSuggest(); return; }
-        suggest.innerHTML = '';
+        suggest.replaceChildren();
         rows.forEach(function (r) {
             var esHermandad = /hdad/i.test(r.DEDICATORIA || '');
             var label = esHermandad
@@ -457,7 +457,7 @@ document.querySelectorAll('.sugerido-autor').forEach(function (btn) {
     var audioLink    = document.getElementById('asociar_audio_link');
     if (!searchInput || !suggest) return;
 
-    function closeSuggest() { suggest.hidden = true; suggest.innerHTML = ''; }
+    function closeSuggest() { suggest.hidden = true; suggest.replaceChildren(); }
 
     function selectMarcha(row) {
         searchInput.value    = row.TITULO + (row.FECHA ? ' (' + row.FECHA + ')' : '');
@@ -497,7 +497,7 @@ document.querySelectorAll('.sugerido-autor').forEach(function (btn) {
                 var data = await res.json();
                 var rows = Array.isArray(data.data) ? data.data : [];
                 if (!rows.length) { closeSuggest(); return; }
-                suggest.innerHTML = '';
+                suggest.replaceChildren();
                 rows.forEach(function (r) {
                     var parts = [r.TITULO];
                     if (r.AUTORES)             parts.push(r.AUTORES);

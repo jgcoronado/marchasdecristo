@@ -514,7 +514,7 @@ foreach ($nomina ?? [] as $d) { foreach ($d['hermandades'] as $h) { foreach ($h[
     btnBorrar.addEventListener('click', function () {
         var seleccionados = checks().filter(function (c) { return c.checked; });
         dlgNum.textContent = seleccionados.length;
-        dlgLista.innerHTML = '';
+        dlgLista.replaceChildren();
         seleccionados.forEach(function (c) {
             var li = document.createElement('li');
             li.textContent = c.dataset.etiqueta;

@@ -40,7 +40,7 @@
     // puedan añadir un autor ya conocido sin pasar por el cuadro de búsqueda.
     window.AutorAutocomplete = { addChip, selectedIds };
 
-    function closeSuggest() { suggest.hidden = true; suggest.innerHTML = ''; }
+    function closeSuggest() { suggest.hidden = true; suggest.replaceChildren(); }
 
     let timer, controller;
     search.addEventListener('input', () => {
@@ -58,7 +58,7 @@
                 const sel = selectedIds();
                 const items = rows.filter((r) => !sel.includes(String(r.ID_AUTOR)));
                 if (!items.length) { closeSuggest(); return; }
-                suggest.innerHTML = '';
+                suggest.replaceChildren();
                 items.forEach((r) => {
                     const label = r.NOMBRE_COMPLETO || ((r.APELLIDOS || '') + ' ' + (r.NOMBRE || '')).trim();
                     const b = document.createElement('button');
@@ -93,7 +93,7 @@
    momento; editor: se usa tal cual, viaja dentro de su propuesta y el admin lo
    da de alta al revisarla, con el mismo endpoint). */
 (function () {
-    function closeSuggest(el) { el.hidden = true; el.innerHTML = ''; }
+    function closeSuggest(el) { el.hidden = true; el.replaceChildren(); }
 
     function initMunicipioPicker(root) {
         const provSel = root.querySelector('[data-municipio-provincia]');
@@ -172,7 +172,7 @@
                     );
                     const data = await res.json();
                     const items = Array.isArray(data.data) ? data.data : [];
-                    suggest.innerHTML = '';
+                    suggest.replaceChildren();
                     const hayExacta = items.some((v) => v.toLowerCase() === q.toLowerCase());
                     items.forEach((val) => {
                         addItem(val, 'suggest-item', () => {
@@ -222,7 +222,7 @@
     const clear   = document.getElementById('bandaEstrenoClear');
     if (!hidden || !search || !suggest) return;
 
-    function close() { suggest.hidden = true; suggest.innerHTML = ''; }
+    function close() { suggest.hidden = true; suggest.replaceChildren(); }
 
     // El estilo de la marcha se deduce del tipo de banda, que va como prefijo
     // del nombre breve: «AM …» → AM, «BCT …» → CCTT.
@@ -264,7 +264,7 @@
                 const data = await res.json();
                 const rows = Array.isArray(data.data) ? data.data : [];
                 if (!rows.length) { close(); return; }
-                suggest.innerHTML = '';
+                suggest.replaceChildren();
                 rows.forEach((r) => {
                     const label = r.LABEL || ('#' + r.ID_BANDA);
                     const b = document.createElement('button');
@@ -294,7 +294,7 @@
     const locInput = document.getElementById('LOCALIDAD');
     if (!input || !suggest || !locInput) return;
 
-    function close() { suggest.hidden = true; suggest.innerHTML = ''; }
+    function close() { suggest.hidden = true; suggest.replaceChildren(); }
     const noAcc = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
     const cache = {};
@@ -318,7 +318,7 @@
         const nombres = (await hermandades(localidad)).filter((n) => noAcc(n).includes(filtro));
         if (input.value !== valorPedido) return; // se siguió escribiendo
         if (!nombres.length) { close(); return; }
-        suggest.innerHTML = '';
+        suggest.replaceChildren();
         nombres.forEach((n) => {
             const b = document.createElement('button');
             b.type = 'button';
@@ -421,7 +421,7 @@
     const chosen  = document.getElementById('contratoBandaChosen');
     if (!search || !hidden || !suggest) return;
 
-    function close() { suggest.hidden = true; suggest.innerHTML = ''; }
+    function close() { suggest.hidden = true; suggest.replaceChildren(); }
 
     function setChosen(id, label) {
         hidden.value = id;
@@ -446,7 +446,7 @@
                 const data = await res.json();
                 const rows = Array.isArray(data.data) ? data.data : [];
                 if (!rows.length) { close(); return; }
-                suggest.innerHTML = '';
+                suggest.replaceChildren();
                 rows.forEach((r) => {
                     const label = r.LABEL || ('#' + r.ID_BANDA);
                     const b = document.createElement('button');
@@ -477,7 +477,7 @@
 
     function closeSuggest(row) {
         const suggest = row.querySelector('[data-banda-edit-suggest]');
-        if (suggest) { suggest.hidden = true; suggest.innerHTML = ''; }
+        if (suggest) { suggest.hidden = true; suggest.replaceChildren(); }
     }
 
     function abrir(row) {
@@ -524,7 +524,7 @@
                 const data = await res.json();
                 const rows = Array.isArray(data.data) ? data.data : [];
                 if (!rows.length) { closeSuggest(row); return; }
-                suggest.innerHTML = '';
+                suggest.replaceChildren();
                 rows.forEach((r) => {
                     const label = r.LABEL || ('#' + r.ID_BANDA);
                     const b = document.createElement('button');

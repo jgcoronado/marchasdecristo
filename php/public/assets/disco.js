@@ -16,7 +16,7 @@
     function autocompletar(o) {
         if (!o.input || !o.hidden || !o.panel) return;
 
-        function cerrar() { o.panel.hidden = true; o.panel.innerHTML = ''; }
+        function cerrar() { o.panel.hidden = true; o.panel.replaceChildren(); }
 
         function elegir(id, etiqueta) {
             o.hidden.value = id;
@@ -41,7 +41,7 @@
                     .then(function (data) {
                         var filas = Array.isArray(data.data) ? data.data : [];
                         if (!filas.length) { cerrar(); return; }
-                        o.panel.innerHTML = '';
+                        o.panel.replaceChildren();
                         filas.forEach(function (r) {
                             var b = document.createElement('button');
                             b.type = 'button';

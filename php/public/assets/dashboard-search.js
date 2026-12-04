@@ -12,7 +12,7 @@
 
         function close() {
             suggest.hidden = true;
-            suggest.innerHTML = '';
+            suggest.replaceChildren();
             input.setAttribute('aria-expanded', 'false');
             items = [];
             cursor = -1;
@@ -33,7 +33,7 @@
         function render(rows) {
             items = rows;
             cursor = -1;
-            suggest.innerHTML = '';
+            suggest.replaceChildren();
             rows.forEach(function (r) {
                 const b = document.createElement('button');
                 b.type = 'button';
