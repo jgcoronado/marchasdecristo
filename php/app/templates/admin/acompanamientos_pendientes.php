@@ -35,12 +35,12 @@ $csrf = Auth::csrfToken($session);
             <p class="small muted">
                 <?= V::e($g['LOCALIDADES']) ?> · <?= V::e($g['HERMANDADES']) ?> · años <?= V::e($g['ANIOS']) ?>
             </p>
-            <form class="row" action="/dashboard/acompanamientos-pendientes/convertir" method="POST">
+            <form class="row" action="/dashboard/acompanamientos-pendientes/convertir" method="POST" data-banda-edit-form>
                 <input type="hidden" name="_csrf" value="<?= V::e($csrf) ?>">
                 <input type="hidden" name="BANDA_TEXTO" value="<?= V::e($g['BANDA_TEXTO']) ?>">
                 <input type="hidden" name="ID_BANDA" value="" data-banda-edit-hidden>
-                <div style="position:relative">
-                    <input class="input" type="text" placeholder="Buscar banda (mín. 3 caracteres)…" autocomplete="off" data-banda-edit-search style="width:20rem">
+                <div class="autocomplete">
+                    <input class="input" type="text" placeholder="Buscar banda (mín. 3 caracteres)…" autocomplete="off" data-banda-edit-search aria-label="Banda" style="width:20rem">
                     <div class="suggest" data-banda-edit-suggest hidden></div>
                 </div>
                 <button class="btn btn-sm" type="submit">Enlazar las <?= (int) $g['N'] ?> filas</button>
@@ -50,3 +50,5 @@ $csrf = Auth::csrfToken($session);
     </div>
 <?php endif; ?>
 </div>
+
+<script src="/assets/admin.js" defer></script>

@@ -1167,6 +1167,9 @@ dialog.panel::backdrop { background: var(--velo); }
 .autocomplete:has([data-municipio-clear], [data-clear-for]) > .input { padding-right: 2rem; }
 .suggest { position: absolute; z-index: 25; left: 0; right: 0; margin-top: 0.25rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--sombra-media); max-height: 16rem; overflow-y: auto; }
 .suggest-item { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 0.5rem 0.7rem; cursor: pointer; font: inherit; font-size: 0.9rem; color: var(--ink); }
+/* Oculto a la vista pero leído por los lectores de pantalla (p. ej. el aviso
+   «N sugerencias» de suggest.js). */
+.visually-hidden:where(:not(:focus-within, :active)) { position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important; }
 .suggest-item:hover, .suggest-item.is-on { background: var(--s2); }
 .suggest-item-add { color: var(--acc); font-weight: 600; border-top: 1px solid var(--line); }
 .suggest-id { color: var(--muted-c); font-size: 0.8em; margin-right: 0.4em; }

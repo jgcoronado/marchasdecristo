@@ -209,6 +209,12 @@ if (!empty($meta['ancho'])) {
              sistema; el script siguiente la fuerza si el visitante eligió un
              tema con el botón. */ ?>
     <link rel="stylesheet" id="css-oscuro" href="<?= $e($assetVer('/assets/dark.css')) ?>" media="screen and (prefers-color-scheme: dark)">
+<?php if (str_starts_with($reqPath, '/dashboard')): ?>
+    <?php /* Desplegable de sugerencias común a los buscadores del panel. Con
+             defer en <head> se ejecuta antes que los scripts de cada pantalla
+             (también con defer), que ya lo encuentran cargado. */ ?>
+    <script src="<?= $e($assetVer('/assets/suggest.js')) ?>" defer></script>
+<?php endif; ?>
     <?php /* Tema elegido con el botón (.tema-toggle). En línea y antes de
              <body> para que la página no salga un instante con el tema del
              sistema y luego cambie. La elección se guarda en localStorage

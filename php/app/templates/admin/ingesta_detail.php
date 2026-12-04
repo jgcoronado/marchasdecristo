@@ -331,7 +331,8 @@ document.querySelectorAll('.sugerido-autor').forEach(function (btn) {
 //    del candidato primero (&bandaLoc=…).
 // Si la dedicatoria es de tipo hermandad ("Hdad" en el texto), al aceptar la
 // sugerencia se rellenan también localidad y provincia.
-(function () {
+// Va tras DOMContentLoaded porque suggest.js se carga con defer.
+document.addEventListener('DOMContentLoaded', function () {
     var input = document.getElementById('DEDICATORIA');
     var suggest = document.getElementById('dedicatoriaSuggest');
     var provSel = document.getElementById('PROVINCIA');
@@ -339,37 +340,8 @@ document.querySelectorAll('.sugerido-autor').forEach(function (btn) {
     if (!input || !suggest) return;
     var bandaLoc = input.dataset.bandaLocalidad || '';
 
-    function closeSuggest() { suggest.hidden = true; suggest.replaceChildren(); }
-    function norm(t) { return (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
-
-    function pintar(rows) {
-        if (!rows.length) { closeSuggest(); return; }
-        suggest.replaceChildren();
-        rows.forEach(function (r) {
-            var esHermandad = /hdad/i.test(r.DEDICATORIA || '');
-            var label = esHermandad
-                ? [r.DEDICATORIA, r.LOCALIDAD, r.PROVINCIA].filter(Boolean).join(' - ')
-                : r.DEDICATORIA;
-            var b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'suggest-item';
-            b.textContent = label;
-            b.addEventListener('click', function () {
-                input.value = r.DEDICATORIA;
-                input.dispatchEvent(new Event('change', { bubbles: true }));
-                if (esHermandad && r.LOCALIDAD) {
-                    var form = document.getElementById('aceptarForm');
-                    if (form && typeof form.municipioSetValue === 'function') {
-                        form.municipioSetValue(r.PROVINCIA || '', r.LOCALIDAD);
-                    }
-                }
-                closeSuggest();
-                input.focus();
-            });
-            suggest.appendChild(b);
-        });
-        suggest.hidden = false;
-    }
+    function norm(t) { return (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+    var esHermandad = function (r) { return /hdad/i.test(r.DEDICATORIA || ''); };
 
     async function pedir(params, signal) {
         var res = await fetch('/api/dedicatoria/fastSearch?' + new URLSearchParams(params),
@@ -389,34 +361,40 @@ document.querySelectorAll('.sugerido-autor').forEach(function (btn) {
         return cache[k];
     }
 
-    var timer, controller;
-    function actualizar(espera) {
-        var q = input.value.trim();
-        clearTimeout(timer);
-        timer = setTimeout(async function () {
-            if (controller) controller.abort();
-            controller = new AbortController();
-            try {
-                var lista = await listaLocalidad(controller.signal);
-                if (lista.length) {
-                    var nq = norm(q);
-                    var hay = lista.filter(function (r) { return norm(r.DEDICATORIA).indexOf(nq) !== -1; });
-                    // Lo ya elegido tal cual no se vuelve a ofrecer a sí mismo.
-                    if (hay.length === 1 && hay[0].DEDICATORIA === q) { closeSuggest(); return; }
-                    if (hay.length || q.length < 7) { pintar(hay); return; }
+    Sugerencias.conectar({
+        input: input,
+        panel: suggest,
+        min: 0,
+        abrirAlEnfocar: true,
+        buscar: async function (q, signal) {
+            var lista = await listaLocalidad(signal);
+            if (lista.length) {
+                var nq = norm(q);
+                var hay = lista.filter(function (r) { return norm(r.DEDICATORIA).indexOf(nq) !== -1; });
+                // Lo ya elegido tal cual no se vuelve a ofrecer a sí mismo.
+                if (hay.length === 1 && hay[0].DEDICATORIA === q) return [];
+                if (hay.length || q.length < 7) return hay;
+            }
+            if (q.length < 7) return [];
+            return pedir({ q: q, bandaLoc: bandaLoc }, signal);
+        },
+        pintar: function (r) {
+            return esHermandad(r)
+                ? [r.DEDICATORIA, r.LOCALIDAD, r.PROVINCIA].filter(Boolean).join(' - ')
+                : r.DEDICATORIA;
+        },
+        elegir: function (r) {
+            input.value = r.DEDICATORIA;
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+            if (esHermandad(r) && r.LOCALIDAD) {
+                var form = document.getElementById('aceptarForm');
+                if (form && typeof form.municipioSetValue === 'function') {
+                    form.municipioSetValue(r.PROVINCIA || '', r.LOCALIDAD);
                 }
-                if (q.length < 7) { closeSuggest(); return; }
-                pintar(await pedir({ q: q, bandaLoc: bandaLoc }, controller.signal));
-            } catch (e) { /* abortado o red: ignorar */ }
-        }, espera);
-    }
-    input.addEventListener('input', function () { actualizar(200); });
-    input.addEventListener('focus', function () { actualizar(0); });
-
-    document.addEventListener('mousedown', function (e) {
-        if (!suggest.contains(e.target) && e.target !== input) closeSuggest();
+            }
+        },
     });
-})();
+});
 
 // ── Pestañas crear/asociar ──────────────────────────────────────────────────
 (function () {
@@ -445,7 +423,7 @@ document.querySelectorAll('.sugerido-autor').forEach(function (btn) {
 })();
 
 // ── Predictivo "asociar a marcha existente" ──────────────────────────────────
-(function () {
+document.addEventListener('DOMContentLoaded', function () {
     var searchInput  = document.getElementById('asociar_search');
     var suggest      = document.getElementById('asociar_suggest');
     var marchaIdInput = document.getElementById('asociar_marcha_id');
@@ -456,8 +434,6 @@ document.querySelectorAll('.sugerido-autor').forEach(function (btn) {
     var audioWarning = document.getElementById('asociar_audio_warning');
     var audioLink    = document.getElementById('asociar_audio_link');
     if (!searchInput || !suggest) return;
-
-    function closeSuggest() { suggest.hidden = true; suggest.replaceChildren(); }
 
     function selectMarcha(row) {
         searchInput.value    = row.TITULO + (row.FECHA ? ' (' + row.FECHA + ')' : '');
@@ -475,54 +451,29 @@ document.querySelectorAll('.sugerido-autor').forEach(function (btn) {
         } else {
             audioWarning.hidden = true;
         }
-        closeSuggest();
-        searchInput.focus();
     }
 
-    var timer, controller;
+    Sugerencias.conectar({
+        input: searchInput,
+        panel: suggest,
+        min: 2,
+        buscar: Sugerencias.api('/api/marcha/fastSearch?q='),
+        pintar: function (r) {
+            return Sugerencias.linea(
+                r.TITULO + (r.FECHA ? ' (' + r.FECHA + ')' : ''),
+                ['#' + r.ID_MARCHA, r.AUTORES, r.BANDA_ESTRENO_NOMBRE].filter(Boolean).join(' · ')
+            );
+        },
+        elegir: selectMarcha,
+    });
+
     searchInput.addEventListener('input', function () {
-        var q = searchInput.value.trim();
         marchaIdInput.value = '';
         submitBtn.disabled  = true;
         preview.hidden      = true;
         audioWarning.hidden = true;
-        clearTimeout(timer);
-        if (q.length < 2) { closeSuggest(); return; }
-        timer = setTimeout(async function () {
-            if (controller) controller.abort();
-            controller = new AbortController();
-            try {
-                var res = await fetch('/api/marcha/fastSearch?q=' + encodeURIComponent(q),
-                    { signal: controller.signal, credentials: 'same-origin' });
-                var data = await res.json();
-                var rows = Array.isArray(data.data) ? data.data : [];
-                if (!rows.length) { closeSuggest(); return; }
-                suggest.replaceChildren();
-                rows.forEach(function (r) {
-                    var parts = [r.TITULO];
-                    if (r.AUTORES)             parts.push(r.AUTORES);
-                    if (r.BANDA_ESTRENO_NOMBRE) parts.push('Banda: ' + r.BANDA_ESTRENO_NOMBRE);
-                    var b = document.createElement('button');
-                    b.type = 'button';
-                    b.className = 'suggest-item';
-                    b.innerHTML = '<strong>' + r.TITULO + '</strong>'
-                        + (r.FECHA ? ' <span class="small muted">(' + r.FECHA + ')</span>' : '')
-                        + '<br><span class="small muted">#' + r.ID_MARCHA
-                        + (r.AUTORES ? ' · ' + r.AUTORES : '')
-                        + (r.BANDA_ESTRENO_NOMBRE ? ' · ' + r.BANDA_ESTRENO_NOMBRE : '')
-                        + '</span>';
-                    b.addEventListener('click', function () { selectMarcha(r); });
-                    suggest.appendChild(b);
-                });
-                suggest.hidden = false;
-            } catch (e) { /* abortado o red: ignorar */ }
-        }, 200);
     });
-
-    document.addEventListener('mousedown', function (e) {
-        if (!suggest.contains(e.target) && e.target !== searchInput) closeSuggest();
-    });
-})();
+});
 
 // Estilo CCTT/AM: se sugiere automáticamente al cargar (PHP) y se actualiza
 // cuando el revisor cambia el ID de banda de estreno. Solo actualiza si el

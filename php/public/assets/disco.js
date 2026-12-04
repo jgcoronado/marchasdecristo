@@ -16,54 +16,30 @@
     function autocompletar(o) {
         if (!o.input || !o.hidden || !o.panel) return;
 
-        function cerrar() { o.panel.hidden = true; o.panel.replaceChildren(); }
-
-        function elegir(id, etiqueta) {
-            o.hidden.value = id;
-            o.input.value = etiqueta;
-            cerrar();
-            if (o.alElegir) o.alElegir(id, etiqueta);
-        }
-
-        var timer, ctrl;
-        o.input.addEventListener('input', function () {
-            var q = o.input.value.trim();
-            // Si se vacía el campo hay que vaciar el hidden: si no, quedaría
-            // seleccionado el último ID elegido aunque en pantalla no se vea.
-            if (q === '') o.hidden.value = '';
-            clearTimeout(timer);
-            if (q.length < o.min) { cerrar(); return; }
-            timer = setTimeout(function () {
-                if (ctrl) ctrl.abort();
-                ctrl = new AbortController();
-                fetch(o.url + encodeURIComponent(q), { signal: ctrl.signal, credentials: 'same-origin' })
-                    .then(function (r) { return r.json(); })
-                    .then(function (data) {
-                        var filas = Array.isArray(data.data) ? data.data : [];
-                        if (!filas.length) { cerrar(); return; }
-                        o.panel.replaceChildren();
-                        filas.forEach(function (r) {
-                            var b = document.createElement('button');
-                            b.type = 'button';
-                            b.className = 'suggest-item';
-                            b.innerHTML = o.pintar(r);
-                            b.addEventListener('click', function () { elegir(o.id(r), o.etiqueta(r)); });
-                            o.panel.appendChild(b);
-                        });
-                        o.panel.hidden = false;
-                    })
-                    .catch(function () { /* abortado */ });
-            }, 200);
+        Sugerencias.conectar({
+            input: o.input,
+            panel: o.panel,
+            min: o.min,
+            buscar: Sugerencias.api(o.url),
+            pintar: o.pintar,
+            elegir: function (r) {
+                var id = o.id(r), etiqueta = o.etiqueta(r);
+                o.hidden.value = id;
+                o.input.value = etiqueta;
+                if (o.alElegir) o.alElegir(id, etiqueta);
+            },
         });
 
-        document.addEventListener('mousedown', function (e) {
-            if (!o.panel.contains(e.target) && e.target !== o.input) cerrar();
+        // Si se vacía el campo hay que vaciar el hidden: si no, quedaría
+        // seleccionado el último ID elegido aunque en pantalla no se vea.
+        o.input.addEventListener('input', function () {
+            if (o.input.value.trim() === '') o.hidden.value = '';
         });
     }
 
-    function esc(s) {
-        return String(s === null || s === undefined ? '' : s)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    // Opción de marcha: título y, debajo, número, fecha y autores.
+    function pintarMarcha(r) {
+        return Sugerencias.linea(r.TITULO, ['#' + r.ID_MARCHA, r.FECHA, r.AUTORES].filter(Boolean).join(' · '));
     }
 
     // ── Banda propietaria ───────────────────────────────────────────────────
@@ -75,7 +51,7 @@
             panel: bandaRaiz.querySelector('[data-banda-suggest]'),
             url: '/api/banda/fastSearch?q=',
             min: 3,
-            pintar: function (r) { return esc(r.LABEL || ('#' + r.ID_BANDA)); },
+            pintar: function (r) { return r.LABEL || ('#' + r.ID_BANDA); },
             id: function (r) { return r.ID_BANDA; },
             etiqueta: function (r) { return (r.LABEL || ('#' + r.ID_BANDA)) + ' (#' + r.ID_BANDA + ')'; },
         });
@@ -113,11 +89,7 @@
             url: '/api/marcha/fastSearch?q=',
             // 1 carácter basta si es un ID; el servidor ya exige 3 para texto.
             min: 1,
-            pintar: function (r) {
-                return '<strong>' + esc(r.TITULO) + '</strong> <span class="muted small">#' + esc(r.ID_MARCHA)
-                    + (r.FECHA ? ' · ' + esc(r.FECHA) : '')
-                    + (r.AUTORES ? ' · ' + esc(r.AUTORES) : '') + '</span>';
-            },
+            pintar: pintarMarcha,
             id: function (r) { return r.ID_MARCHA; },
             etiqueta: function (r) { return r.TITULO + ' (#' + r.ID_MARCHA + ')'; },
             alElegir: function (id, etiqueta) {
@@ -142,11 +114,7 @@
             panel: raiz.querySelector('[data-marcha-suggest]'),
             url: '/api/marcha/fastSearch?q=',
             min: 1,
-            pintar: function (r) {
-                return '<strong>' + esc(r.TITULO) + '</strong> <span class="muted small">#' + esc(r.ID_MARCHA)
-                    + (r.FECHA ? ' · ' + esc(r.FECHA) : '')
-                    + (r.AUTORES ? ' · ' + esc(r.AUTORES) : '') + '</span>';
-            },
+            pintar: pintarMarcha,
             id: function (r) { return r.ID_MARCHA; },
             etiqueta: function (r) { return r.TITULO + ' (#' + r.ID_MARCHA + ')'; },
         });

@@ -66,64 +66,41 @@
         return h ? h.pasos.map(function (p) { return { valor: p }; }) : [];
     }
 
+    // Desplegable de suggest.js. Con un valor ya existente se ofrece todo (para
+    // cambiarlo); si no, se filtra, y se añade «+ Nuevo» para lo que no está.
     function predictivo(form, input) {
-        var box = input.parentNode.querySelector('.suggest');
-        var cursor = -1;
-        var cerrar = function () { box.hidden = true; box.replaceChildren(); cursor = -1; };
-        var marcar = function (n) {
-            var items = box.querySelectorAll('.suggest-item');
-            if (!items.length) return;
-            cursor = (n + items.length) % items.length;
-            items.forEach(function (it, i) { it.classList.toggle('is-on', i === cursor); });
-            items[cursor].scrollIntoView({ block: 'nearest' });
-        };
-        var item = function (texto, meta, cls, alElegir) {
-            var b = document.createElement('button');
-            b.type = 'button';
-            b.className = cls;
-            b.textContent = texto;
-            if (meta) {
-                var m = document.createElement('span');
-                m.className = 'suggest-meta';
-                m.textContent = meta;
-                b.appendChild(m);
-            }
-            b.addEventListener('click', alElegir);
-            box.appendChild(b);
-        };
-        var elegir = function (valor) {
-            input.value = valor;
-            cerrar();
-            input.dispatchEvent(new Event('change'));
-            refrescar(form);
-        };
-        function abrir() {
-            var q = input.value.trim();
-            var todas = opciones(form, input.name);
-            // Con un valor ya existente se ofrece todo (para cambiarlo); si no, se filtra.
-            var exacta = todas.some(function (o) { return mismo(q, o.valor); });
-            var lista = q === '' || exacta ? todas : todas.filter(function (o) { return slug(o.valor).indexOf(slug(q)) !== -1; });
-            box.replaceChildren();
-            cursor = -1;
-            lista.forEach(function (o) {
-                item(o.valor, o.meta, 'suggest-item', function () { elegir(o.valor); });
-            });
-            if (todas.length && q !== '' && !exacta) {
-                item('+ Nuevo: «' + q + '»', null, 'suggest-item suggest-item-add', cerrar);
-            }
-            box.hidden = !box.children.length;
-        }
-        input.addEventListener('focus', abrir);
-        input.addEventListener('input', abrir);
-        input.addEventListener('blur', cerrar);
-        // Que el clic en la lista no quite el foco al campo (el blur la cerraría antes del clic).
-        box.addEventListener('mousedown', function (e) { e.preventDefault(); });
-        input.addEventListener('keydown', function (e) {
-            if (box.hidden) return;
-            if (e.key === 'ArrowDown') { e.preventDefault(); marcar(cursor + 1); }
-            else if (e.key === 'ArrowUp') { e.preventDefault(); marcar(cursor - 1); }
-            else if (e.key === 'Escape') { cerrar(); }
-            else if (e.key === 'Enter' && cursor >= 0) { e.preventDefault(); box.querySelectorAll('.suggest-item')[cursor].click(); }
+        Sugerencias.conectar({
+            input: input,
+            panel: input.parentNode.querySelector('.suggest'),
+            min: 0,
+            espera: 0,
+            abrirAlEnfocar: true,
+            buscar: function (q) {
+                var todas = opciones(form, input.name);
+                var exacta = todas.some(function (o) { return mismo(q, o.valor); });
+                var lista = q === '' || exacta ? todas : todas.filter(function (o) { return slug(o.valor).indexOf(slug(q)) !== -1; });
+                if (todas.length && q !== '' && !exacta) lista = lista.concat([{ valor: q, nuevo: true }]);
+                return lista;
+            },
+            pintar: function (o) {
+                if (o.nuevo) return '+ Nuevo: «' + o.valor + '»';
+                var f = document.createDocumentFragment();
+                f.appendChild(document.createTextNode(o.valor));
+                if (o.meta) {
+                    var m = document.createElement('span');
+                    m.className = 'suggest-meta';
+                    m.textContent = o.meta;
+                    f.appendChild(m);
+                }
+                return f;
+            },
+            clase: function (o) { return o.nuevo ? 'suggest-item-add' : ''; },
+            elegir: function (o) {
+                if (o.nuevo) return;   // lo escrito ya está en el campo
+                input.value = o.valor;
+                input.dispatchEvent(new Event('change'));
+                refrescar(form);
+            },
         });
     }
 
