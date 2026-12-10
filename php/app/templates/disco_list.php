@@ -59,7 +59,7 @@ $hayFiltro = array_filter($criteria, static fn($x) => trim((string) $x) !== '') 
 <?php foreach ($facets['decada'] as $f):
     $d0 = (string) $f['K'];
     $on = ($criteria['decada'] ?? '') === $d0; ?>
-                <a class="fopt<?= $on ? ' on' : '' ?>" href="<?= V::e($href(['decada' => $on ? '' : $d0])) ?>"><?= V::e($d0) ?>s<?php if ($on): ?> <span class="x">×</span><?php endif; ?><span class="fcount"><?= $num($f['N']) ?></span></a>
+                <a rel="nofollow" class="fopt<?= $on ? ' on' : '' ?>" href="<?= V::e($href(['decada' => $on ? '' : $d0])) ?>"><?= V::e($d0) ?>s<?php if ($on): ?> <span class="x">×</span><?php endif; ?><span class="fcount"><?= $num($f['N']) ?></span></a>
 <?php endforeach; ?>
             </div>
 <?php endif; ?>
@@ -73,9 +73,9 @@ $hayFiltro = array_filter($criteria, static fn($x) => trim((string) $x) !== '') 
             <div class="scrollx tableList">
             <table class="reg">
                 <thead><tr>
-                    <th aria-sort="<?= $ariaSort('nombre') ?>"><a class="sortcol" href="<?= V::e($sortHref('nombre')) ?>">Nombre <span class="ar"><?= $arrow('nombre') ?></span></a></th>
-                    <th aria-sort="<?= $ariaSort('banda') ?>"><a class="sortcol" href="<?= V::e($sortHref('banda')) ?>">Banda <span class="ar"><?= $arrow('banda') ?></span></a></th>
-                    <th aria-sort="<?= $ariaSort('anio') ?>"><a class="sortcol" href="<?= V::e($sortHref('anio')) ?>">Año <span class="ar"><?= $arrow('anio') ?></span></a></th>
+                    <th aria-sort="<?= $ariaSort('nombre') ?>"><a rel="nofollow" class="sortcol" href="<?= V::e($sortHref('nombre')) ?>">Nombre <span class="ar"><?= $arrow('nombre') ?></span></a></th>
+                    <th aria-sort="<?= $ariaSort('banda') ?>"><a rel="nofollow" class="sortcol" href="<?= V::e($sortHref('banda')) ?>">Banda <span class="ar"><?= $arrow('banda') ?></span></a></th>
+                    <th aria-sort="<?= $ariaSort('anio') ?>"><a rel="nofollow" class="sortcol" href="<?= V::e($sortHref('anio')) ?>">Año <span class="ar"><?= $arrow('anio') ?></span></a></th>
                     <th class="col-escucha" title="¿Hay dónde escucharlo?">Escuchar</th>
                 </tr></thead>
                 <tbody>

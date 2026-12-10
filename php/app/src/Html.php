@@ -252,7 +252,7 @@ final class Html
             $params = array_merge(array_filter($criteria, static fn($v) => (string) $v !== ''), ['limit' => (string) $opt]);
             $href = $basePath . '?' . http_build_query($params);
             $cls = $opt === $limit ? ' class="on"' : '';
-            $out .= '<a href="' . self::e($href) . '"' . $cls . '>' . (int) $opt . '</a>';
+            $out .= '<a rel="nofollow" href="' . self::e($href) . '"' . $cls . '>' . (int) $opt . '</a>';
         }
         return $out . '</span>';
     }
