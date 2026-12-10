@@ -145,7 +145,7 @@
 
         var abrirMover = function (ids, etiquetas) {
             document.getElementById('moverPasoIds').value = ids.join(',');
-            listaMover.innerHTML = '';
+            listaMover.replaceChildren();
             etiquetas.forEach(function (t) {
                 var li = document.createElement('li');
                 li.textContent = t;

@@ -585,6 +585,72 @@ a.svc:hover { border-color: var(--acc); }
 
 /* Tabla de grabaciones / obra — ordenable, con fila alterna en vez de filete */
 .scrollx { overflow-x: auto; }
+
+/* ── Tablas: cabecera fija y aviso de scroll ────────────────────────────────
+   catalog.js mide cada envoltorio (.scrollx / .tableList con una <table>
+   dentro) y lo marca:
+   - data-cabe: la tabla entra a lo ancho. Entonces el envoltorio no necesita
+     scroll y se recorta con clip, que no crea contenedor de scroll; así la
+     cabecera puede quedarse fija arriba al bajar por tablas largas (con
+     overflow:auto se quedaría fija dentro del envoltorio, es decir, nunca).
+   - data-desborda: no entra (listados del panel en móvil, URL largas). Se
+     pinta una sombra en el borde por el que queda tabla oculta, porque en
+     móvil la barra de scroll no se ve; y catalog.js lo hace enfocable para
+     moverlo con el teclado.
+   Sin JS no se marca nada y todo queda como antes: overflow-x:auto. */
+:is(.scrollx, .tableList)[data-cabe] { overflow-x: clip; }
+:is(.scrollx, .tableList)[data-cabe] > table > thead :is(th, td) {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--card);
+    /* Con border-collapse el borde inferior no viaja con la celda fija. */
+    box-shadow: inset 0 -1px var(--line);
+}
+:is(.scrollx, .tableList)[data-cabe] > table > thead.thead-neutral td { background: var(--s2); }
+
+/* Sombras: dos pseudoelementos fijos en los bordes del scroll (el envoltorio
+   pasa a flex en fila para que sticky funcione en horizontal). Cada uno se
+   enciende con una animación ligada al propio scroll: la de la izquierda al
+   alejarse del principio, la de la derecha se apaga al llegar al final. */
+:is(.scrollx, .tableList)[data-desborda] { display: flex; }
+:is(.scrollx, .tableList)[data-desborda] > table { flex: 1 0 auto; }
+:is(.scrollx, .tableList)[data-desborda]::before,
+:is(.scrollx, .tableList)[data-desborda]::after {
+    content: "";
+    position: sticky;
+    flex: 0 0 0.9rem;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+:is(.scrollx, .tableList)[data-desborda]::before {
+    order: -1;
+    left: 0;
+    margin-right: -0.9rem;
+    background: radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--sombra-base) 22%, transparent), transparent);
+}
+:is(.scrollx, .tableList)[data-desborda]::after {
+    order: 1;
+    right: 0;
+    margin-left: -0.9rem;
+    background: radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--sombra-base) 22%, transparent), transparent);
+}
+@supports (animation-timeline: scroll()) {
+    :is(.scrollx, .tableList)[data-desborda]::before,
+    :is(.scrollx, .tableList)[data-desborda]::after {
+        animation: tabla-sombra linear both;
+        animation-timeline: scroll(nearest inline);
+    }
+    :is(.scrollx, .tableList)[data-desborda]::before { animation-range: 0 2rem; }
+    :is(.scrollx, .tableList)[data-desborda]::after { animation-direction: reverse; animation-range: calc(100% - 2rem) 100%; }
+}
+@keyframes tabla-sombra { to { opacity: 1; } }
+/* Navegadores sin animaciones ligadas al scroll: catalog.js pone estas clases. */
+:is(.scrollx, .tableList).mas-inicio::before,
+:is(.scrollx, .tableList).mas-fin::after { opacity: 1; }
+
 table.reg { width: 100%; border-collapse: collapse; font-size: 0.95rem; font-variant-numeric: tabular-nums; margin-top: 0.5rem; }
 /* iOS Safari "boostea" el texto dentro de <td>/<th> en columnas estrechas
    como ayuda de lectura, aparte de cualquier zoom de página — el
@@ -1098,7 +1164,10 @@ a.ln-name:hover { text-decoration: underline; }
    entero detrás de un clic. El primer bloque va abierto (ver
    rankings_index.php) y la barra se marca como pulsable, con fondo propio y
    el cursor sobre toda la fila. */
-.collapse { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); overflow: hidden; }
+/* clip y no hidden: recorta igual las esquinas, pero no convierte el
+   desplegable en contenedor de scroll, que impediría que la cabecera de las
+   tablas de dentro se quede fija al bajar (ver «Tablas: cabecera fija»). */
+.collapse { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); overflow: hidden; overflow: clip; }
 .collapse-title { cursor: pointer; padding: 0.8rem 1rem; font-family: var(--serif); font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; }
 .collapse-title:hover { background: var(--s2); color: var(--acc); }
 .collapse[open] > .collapse-title { border-bottom: 1px solid var(--line); }
@@ -1106,7 +1175,7 @@ a.ln-name:hover { text-decoration: underline; }
 .collapse-title::after { content: "▾"; color: var(--faint); transition: transform 0.15s; }
 .collapse[open] .collapse-title::after { transform: rotate(180deg); }
 .collapse-content { padding: 0 0.85rem 0.85rem; font-size: 0.95rem; }
-/* El overflow:hidden recortaría los desplegables .suggest (formulario de acompañamientos). */
+/* El overflow:clip recortaría los desplegables .suggest (formulario de acompañamientos). */
 .collapse:has(.suggest:not([hidden])) { overflow: visible; }
 /* Ficha de banda: una barra por año (30+ en las bandas veteranas), más juntas que el .stack general. */
 .acomp-anios { gap: 0.5rem; margin-top: 0.9rem; }
@@ -1167,6 +1236,9 @@ dialog.panel::backdrop { background: var(--velo); }
 .autocomplete:has([data-municipio-clear], [data-clear-for]) > .input { padding-right: 2rem; }
 .suggest { position: absolute; z-index: 25; left: 0; right: 0; margin-top: 0.25rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--sombra-media); max-height: 16rem; overflow-y: auto; }
 .suggest-item { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 0.5rem 0.7rem; cursor: pointer; font: inherit; font-size: 0.9rem; color: var(--ink); }
+/* Oculto a la vista pero leído por los lectores de pantalla (p. ej. el aviso
+   «N sugerencias» de suggest.js). */
+.visually-hidden:where(:not(:focus-within, :active)) { position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important; }
 .suggest-item:hover, .suggest-item.is-on { background: var(--s2); }
 .suggest-item-add { color: var(--acc); font-weight: 600; border-top: 1px solid var(--line); }
 .suggest-id { color: var(--muted-c); font-size: 0.8em; margin-right: 0.4em; }
@@ -1239,6 +1311,9 @@ ul.azgrid { list-style: none; margin: 0.3rem 0 0; padding: 0; display: grid; gri
         line-height: 1.15;
     }
     table.reg tbody td, .table td { padding: 0.36rem 0.4rem; }
+    /* Que una palabra larga de cabecera («Grabaciones») no fuerce scroll:
+       se parte con guion (la página va en lang="es"). */
+    table.reg thead th, .table thead :is(th, td) { hyphens: auto; }
     table.reg thead th .ar { display: none; }
     a.sortcol { white-space: normal; }
     .mobile-hide { display: none; }
@@ -1320,6 +1395,10 @@ table.reg thead th[aria-sort="descending"] .ar { color: var(--acc); }
     .shead { border-bottom-color: var(--pr-tinta); page-break-after: avoid; }
 
     .scrollx { overflow: visible; }
+    :is(.scrollx, .tableList)[data-desborda] { display: block; }
+    :is(.scrollx, .tableList)[data-desborda]::before,
+    :is(.scrollx, .tableList)[data-desborda]::after { display: none; }
+    :is(.scrollx, .tableList) > table > thead :is(th, td) { position: static; box-shadow: none; }
     table.reg { font-size: 9pt; page-break-inside: auto; }
     table.reg thead { display: table-header-group; }
     table.reg thead th { color: var(--pr-tinta-2); border-bottom-color: var(--pr-tinta); }

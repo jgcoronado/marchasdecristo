@@ -89,7 +89,7 @@
             iframe.title = 'Reproductor de vídeo de YouTube';
             iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
             iframe.setAttribute('allowfullscreen', '');
-            embed.innerHTML = '';
+            embed.replaceChildren();
             embed.appendChild(iframe);
         });
     }
@@ -98,6 +98,56 @@
     // de marcha. Se retiró al unificar la sección "Escuchar" en una botonera:
     // el reproductor incrustado de un servicio le daba un peso visual que solo
     // reflejaba de qué columna de la BD venía el enlace.)
+
+    // Envoltorios de tabla (.scrollx / .tableList): data-cabe si la tabla entra
+    // a lo ancho (la cabecera puede quedarse fija) o data-desborda si no (sombra
+    // en el borde con tabla oculta). Ver «Tablas: cabecera fija» en app.css. Se
+    // vuelve a medir al cambiar de ancho (giro del móvil, desplegables).
+    var scrollAnimado = window.CSS && CSS.supports && CSS.supports('animation-timeline', 'scroll()');
+    function initEnvoltorio(w) {
+        var t = w.querySelector(':scope > table');
+        if (!t) return;
+        // Ya enfocable desde la plantilla (p. ej. /datos): no se toca.
+        var propio = w.hasAttribute('tabindex');
+        var nombre = (function () {
+            if (t.caption) return t.caption.textContent.trim();
+            // El título de la sección o del desplegable que la contiene; si no
+            // hay, el de la página.
+            var sec = w.closest('section, details');
+            var h = (sec && sec.querySelector('h2, h3, summary')) || document.querySelector('main h1');
+            return h ? h.textContent.trim() : 'Tabla';
+        })();
+
+        function sombras() {
+            w.classList.toggle('mas-inicio', w.scrollLeft > 1);
+            w.classList.toggle('mas-fin', w.scrollLeft + w.clientWidth < w.scrollWidth - 1);
+        }
+
+        function medir() {
+            if (!w.offsetParent && !t.offsetParent) return;   // plegado: ya se medirá al abrir
+            var desborda = t.offsetWidth > w.clientWidth + 1;
+            w.toggleAttribute('data-desborda', desborda);
+            w.toggleAttribute('data-cabe', !desborda);
+            if (!propio) {
+                // Una región que se desplaza tiene que poder moverse con el teclado.
+                if (desborda) {
+                    w.setAttribute('tabindex', '0');
+                    w.setAttribute('role', 'region');
+                    w.setAttribute('aria-label', nombre);
+                } else {
+                    w.removeAttribute('tabindex');
+                    w.removeAttribute('role');
+                    w.removeAttribute('aria-label');
+                }
+            }
+            if (!scrollAnimado) sombras();
+        }
+
+        if (!scrollAnimado) w.addEventListener('scroll', sombras, { passive: true });
+        if (window.ResizeObserver) new ResizeObserver(medir).observe(w);
+        else medir();
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.scrollx, .tableList'), initEnvoltorio);
 
     Array.prototype.forEach.call(document.querySelectorAll('table[data-sortable]'), initSort);
     Array.prototype.forEach.call(document.querySelectorAll('input[data-filter]'), initFilter);
@@ -115,7 +165,7 @@
 
         function close() {
             panel.hidden = true;
-            panel.innerHTML = '';
+            panel.replaceChildren();
             input.setAttribute('aria-expanded', 'false');
             input.removeAttribute('aria-activedescendant');
             items = []; active = -1;
@@ -134,7 +184,7 @@
         }
 
         function render(data) {
-            panel.innerHTML = '';
+            panel.replaceChildren();
             items = []; active = -1;
             var grupos = (data && data.grupos) || {};
             var n = 0;

@@ -169,7 +169,7 @@ $puedeRechazarMultiple = $filters['estado'] === 'pendiente' && $result['data'];
         btn.addEventListener('click', function () {
             var sel = checks().filter(function (c) { return c.checked; });
             dlgNum.textContent = sel.length;
-            dlgLista.innerHTML = '';
+            dlgLista.replaceChildren();
             sel.forEach(function (c) {
                 var li = document.createElement('li');
                 li.textContent = c.dataset.disco + ' — ' + c.dataset.servicio;

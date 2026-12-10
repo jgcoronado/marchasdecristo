@@ -80,7 +80,7 @@ $hayFiltro = array_filter($criteria, static fn($x) => trim((string) $x) !== '') 
             <div class="fgroup">
                 <div class="ftitle">Provincia</div>
 <?php foreach ($facets['provincia'] as $f): $on = ($criteria['provincia'] ?? '') === $f['K']; ?>
-                <a class="fopt<?= $on ? ' on' : '' ?>" href="<?= V::e($href(['provincia' => $on ? '' : $f['K']])) ?>"><?= V::e($f['K']) ?><?php if ($on): ?> <span class="x">×</span><?php endif; ?><span class="fcount"><?= $num($f['N']) ?></span></a>
+                <a rel="nofollow" class="fopt<?= $on ? ' on' : '' ?>" href="<?= V::e($href(['provincia' => $on ? '' : $f['K']])) ?>"><?= V::e($f['K']) ?><?php if ($on): ?> <span class="x">×</span><?php endif; ?><span class="fcount"><?= $num($f['N']) ?></span></a>
 <?php endforeach; ?>
             </div>
 <?php endif; ?>
@@ -94,9 +94,9 @@ $hayFiltro = array_filter($criteria, static fn($x) => trim((string) $x) !== '') 
             <div class="scrollx tableList">
             <table class="reg">
                 <thead><tr>
-                    <th aria-sort="<?= $ariaSort('nombre') ?>"><a class="sortcol" href="<?= V::e($sortHref('nombre')) ?>">Nombre <span class="ar"><?= $arrow('nombre') ?></span></a></th>
-                    <th aria-sort="<?= $ariaSort('localidad') ?>"><a class="sortcol" href="<?= V::e($sortHref('localidad')) ?>">Localidad <span class="ar"><?= $arrow('localidad') ?></span></a></th>
-                    <th aria-sort="<?= $ariaSort('fundacion') ?>"><a class="sortcol" href="<?= V::e($sortHref('fundacion')) ?>">Fundación <span class="ar"><?= $arrow('fundacion') ?></span></a></th>
+                    <th aria-sort="<?= $ariaSort('nombre') ?>"><a rel="nofollow" class="sortcol" href="<?= V::e($sortHref('nombre')) ?>">Nombre <span class="ar"><?= $arrow('nombre') ?></span></a></th>
+                    <th aria-sort="<?= $ariaSort('localidad') ?>"><a rel="nofollow" class="sortcol" href="<?= V::e($sortHref('localidad')) ?>">Localidad <span class="ar"><?= $arrow('localidad') ?></span></a></th>
+                    <th aria-sort="<?= $ariaSort('fundacion') ?>"><a rel="nofollow" class="sortcol" href="<?= V::e($sortHref('fundacion')) ?>">Fundación <span class="ar"><?= $arrow('fundacion') ?></span></a></th>
                 </tr></thead>
                 <tbody>
 <?php foreach ($result['data'] as $b): ?>
