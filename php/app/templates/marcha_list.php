@@ -31,6 +31,37 @@ $advAbierto = $val('titulo') !== '' || $val('dedicatoria') !== '' || $val('local
 <?php endif; ?>
     </div>
 
+<?php
+/* Filtros activos (rediseño 2026-12): una pastilla por criterio aplicado, con
+   su aspa para quitarlo. Antes el único rastro de un filtro era el "×" dentro
+   del panel «Refinar por», que va cerrado. Mismas URLs que las facetas: el
+   enlace es el mismo $href con ese criterio vacío. */
+$chips = [];
+$chipEstilo = ['CCTT' => 'Cornetas y Tambores', 'AM' => 'Agrupación Musical'];
+foreach (['tipo' => 'Tipo', 'estilo' => 'Estilo', 'provincia' => 'Provincia', 'localidad' => 'Localidad', 'titulo' => 'Título', 'dedicatoria' => 'Dedicatoria'] as $k => $lbl) {
+    $v = trim((string) ($criteria[$k] ?? ''));
+    if ($v === '') continue;
+    $txt = match ($k) {
+        'estilo' => $chipEstilo[$v] ?? $v,
+        'tipo' => ucfirst(mb_strtolower($v)),
+        default => $v,
+    };
+    $chips[] = [$lbl, $txt, $href([$k => ''])];
+}
+$fd = trim((string) ($criteria['fechaDesde'] ?? ''));
+$fh = trim((string) ($criteria['fechaHasta'] ?? ''));
+if ($fd !== '' || $fh !== '') {
+    $chips[] = ['Años', ($fd !== '' ? $fd : '…') . '–' . ($fh !== '' ? $fh : '…'), $href(['fechaDesde' => '', 'fechaHasta' => ''])];
+}
+?>
+<?php if ($chips !== []): ?>
+    <div class="chips" aria-label="Filtros activos">
+        <span class="chips-lbl">Filtros activos</span>
+<?php foreach ($chips as [$cl, $ct, $ch]): ?>
+        <a rel="nofollow" class="chip on" href="<?= V::e($ch) ?>" aria-label="Quitar filtro <?= V::e($cl . ': ' . $ct) ?>"><span class="chip-k"><?= V::e($cl) ?></span> <?= V::e($ct) ?> <span class="x" aria-hidden="true">×</span></a>
+<?php endforeach; ?>
+    </div>
+<?php endif; ?>
 <?php /* Sin tarjeta ni recuadro: es un desplegable en línea, separado por un
          filete, igual que el resto de secciones. Antes era un .panel que, aun
          cerrado, ocupaba un bloque en blanco entre la barra y los resultados. */ ?>
@@ -145,24 +176,24 @@ $advAbierto = $val('titulo') !== '' || $val('dedicatoria') !== '' || $val('local
 <?php foreach ($result['data'] as $m): ?>
                     <tr>
                         <td><a href="<?= V::e(S::buildDetailPath('marcha', $m['ID_MARCHA'], (string) $m['TITULO'])) ?>"><?= V::e($m['TITULO']) ?></a></td>
-                        <td>
+                        <td class="c2">
 <?php foreach ($m['AUTOR'] as $a): ?>
                             <div><a href="<?= V::e(S::buildDetailPath('autor', $a['autorId'], (string) $a['nombre'])) ?>"><?= V::e($a['nombre']) ?></a></div>
 <?php endforeach; ?>
                         </td>
                         <td><?= !empty($m['FECHA']) ? V::e($m['FECHA']) : '—' ?></td>
-                        <td class="mobile-hide"><?= !empty($m['DEDICATORIA']) ? V::e($m['DEDICATORIA']) : '<span class="muted">—</span>' ?></td>
-                        <td class="mobile-hide"><?= !empty($m['LOCALIDAD']) ? V::e($m['LOCALIDAD']) : '<span class="muted">—</span>' ?></td>
+                        <td class="c2 mobile-hide"><?= !empty($m['DEDICATORIA']) ? V::e($m['DEDICATORIA']) : '<span class="muted">—</span>' ?></td>
+                        <td class="c2 mobile-hide"><?= !empty($m['LOCALIDAD']) ? V::e($m['LOCALIDAD']) : '<span class="muted">—</span>' ?></td>
                         <td class="ico-col mobile-hide">
 <?php if (!empty($m['TIENE_RRSS'])): ?>
-                            <span role="img" aria-label="Tiene enlace de RRSS" title="Tiene enlace de RRSS">🔗</span>
+                            <span class="ico-dato" role="img" aria-label="Tiene enlace de RRSS" title="Tiene enlace de RRSS"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>
 <?php else: ?>
                             <span class="muted" aria-label="Sin enlace de RRSS" title="Sin enlace de RRSS">—</span>
 <?php endif; ?>
                         </td>
                         <td class="ico-col mobile-hide">
 <?php if ((int) $m['N_GRAB'] > 0): ?>
-                            <span role="img" aria-label="Grabada en <?= (int) $m['N_GRAB'] ?> disco(s)" title="Grabada en <?= (int) $m['N_GRAB'] ?> disco(s)">💿</span>
+                            <span class="ico-dato" role="img" aria-label="Grabada en <?= (int) $m['N_GRAB'] ?> disco(s)" title="Grabada en <?= (int) $m['N_GRAB'] ?> disco(s)"><?= (int) $m['N_GRAB'] ?><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></span>
 <?php else: ?>
                             <span class="muted" aria-label="No grabada en ningún disco" title="No grabada en ningún disco">—</span>
 <?php endif; ?>

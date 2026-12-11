@@ -1,17 +1,23 @@
 # Fuentes web
 
-IBM Plex Serif e IBM Plex Sans, subconjunto latino, pesos 400 y 600, en woff2.
-Licencia SIL Open Font License 1.1 — el texto completo está en `OFL.txt` (el
-mismo que acompaña a los TTF de `php/app/fonts/`, que usa Og.php para dibujar
-las tarjetas de Open Graph).
+Rediseño 2026-12: dos familias con papeles separados, subconjunto latino, en
+woff2.
 
-Son la misma familia que esas tarjetas a propósito: el enlace que se comparte y
-la página a la que lleva tienen que parecer del mismo sitio.
+- **Source Serif 4**, pesos 500 y 600: marca, títulos y encabezados.
+- **Inter**, pesos 400, 500 y 600: navegación, tablas, botones, filtros y datos.
 
-Origen: paquetes npm `@fontsource/ibm-plex-serif` y `@fontsource/ibm-plex-sans`
-5.3.0, ficheros `*-latin-{400,600}-normal.woff2`. Para actualizarlas basta con
-volver a copiar esos ficheros; los nombres de aquí son los que espera el
-`@font-face` de `app.css`.
+Licencia SIL Open Font License 1.1: `OFL-SourceSerif4.txt` y `OFL-Inter.txt`.
 
-92 KB en total. `.htaccess` ya les da Cache-Control de 30 días (el `FilesMatch`
-incluye `woff2?`) y la CSP los permite por `default-src 'self'`.
+Origen: paquetes npm `@fontsource/source-serif-4` 5.3.2 e `@fontsource/inter`
+5.3.1, ficheros `*-latin-{peso}-normal.woff2`, renombrados a
+`source-serif-4-{peso}.woff2` e `inter-{peso}.woff2`, que son los nombres que
+espera el `@font-face` de `app.css`. Para actualizarlas basta con volver a
+copiar esos ficheros.
+
+~118 KB en total. `.htaccess` ya les da Cache-Control de 30 días (el
+`FilesMatch` incluye `woff2?`) y la CSP los permite por `default-src 'self'`.
+
+Las tarjetas de Open Graph (Og.php) siguen dibujándose con IBM Plex desde
+`php/app/fonts/`, con su propio `OFL.txt`; pasarlas a estas familias es un
+cambio aparte. Los woff2 de IBM Plex que vivían aquí se retiraron con el
+rediseño (vuelven con `git revert` del commit).

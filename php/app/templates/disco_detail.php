@@ -21,6 +21,7 @@ $detalles = $d['D_DETALLES'] ?? $d['d_DETALLES'] ?? null;
             <?= H::cover($coverSrc, "Portada del disco '" . $d['NOMBRE_CD'] . "'", 'cover-large') ?>
         </figure>
         <div class="disco-meta">
+            <span class="eyebrow">Disco<?php if ($anio > 1800): ?> · <?= $anio ?><?php endif; ?></span>
             <h1><?= V::e($d['NOMBRE_CD']) ?></h1>
 <?php /* Solo si la ficha no cabe en pantalla (ver marcha_detail.php). */ ?>
 <?php if ($nP >= 12): ?>
@@ -79,7 +80,7 @@ $detalles = $d['D_DETALLES'] ?? $d['d_DETALLES'] ?? null;
 <?php endif; ?>
                 <td class="num mobile-hide"><?= (int) $m['NUMEROMARCHA'] ?></td>
                 <td><a href="<?= V::e(S::buildDetailPath('marcha', $m['ID_MARCHA'], (string) $m['TITULO'])) ?>"><?= V::e($m['TITULO']) ?></a></td>
-                <td>
+                <td class="c2">
 <?php foreach ($m['AUTOR'] as $a): ?>
                     <div><a href="<?= V::e(S::buildDetailPath('autor', $a['autorId'], (string) $a['nombre'])) ?>"><?= V::e($a['nombre']) ?></a></div>
 <?php endforeach; ?>

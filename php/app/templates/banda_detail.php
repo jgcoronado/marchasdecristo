@@ -96,6 +96,7 @@ $nAcomp = array_sum(array_map('count', $acomp));
 </div>
 
 <article class="record">
+    <span class="eyebrow">Banda<?php if ($t($b['LOCALIDAD'])): ?> · <?= V::e($b['LOCALIDAD']) ?><?php endif; ?></span>
     <h1><?= V::e($b['NOMBRE_BREVE']) ?></h1>
 
 <?php /* Solo si la ficha no cabe en pantalla (ver marcha_detail.php). */ ?>
@@ -172,24 +173,20 @@ $nAcomp = array_sum(array_map('count', $acomp));
         <h2>Discografía propia</h2>
         <span class="n"><?= $num($nDiscos) ?> discos · orden cronológico</span>
     </div>
-    <div class="scrollx">
-    <table class="reg" data-sortable>
-        <thead><tr>
-            <th data-type="num">Año <span class="ar">↕</span></th>
-            <th>Disco <span class="ar">↕</span></th>
-            <th class="num" data-type="num">Pistas <span class="ar">↕</span></th>
-        </tr></thead>
-        <tbody>
+<?php /* Rediseño 2026-12: la discografía propia pasa de tabla a rejilla de
+         portadas. Son pocos discos por banda y ya van en orden cronológico,
+         así que la ordenación de la tabla no se echa de menos; la portada sí
+         ayuda a reconocer el disco. Sin portada, queda el hueco con el icono
+         (H::cover oculta la imagen que no existe). */ ?>
+    <ul class="disco-grid">
 <?php foreach ($b['discos'] as $d): $anio = (int) ($d['FECHA_CD'] ?? 0); ?>
-            <tr>
-                <td><?= $anio > 1800 ? $anio : '—' ?></td>
-                <td><a href="<?= V::e(S::buildDetailPath('disco', $d['ID_DISCO'], (string) $d['NOMBRE_CD'])) ?>"><?= V::e($d['NOMBRE_CD']) ?></a></td>
-                <td class="num"><?= (int) $d['PISTAS'] ?></td>
-            </tr>
+        <li><a class="disco-card" href="<?= V::e(S::buildDetailPath('disco', $d['ID_DISCO'], (string) $d['NOMBRE_CD'])) ?>">
+            <span class="disco-card-cover"><?= H::cover(H::coverSrc((int) $d['ID_DISCO']), "Portada del disco '" . $d['NOMBRE_CD'] . "'") ?></span>
+            <span class="disco-card-t"><?= V::e($d['NOMBRE_CD']) ?></span>
+            <span class="disco-card-m"><?= $anio > 1800 ? $anio . ' · ' : '' ?><?= (int) $d['PISTAS'] ?> pistas</span>
+        </a></li>
 <?php endforeach; ?>
-        </tbody>
-    </table>
-    </div>
+    </ul>
 <?php endif; ?>
 
     <div class="shead" id="estrenos">
@@ -220,7 +217,7 @@ $nAcomp = array_sum(array_map('count', $acomp));
             <tr>
                 <td><a href="<?= V::e(S::buildDetailPath('marcha', $m['ID_MARCHA'], (string) $m['TITULO'])) ?>"><?= V::e($m['TITULO']) ?></a></td>
                 <td><?= $t($m['FECHA']) ? (int) $m['FECHA'] : '—' ?></td>
-                <td>
+                <td class="c2">
 <?php foreach ($m['AUTOR'] as $a): ?>
                     <div><a href="<?= V::e(S::buildDetailPath('autor', $a['autorId'], (string) $a['nombre'])) ?>"><?= V::e($a['nombre']) ?></a></div>
 <?php endforeach; ?>
@@ -257,7 +254,7 @@ $nAcomp = array_sum(array_map('count', $acomp));
                         <tr>
                             <td><?= $f['DIA'] !== null ? V::e($f['DIA']) : '<span class="muted">—</span>' ?></td>
                             <td><a href="<?= V::e($locUrl . ($f['EN_NOMINA'] ? '#h-' . $f['HERMANDAD_SLUG'] : '')) ?>"><?= V::e($f['HERMANDAD']) ?></a></td>
-                            <td><a href="<?= V::e($locUrl) ?>"><?= V::e($f['LOCALIDAD_NOMBRE']) ?></a></td>
+                            <td class="c2"><a href="<?= V::e($locUrl) ?>"><?= V::e($f['LOCALIDAD_NOMBRE']) ?></a></td>
                         </tr>
 <?php endforeach; ?>
                     </tbody>

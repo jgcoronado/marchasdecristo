@@ -119,6 +119,8 @@
     --mz-zebra: 3%;    /* --zebra: fila alterna */
     --mz-line: 12%;    /* --line: filete que solo separa */
     --mz-ctrl: 55%;    /* --line-ctrl: filete de lo que se pulsa o se escribe */
+    --mz-s3: 9%;       /* --s3: hover y selección (rediseño 2026-12) */
+    --mz-sep: 7%;      /* --sep: separador entre filas, más tenue que --line */
 }
 
 
@@ -129,6 +131,16 @@
        familia que el papel. */
     --s2: color-mix(in srgb, var(--ink) var(--mz-s2), var(--card));      /* superficie secundaria */
     --zebra: color-mix(in srgb, var(--ink) var(--mz-zebra), var(--card)); /* fila alterna */
+    /* Rediseño 2026-12: la profundidad sale de pequeños saltos de luminosidad,
+       no de sombras ni de fila alterna. --s3 es el nivel de hover/selección;
+       --sep, el separador de filas de tabla y de lista. */
+    --s3: color-mix(in srgb, var(--ink) var(--mz-s3), var(--card));
+    /* Acento al pasar por encima, y fondo/borde de acento sutil (selección:
+       página activa, filtro aplicado). dark.css fija los suyos a mano. */
+    --acc-hover: color-mix(in srgb, var(--acc) 80%, var(--card));
+    --acc-sutil: var(--acc-tint);
+    --acc-sutil-borde: color-mix(in srgb, var(--acc) 28%, var(--card));
+    --sep: color-mix(in srgb, var(--ink) var(--mz-sep), var(--card));
     --line: color-mix(in srgb, var(--ink) var(--mz-line), var(--card));   /* filete */
     /* Filete de CONTROL (campos, botones, la caja de búsqueda, el segmentado de
        orden). --line se queda en 1,27:1 sobre la tarjeta, que es lo correcto
@@ -210,38 +222,45 @@
 }
 
 /* ── Tipografía y métricas ──────────────────────────────────────────────── */
-/* IBM Plex, servido desde /assets/fonts. No es decoración: las tarjetas de
-   Open Graph que genera Og.php ya se dibujan con IBM Plex Serif (ver
-   app/fonts/), así que hasta ahora el enlace compartido y la página a la que
-   llevaba parecían de dos sitios distintos. La pareja Serif + Sans es del mismo
-   diseño, que es lo que no daba Georgia con la fuente de sistema: esa
-   combinación es la que sale por defecto cuando nadie ha elegido nada.
-   Solo dos pesos por familia (400 y 600) y solo el subconjunto latino: 92 KB en
-   total, con Cache-Control de 30 días (.htaccess). font-display: swap para que
-   el texto se lea desde el primer pintado; la cadena de respaldo mantiene las
-   métricas parecidas y absorbe los glifos que el subconjunto no trae (→ ▾ ↕). */
+/* Rediseño 2026-12: Source Serif 4 para la marca, los títulos y los
+   encabezados; Inter para navegación, tablas, botones, filtros y datos. Dos
+   familias con papeles separados, servidas desde /assets/fonts (subconjunto
+   latino, OFL; ver fonts/README.md). Inter lleva 500 porque el rediseño usa
+   ese peso para el dato principal de cada fila (título de marcha, de disco);
+   el serif solo 500 y 600, que es lo que piden los títulos.
+   Las tarjetas de Open Graph (Og.php, app/fonts/) siguen en IBM Plex: es un
+   cambio aparte. font-display: swap para que el texto se lea desde el primer
+   pintado; la cadena de respaldo absorbe los glifos que el subconjunto no
+   trae (→ ▾ ↕). */
 @font-face {
-    font-family: "IBM Plex Serif"; font-style: normal; font-weight: 400;
-    font-display: swap; src: url(/assets/fonts/ibm-plex-serif-400.woff2) format("woff2");
+    font-family: "Source Serif 4"; font-style: normal; font-weight: 500;
+    font-display: swap; src: url(/assets/fonts/source-serif-4-500.woff2) format("woff2");
 }
 @font-face {
-    font-family: "IBM Plex Serif"; font-style: normal; font-weight: 600;
-    font-display: swap; src: url(/assets/fonts/ibm-plex-serif-600.woff2) format("woff2");
+    font-family: "Source Serif 4"; font-style: normal; font-weight: 600;
+    font-display: swap; src: url(/assets/fonts/source-serif-4-600.woff2) format("woff2");
 }
 @font-face {
-    font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400;
-    font-display: swap; src: url(/assets/fonts/ibm-plex-sans-400.woff2) format("woff2");
+    font-family: "Inter"; font-style: normal; font-weight: 400;
+    font-display: swap; src: url(/assets/fonts/inter-400.woff2) format("woff2");
 }
 @font-face {
-    font-family: "IBM Plex Sans"; font-style: normal; font-weight: 600;
-    font-display: swap; src: url(/assets/fonts/ibm-plex-sans-600.woff2) format("woff2");
+    font-family: "Inter"; font-style: normal; font-weight: 500;
+    font-display: swap; src: url(/assets/fonts/inter-500.woff2) format("woff2");
+}
+@font-face {
+    font-family: "Inter"; font-style: normal; font-weight: 600;
+    font-display: swap; src: url(/assets/fonts/inter-600.woff2) format("woff2");
 }
 :root {
-    --serif: "IBM Plex Serif", Georgia, "Iowan Old Style", "Palatino Linotype", serif;
-    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --serif: "Source Serif 4", Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
-    --radius: 4px;
-    --radius-sm: 3px;
+    /* Rediseño 2026-12: esquinas más suaves. --radius para contenedores
+       (tablas, tarjetas, listas), --radius-sm para controles (botones, campos,
+       segmentados). */
+    --radius: 12px;
+    --radius-sm: 8px;
     /* Dos anchos, no uno. --wrap es el ancho de LECTURA: fichas, home, prosa;
        54rem son ~85 caracteres, que es donde se lee cómodo y no tiene sentido
        ensanchar. --wrap-ancho es el ancho de CATÁLOGO: el explorador es una
@@ -273,7 +292,8 @@ body {
     font-family: var(--sans);
     color: var(--ink);
     background: var(--bg);
-    line-height: 1.6;
+    font-size: 15px;
+    line-height: 1.55;
     display: flex;
     flex-direction: column;
     min-height: 100vh;
@@ -319,22 +339,24 @@ body > header {
    marca y el menú caen siempre sobre el borde de la primera tarjeta. */
 .header-inner { max-width: var(--wrap); margin: 0 auto; }
 .header-top {
-    display: flex; align-items: center; gap: 0.75rem 1.25rem;
-    padding: 0.7rem 1rem 0.45rem;
+    display: flex; align-items: center; gap: 0.75rem 1rem;
+    padding: 1rem 1rem 0.6rem;
 }
 .header-top .brand { margin-right: auto; }
-body > header nav { margin: 0; padding: 0 1rem 0.55rem; }
-.brand { font-family: var(--serif); font-weight: 600; font-size: 1.28rem; letter-spacing: -0.01em; text-decoration: none; color: var(--ink); white-space: nowrap; }
-.brand .brand-sub { display: block; font-size: 0.76rem; color: var(--faint); font-weight: 400; margin-top: 0.05rem; }
+body > header nav { margin: 0; padding: 0 1rem; }
+.brand { font-family: var(--serif); font-weight: 600; font-size: 1.4rem; letter-spacing: -0.01em; text-decoration: none; color: var(--ink); white-space: nowrap; }
+.brand .brand-sub { display: block; font-family: var(--sans); font-size: 0.8rem; letter-spacing: 0; color: var(--muted-c); font-weight: 400; margin-top: 0.1rem; }
 /* Nueve secciones a 0.92rem con 0.55rem de padding pedían 871px dentro de una
    columna de 832: el <ul> se salía por la derecha del contenido (se veía:
    "Acompañamientos" rebasaba el borde de la primera tarjeta). Se aprieta el
    padding y se baja un punto el cuerpo —siguen por encima del suelo de 0.8rem—
    para que quepan de verdad, y se deja flex-wrap con row-gap como red: cuando
    se publique una sección más, la fila se parte limpia en vez de desbordar. */
-.nav-links { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.05rem; row-gap: 0.15rem; margin: 0; padding: 0; font-size: 0.9rem; }
-.nav-links a { text-decoration: none; color: var(--muted-c); padding: 0.3rem 0.4rem; border-bottom: 2px solid transparent; display: inline-block; }
-.nav-links a:hover { color: var(--acc); }
+/* Rediseño 2026-12: alineado a la izquierda con el contenido, más aire entre
+   opciones y un indicador inferior fino para la sección activa. */
+.nav-links { list-style: none; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 0.1rem; margin: 0 0 0 -0.45rem; padding: 0; font-size: 0.9rem; }
+.nav-links a { text-decoration: none; color: var(--muted-c); padding: 0.75rem 0.45rem 0.7rem; border-bottom: 2px solid transparent; display: inline-block; }
+.nav-links a:hover { color: var(--ink); }
 /* La sección activa se marca con tinta plena y filete, NO con negrita: la
    negrita ensancha esa única etiqueta y, con nueve secciones en 832px, basta
    para que "Acompañamientos" se caiga a una segunda fila en su propia página y
@@ -342,13 +364,13 @@ body > header nav { margin: 0; padding: 0 1rem 0.55rem; }
 .nav-links a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--acc); }
 
 .site-search-row { margin: 0; padding: 0; display: flex; flex: 1 1 18rem; min-width: 0; justify-content: flex-end; }
-.site-search { position: relative; display: flex; align-items: center; gap: 0.5rem; border: 1px solid var(--line-ctrl); border-radius: var(--radius-sm); background: var(--bg); padding: 0.45rem 0.75rem; width: 100%; max-width: 28rem; }
-.site-search input { border: 0; background: none; font: inherit; font-size: 0.98rem; color: var(--ink); width: 100%; padding: 0; outline: none; }
+.site-search { position: relative; display: flex; align-items: center; gap: 0.6rem; border: 1px solid var(--line-ctrl); border-radius: var(--radius-sm); background: var(--card); padding: 0 0.6rem 0 0.75rem; min-height: 2.5rem; width: 100%; max-width: 24rem; color: var(--muted-c); }
+.site-search input { border: 0; background: none; font: inherit; font-size: 0.9rem; color: var(--ink); width: 100%; padding: 0; outline: none; }
 
 
 .site-search:focus-within { outline: 2px solid var(--acc); outline-offset: 1px; border-radius: var(--radius-sm); }
 .site-search input::placeholder { color: var(--faint); }
-.site-search .kbd { font-size: 0.7rem; color: var(--faint); border: 1px solid var(--line); border-radius: 3px; padding: 0 0.3rem; flex: none; }
+.site-search .kbd { font-size: 0.72rem; color: var(--muted-c); border: 1px solid var(--line); border-radius: 4px; padding: 0 0.35rem; flex: none; }
 
 /* Autocompletado global (M3): desplegable bajo la caja de búsqueda. */
 .ac-panel { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 40; max-height: 22rem; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--sombra-panel); padding: 0.25rem; }
@@ -387,10 +409,10 @@ body > header nav { margin: 0; padding: 0 1rem 0.55rem; }
    sistema y no del botón. La lógica está en línea en layout.php. */
 .tema-toggle {
     flex: none; display: inline-flex; align-items: center; justify-content: center;
-    width: 2.25rem; height: 2.25rem; padding: 0; border: 0; border-radius: var(--radius-sm);
-    background: none; color: var(--ink); cursor: pointer;
+    width: 2.5rem; height: 2.5rem; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--card); color: var(--muted-c); cursor: pointer;
 }
-.tema-toggle:hover { background: var(--s2); }
+.tema-toggle:hover { background: var(--s3); color: var(--ink); }
 .tema-toggle svg { width: 1.25rem; height: 1.25rem; }
 .tema-toggle .tema-sol { display: none; }
 
@@ -402,10 +424,10 @@ body > header nav { margin: 0; padding: 0 1rem 0.55rem; }
 .h1-compartir h1 { flex: 1 1 auto; min-width: 0; }
 .compartir {
     flex: none; display: inline-flex; align-items: center; justify-content: center;
-    width: 2.25rem; height: 2.25rem; padding: 0; border: 0; border-radius: var(--radius-sm);
-    background: none; color: var(--muted); cursor: pointer;
+    width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--card); color: var(--muted); cursor: pointer;
 }
-.compartir:hover { background: var(--s2); color: var(--ink); }
+.compartir:hover { background: var(--s3); color: var(--ink); }
 .compartir svg { width: 1.2rem; height: 1.2rem; }
 .compartir-aviso {
     position: absolute; right: 0; top: 100%; z-index: 5; white-space: nowrap;
@@ -415,7 +437,7 @@ body > header nav { margin: 0; padding: 0 1rem 0.55rem; }
 .compartir-aviso:empty { display: none; }
 
 /* ── Main / footer ──────────────────────────────────────────────────────── */
-main { flex: 1; width: 100%; max-width: var(--wrap); margin: 0 auto; padding: var(--sp-4) 1rem var(--sp-6); }
+main { flex: 1; width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 2rem 1rem 3.5rem; }
 /* Páginas de catálogo (explorador de marchas, bandas, discos, dedicatorias,
    rankings, mapa…): tabla + facetas, no prosa. La clase la pone layout.php en
    <body> según la ruta, y ensancha a la vez contenido, cabecera y pie — si solo
@@ -444,15 +466,15 @@ main a:not(.btn):hover { color: var(--acc); text-decoration: underline; }
    advertencia, no un rótulo de entorno. */
 .danger-ribbon { background: var(--err-bg); color: var(--err); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.01em; text-align: center; padding: 0.55rem 1rem; border-bottom: 2px solid var(--err); }
 
-footer { border-top: 1px solid var(--line); background: var(--card); }
-footer .inner { max-width: var(--wrap); margin: 0 auto; padding: 0.9rem 1rem; text-align: center; font-size: 0.84rem; color: var(--muted-c); font-variant-numeric: tabular-nums; }
+footer { border-top: 1px solid var(--line); background: var(--bg); }
+footer .inner { max-width: var(--wrap); margin: 0 auto; padding: 1.5rem 1rem 2rem; text-align: left; font-size: 0.84rem; color: var(--muted-c); font-variant-numeric: tabular-nums; }
 footer .inner a { color: var(--muted-c); text-decoration: none; }
 footer .inner a:hover { color: var(--acc); text-decoration: underline; }
 .foot-sep { color: var(--faint); margin: 0 0.15rem; }
 
 /* ── Utilidades de layout ───────────────────────────────────────────────── */
-.stack { display: flex; flex-direction: column; gap: 1rem; }
-.home { gap: 1.5rem; }
+.stack { display: flex; flex-direction: column; gap: 1.25rem; }
+.home { gap: 2.25rem; }
 .row { display: flex; gap: 0.5rem; }
 .muted { color: var(--muted-c); font-size: 0.88rem; }
 .small { font-size: 0.9rem; }
@@ -462,14 +484,14 @@ footer .inner a:hover { color: var(--acc); text-decoration: underline; }
 /* 2026-09-15: el h1 medía 1,55rem, apenas medio paso por encima del cuerpo, y
    ninguna página tenía un punto de entrada claro. Sube a 2,4rem en pantalla
    grande con el interletrado apretado, que es lo que hace que un título pese. */
-h1 { font-family: var(--serif); font-size: clamp(1.6rem, 4.2vw, 2rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 0.6rem; text-wrap: balance; }
+h1 { font-family: var(--serif); font-size: clamp(1.8rem, 4.6vw, 2.5rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 0.6rem; text-wrap: balance; }
 
 /* ── Cards / panels ─────────────────────────────────────────────────────── */
 /* La tarjeta se despega del papel con sombra, no con filete. Con el fondo y la
    tarjeta a dos tonos de distancia, un borde de 1px alrededor de cada bloque es
    lo que hacía que la página se leyera como una rejilla de cajas; la sombra
    cálida dice lo mismo (esto está encima de aquello) sin dibujar la caja. */
-.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--sombra-suave); padding: 1.35rem 1.5rem; }
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--sombra-suave); padding: 1.25rem 1.35rem; }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
 
 /* Cabecera de detalle (vistas aún no migradas a .record) */
@@ -480,12 +502,18 @@ h1 { font-family: var(--serif); font-size: clamp(1.6rem, 4.2vw, 2rem); font-weig
 }
 
 /* ── El registro (ficha) ────────────────────────────────────────────────── */
-.crumbs { display: flex; align-items: baseline; justify-content: space-between; gap: 0.4rem 1.2rem; flex-wrap: wrap; font-size: 0.84rem; color: var(--apoyo); margin: 0 0 0.7rem; }
+.crumbs { display: flex; align-items: baseline; justify-content: space-between; gap: 0.4rem 1.2rem; flex-wrap: wrap; font-size: 0.84rem; color: var(--apoyo); margin: 0 0 1.5rem; }
 .crumbs a { color: var(--enlace-apoyo); text-decoration: none; }
 .crumbs a:hover { color: var(--acc); text-decoration: none; }
 
-.record { background: var(--card); border-radius: var(--radius); box-shadow: var(--sombra-suave); padding: 1.7rem 1.9rem 2rem; }
-.record h1 { font-size: clamp(1.7rem, 5vw, 2.4rem); margin: 0 0 0.3rem; line-height: 1.1; }
+/* Rediseño 2026-12: la ficha deja de ser una tarjeta. Se lee sobre el fondo,
+   como una página editorial, y las superficies se reservan a lo que agrupa
+   datos (rejilla de datos, tablas, listas). Una caja alrededor de todo hacía
+   que cada bloque fuera una caja dentro de otra. */
+.record { background: none; padding: 0; }
+.record h1 { font-size: clamp(2.1rem, 6vw, 3.25rem); letter-spacing: -0.025em; margin: 0 0 0.3rem; line-height: 1.05; }
+/* Antetítulo de las fichas: qué es y su dato más identificativo. */
+.eyebrow { display: block; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-c); margin: 0 0 0.6rem; }
 /* Frase descriptiva bajo el título de las páginas de sección (mapa, búsqueda,
    datos…). En las fichas de entidad NO se usa: ahí repetía lo que la propia
    rejilla de datos dice dos líneas más abajo. */
@@ -496,11 +524,13 @@ h1 { font-family: var(--serif); font-size: clamp(1.6rem, 4.2vw, 2rem); font-weig
 /* Descripción etiqueta/valor: una sola columna con fondo alterno. La fila
    alterna sustituye a los puntos de guía y a los filetes — separa igual de
    bien y no añade líneas a la página. */
-dl.desc { margin: 1.1rem 0 0; }
-dl.desc .f { display: grid; grid-template-columns: 10.5rem 1fr; gap: 0.9rem; padding: 0.45rem 0.7rem; align-items: baseline; }
-dl.desc .f:nth-child(odd) { background: var(--zebra); }
-dl.desc dt { margin: 0; font-size: 0.92rem; font-weight: 600; color: var(--muted-c); }
-dl.desc dd { margin: 0; font-size: 0.98rem; }
+/* Rediseño 2026-12: rejilla de datos en tarjetas, etiqueta encima del valor.
+   Sin fila alterna: cada dato es su propia superficie elevada. */
+dl.desc { margin: 1.5rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.6rem; }
+dl.desc .f { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.85rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); min-width: 0; }
+dl.desc dt { margin: 0; font-size: 0.78rem; font-weight: 500; color: var(--muted-c); }
+dl.desc dd { margin: 0; font-size: 0.98rem; min-width: 0; overflow-wrap: anywhere; }
+dl.desc dd .cnt { display: block; margin-top: 0.1rem; }
 /* Cifras y códigos accesorios (recuentos, IDs). Sin paréntesis, el tamaño
    reducido y el color tenue son lo que los separa visualmente del texto
    principal — actúan como subíndice sin desplazarse de la línea base.
@@ -513,17 +543,19 @@ dl.desc dd { margin: 0; font-size: 0.98rem; }
    normales, sin JS. Solo se pintan cuando la página es larga de verdad (ver
    las plantillas): en una ficha que cabe en pantalla no llevan a ninguna
    parte y solo añaden ruido. */
-.rectabs { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin: 0.9rem 0 0; font-size: 0.9rem; }
-.rectabs a { text-decoration: none; color: var(--muted-c); display: inline-block; padding: 0.2rem 0; }  /* área táctil ≥ 24px (WCAG 2.5.8) */
-.rectabs a:hover { color: var(--acc); text-decoration: underline; }
+.rectabs { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 1.5rem 0 0; font-size: 0.9rem; border-bottom: 1px solid var(--line); }
+.rectabs a { text-decoration: none; color: var(--muted-c); display: inline-block; padding: 0.35rem 0 0.7rem; margin-bottom: -1px; border-bottom: 2px solid transparent; }  /* área táctil ≥ 24px (WCAG 2.5.8) */
+.rectabs a:hover { color: var(--ink); border-bottom-color: var(--line-ctrl); }
 
 /* Cabecera de sección */
-.shead { display: flex; align-items: baseline; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.8rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--line); }
+/* Rediseño 2026-12: el encabezado de sección se separa por tamaño y espacio,
+   sin filete debajo. */
+.shead { display: flex; align-items: center; gap: 0.5rem 0.9rem; flex-wrap: wrap; margin-top: 2.75rem; margin-bottom: 0.9rem; }
 /* Sin hueco superior cuando abre el bloque (p. ej. "Marcha del día" en la home,
    que es lo primero dentro de su tarjeta). */
 .shead:first-child { margin-top: 0; }
-.shead h2, .shead h3 { font-family: var(--serif); font-size: 1.28rem; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
-.shead .n { font-size: 0.86rem; color: var(--faint); }
+.shead h2, .shead h3 { font-family: var(--serif); font-size: 1.55rem; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
+.shead .n { font-size: 0.86rem; color: var(--muted-c); }
 .shead .filter { margin-left: auto; }
 /* /temporada/{año}: agrupado por ciudad (heurístico, ver docs/n03-hermandad.md)
    por encima del agrupado por hermandad ya existente. Mismo idioma visual que
@@ -531,7 +563,7 @@ dl.desc dd { margin: 0; font-size: 0.98rem; }
 .shead-ciudad { border-bottom-width: 3px; margin-top: 1.6rem; }
 .shead-ciudad:first-of-type { margin-top: 0.4rem; }
 .shead-ciudad h2 { font-size: 1.35rem; }
-.filter { font-size: 0.88rem; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.34rem 0.6rem; background: var(--card); color: var(--ink); min-width: 11rem; }
+.filter { font: inherit; font-size: 0.88rem; border: 1px solid var(--line-ctrl); border-radius: var(--radius-sm); padding: 0 0.75rem; min-height: 2.25rem; background: var(--card); color: var(--ink); min-width: 11rem; }
 .filter::placeholder { color: var(--faint); }
 
 /* Escuchar: bloque abierto, no plegado. Es lo que la mayoría de visitantes
@@ -550,11 +582,11 @@ a.svc:hover { border-color: var(--acc); }
    cambian de pestaña sin código nuestro. */
 .vtabs { position: relative; }
 .vtab-in { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; }
-.vtab-bar { display: flex; flex-wrap: wrap; gap: 0 1.2rem; border-bottom: 1px solid var(--line); }
-.vtab { font-size: 0.9rem; color: var(--muted-c); cursor: pointer; padding: 0.3rem 0; margin-bottom: -1px; border-bottom: 2px solid transparent; }
-.vtab:hover { color: var(--acc); }
+.vtab-bar { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); margin-bottom: 0.9rem; }
+.vtab { font-size: 0.86rem; color: var(--muted-c); cursor: pointer; padding: 0.35rem 0.8rem; border-radius: 6px; }
+.vtab:hover { color: var(--ink); background: var(--s3); }
 .vtab-in-o:checked ~ .vtab-bar .vtab-o,
-.vtab-in-a:checked ~ .vtab-bar .vtab-a { color: var(--ink); border-bottom-color: var(--acc); font-weight: 600; }
+.vtab-in-a:checked ~ .vtab-bar .vtab-a { color: var(--ink); background: var(--s3); font-weight: 500; }
 .vtab-in-o:focus-visible ~ .vtab-bar .vtab-o,
 .vtab-in-a:focus-visible ~ .vtab-bar .vtab-a { outline: 2px solid var(--acc); outline-offset: 2px; }
 .vtab-panel { display: none; }
@@ -565,13 +597,15 @@ a.svc:hover { border-color: var(--acc); }
 /* Vídeo embebido: fachada sin cookies (no carga YouTube hasta pulsar).
    max-width limita la altura en pantallas anchas (16:9 a ancho completo del
    .record llegaba a invadir la pantalla); se mantiene centrado. */
-.ytembed { position: relative; aspect-ratio: 16 / 9; max-width: 30rem; margin: 0 auto 0.6rem; border-radius: var(--radius-sm); overflow: hidden; background: var(--video-fondo); border: 1px solid var(--line); }
+.ytembed { position: relative; aspect-ratio: 16 / 9; margin: 0; border-radius: var(--radius-sm); overflow: hidden; background: var(--video-fondo); border: 1px solid var(--line); }
 .ytembed .ytfacade { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer; background: var(--video-fondo); display: block; }
 .ytfacade-img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.92; transition: opacity 0.15s ease; }
 .ytfacade:hover .ytfacade-img, .ytfacade:focus-visible .ytfacade-img { opacity: 1; }
-.ytfacade-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 4.2rem; height: 2.9rem; border-radius: 0.7rem; background: var(--video-play-fondo); transition: background 0.15s ease; }
-.ytfacade:hover .ytfacade-play, .ytfacade:focus-visible .ytfacade-play { background: var(--video-play-hover); }
-.ytfacade-play::after { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-42%, -50%); border-style: solid; border-width: 0.62rem 0 0.62rem 1.05rem; border-color: transparent transparent transparent var(--video-play-icono); }
+/* Rediseño 2026-12: el botón de reproducir es la acción principal del bloque,
+   en el acento, abajo a la izquierda, como en los reproductores de música. */
+.ytfacade-play { position: absolute; left: 1rem; bottom: 1rem; width: 3.25rem; height: 3.25rem; border-radius: 50%; background: var(--acc); box-shadow: 0 2px 10px color-mix(in srgb, var(--sombra-base) 40%, transparent); transition: background 0.15s ease, transform 0.15s ease; }
+.ytfacade:hover .ytfacade-play, .ytfacade:focus-visible .ytfacade-play { background: var(--acc-hover); transform: scale(1.04); }
+.ytfacade-play::after { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-38%, -50%); border-style: solid; border-width: 0.55rem 0 0.55rem 0.9rem; border-color: transparent transparent transparent var(--acc-fg); }
 .ytfacade:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
 .ytembed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
@@ -584,7 +618,10 @@ a.svc:hover { border-color: var(--acc); }
 .pm-banner p span { white-space: nowrap; }
 
 /* Tabla de grabaciones / obra — ordenable, con fila alterna en vez de filete */
-.scrollx { overflow-x: auto; }
+/* Rediseño 2026-12: la tabla va en su propia superficie (la ficha ya no es
+   una tarjeta). Dentro de un desplegable no repite la caja. */
+.scrollx { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.collapse .scrollx, .scrollx .scrollx { background: none; border: 0; border-radius: 0; }
 
 /* ── Tablas: cabecera fija y aviso de scroll ────────────────────────────────
    catalog.js mide cada envoltorio (.scrollx / .tableList con una <table>
@@ -651,7 +688,7 @@ a.svc:hover { border-color: var(--acc); }
 :is(.scrollx, .tableList).mas-inicio::before,
 :is(.scrollx, .tableList).mas-fin::after { opacity: 1; }
 
-table.reg { width: 100%; border-collapse: collapse; font-size: 0.95rem; font-variant-numeric: tabular-nums; margin-top: 0.5rem; }
+table.reg { width: 100%; border-collapse: collapse; font-size: 0.92rem; font-variant-numeric: tabular-nums; margin: 0; }
 /* iOS Safari "boostea" el texto dentro de <td>/<th> en columnas estrechas
    como ayuda de lectura, aparte de cualquier zoom de página — el
    -webkit-text-size-adjust:100% en <html> NO lo desactiva dentro de tablas.
@@ -660,7 +697,7 @@ table.reg { width: 100%; border-collapse: collapse; font-size: 0.95rem; font-var
    problema, así que el bug solo aparece en un iPhone real. */
 table.reg, table.reg th, table.reg td,
 .table, .table th, .table td { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-table.reg thead th { text-align: left; font-size: 0.88rem; color: var(--muted-c); font-weight: 600; border-bottom: 1px solid var(--line); padding: 0.4rem 0.7rem; white-space: nowrap; }
+table.reg thead th { text-align: left; font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted-c); font-weight: 500; border-bottom: 1px solid var(--line); padding: 0.8rem 1rem; white-space: nowrap; }
 table.reg[data-sortable] thead th { cursor: pointer; user-select: none; }
 table.reg thead th .ar { color: var(--faint); font-size: 0.78rem; }
 /* Cabecera ordenable en servidor (banda/disco): la <th> es un enlace que
@@ -672,9 +709,18 @@ a.sortcol:hover .ar { color: var(--acc); }
    con varios compositores), "baseline" alinea por la primera línea y el
    título de la marcha -una sola línea- queda pegado arriba de una fila más
    alta que él en vez de centrado con ella. */
-table.reg tbody td { padding: 0.42rem 0.7rem; vertical-align: middle; }
-table.reg tbody tr:nth-child(even) td { background: var(--zebra); }
-table.reg tbody tr:hover td { background: var(--s2); }
+/* Rediseño 2026-12: fondo uniforme y separador tenue entre filas, en vez de
+   fila alterna. El dato principal de la fila (el enlace de la primera columna
+   con texto, o la que se marque) va en tinta plena y peso medio; las
+   columnas secundarias (.c2: compositor, banda, localidad) en gris. El acento
+   aparece al pasar por encima: la tabla es una lista de enlaces y pintarlos
+   todos de color era lo que la volvía ruidosa. */
+table.reg tbody td { padding: 0.8rem 1rem; vertical-align: middle; border-bottom: 1px solid var(--sep); }
+table.reg tbody tr:last-child td { border-bottom: 0; }
+table.reg tbody tr:hover td { background: var(--s3); }
+table.reg tbody td a { color: var(--ink); font-weight: 500; }
+table.reg tbody td.c2, table.reg tbody td.c2 a { color: var(--muted-c); font-weight: 400; }
+table.reg tbody td a:hover { color: var(--acc-hover); }
 table.reg td.num, table.reg th.num { text-align: right; }
 .badge-1a { font-size: 0.76rem; font-weight: 600; color: var(--est); background: var(--est-bg); border-radius: 3px; padding: 0.08rem 0.42rem; white-space: nowrap; margin-left: 0.45rem; }
 /* Grabación que abre con intro de percusión: la duración mostrada es la real,
@@ -685,9 +731,12 @@ table.reg td.num, table.reg th.num { text-align: right; }
 
 /* Véase también: lista con viñeta normal; las flechas "→" se eliminaron
    porque son enlaces y ya se ve que lo son. */
-ul.vease { list-style: disc; margin: 0.5rem 0 0; padding: 0 0 0 1.15rem; }
-ul.vease li { padding: 0.34rem 0; font-size: 0.95rem; }
-ul.vease li::marker { color: var(--faint); }
+/* Rediseño 2026-12: lista de destinos en una superficie, una fila por
+   destino con separador tenue, como las tablas. */
+ul.vease { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+ul.vease li { padding: 0.75rem 1rem; font-size: 0.94rem; color: var(--muted-c); }
+ul.vease li + li { border-top: 1px solid var(--sep); }
+ul.vease li > a:first-child { font-weight: 500; }
 
 /* Acompañamientos del panel: nombre del paso sobre su tabla (ver también el
    bloque "Acompañamientos sobre la nómina" más abajo). */
@@ -736,18 +785,18 @@ ul.vease li::marker { color: var(--faint); }
    hagan falta; en móvil, una sola línea que se desliza. */
 .acs-dias {
     position: sticky; top: 0; z-index: 5;
-    display: flex; flex-wrap: wrap; gap: 0.2rem 0.25rem;
-    padding: 0.4rem 0.5rem;
-    background: var(--card); border-radius: var(--radius); box-shadow: var(--sombra-suave);
-    font-size: 0.88rem;
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+    padding: 0.6rem 0;
+    background: var(--bg);
+    font-size: 0.86rem;
 }
 .acs-dias a {
-    display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2rem;
-    padding: 0.15rem 0.6rem; border-radius: var(--radius-sm);
+    display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2rem;
+    padding: 0.15rem 0.8rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card);
     color: var(--muted-c); text-decoration: none; white-space: nowrap;
 }
 .acs-dias a::before { content: ""; flex: none; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--dia); }
-.acs-dias a:hover { color: var(--acc); background: var(--s2); text-decoration: none; }
+.acs-dias a:hover { color: var(--ink); background: var(--s3); text-decoration: none; }
 @media (max-width: 719px) {
     .acs-dias { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1rem; border-radius: 0; }
 }
@@ -758,14 +807,14 @@ ul.vease li::marker { color: var(--faint); }
 .acs-h { scroll-margin-top: 6rem; }
 @media (max-width: 719px) { .acs-dia-t, .acs-h { scroll-margin-top: 3.4rem; } }
 
-.acs-lista { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--card); }
+/* Rediseño 2026-12: cada hermandad en su tarjeta, separadas por hueco. */
+.acs-lista { display: flex; flex-direction: column; gap: 0.75rem; }
 .acs-h {
-    display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 0.4rem 2rem;
-    padding: 1.1rem 1.4rem 1.2rem;
+    display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 0.6rem 2rem;
+    padding: 1.25rem 1.4rem 1.3rem;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
 }
-.acs-h:nth-child(even) { background: var(--zebra); }
-.acs-h + .acs-h { border-top: 1px solid var(--line); }
-.acs-h h3 { margin: 0; font-family: var(--serif); font-size: 1.08rem; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.acs-h h3 { margin: 0; font-family: var(--serif); font-size: 1.2rem; font-weight: 600; line-height: 1.3; text-wrap: balance; }
 /* Una sola columna de pasos: casi todas las hermandades tienen uno solo, y
    con dos columnas la fila quedaba con media anchura vacía. La página va al
    ancho de lectura (--wrap, ver layout.php), así que nombre + paso llenan la
@@ -802,7 +851,7 @@ ol.acs-serie .b { border-radius: 2px; transition: background-color 0.12s ease, b
 
 ol.acs-serie { list-style: none; margin: 0.45rem 0 0; padding: 0; font-size: 0.92rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
 ol.acs-serie li { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); gap: 0.75rem; padding: 0.28rem 0; }
-ol.acs-serie li + li { border-top: 1px solid var(--line); }
+ol.acs-serie li + li { border-top: 1px solid var(--sep); }
 ol.acs-serie .anio { color: var(--muted-c); white-space: nowrap; }
 ol.acs-serie .bandas { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
 ol.acs-serie .b { display: flex; align-items: baseline; gap: 0.5rem; min-width: 0; }
@@ -817,15 +866,14 @@ ol.acs-serie .b.vig a { font-weight: 600; }
    .ultimas en la portada. El nombre es el enlace (índigo); la barra, que no se
    pulsa por sí sola, toma el tono del ciclo de arriba. */
 .acs-locs { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--card); }
-.acs-locs li:nth-child(even) { background: var(--zebra); }
-.acs-locs li + li { border-top: 1px solid var(--line); }
+.acs-locs li + li { border-top: 1px solid var(--sep); }
 .acs-loc {
     display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) 11rem; align-items: center; gap: 0.5rem 1.5rem;
     padding: 0.9rem 1.4rem; color: var(--ink); text-decoration: none;
 }
-.acs-loc:hover { background: var(--s2); text-decoration: none; }
+.acs-loc:hover { background: var(--s3); text-decoration: none; }
 .acs-loc-t { font-family: var(--serif); font-size: 1.1rem; font-weight: 600; color: var(--acc); }
-.acs-loc:hover .acs-loc-t { text-decoration: underline; }
+.acs-loc:hover .acs-loc-t { color: var(--acc-hover); }
 .acs-loc-barra { height: 0.5rem; border-radius: 999px; background: var(--s2); overflow: hidden; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 .acs-loc-barra i { display: block; height: 100%; min-width: 0.5rem; border-radius: inherit; background: var(--dia); }
 .acs-loc-n { font-size: 0.9rem; color: var(--muted-c); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -841,7 +889,7 @@ ol.acs-serie .b.vig a { font-weight: 600; }
 }
 
 /* Permalink del registro */
-.ids { display: flex; flex-wrap: wrap; gap: 0.35rem 1.2rem; margin-top: 2rem; padding-top: 0.6rem; border-top: 1px solid var(--line); font-size: 0.82rem; color: var(--apoyo); }
+.ids { display: flex; flex-wrap: wrap; gap: 0.35rem 1.2rem; margin-top: 2.75rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.82rem; color: var(--apoyo); }
 .ids a { color: var(--enlace-apoyo); text-decoration: none; }
 .ids a:hover { color: var(--acc); text-decoration: underline; }
 
@@ -852,45 +900,54 @@ ol.acs-serie .b.vig a { font-weight: 600; }
    comparar colores. Pasan a control segmentado —una caja, opciones separadas
    por filete, la activa con fondo--, que es lo que la gente reconoce como
    selector. Mismo marcado: sigue siendo <span class="sortby"> con <a>. */
-.toolbar { display: flex; align-items: center; gap: var(--sp-3) var(--sp-4); flex-wrap: wrap; }
+.toolbar { display: flex; align-items: center; gap: 0.9rem 1.75rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
 /* 2026-09-15: era un <span>. Los exploradores (/marcha, /banda, /disco,
    /autor) y los hubs no tenían encabezado de primer nivel: el recuento ES el
    título de la página, así que ahora es el <h1> y conserva su cuerpo, que es
    menor que el de un título de ficha a propósito —aquí el dato manda. */
-.toolbar .rescount { font-family: var(--serif); font-size: 1.45rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; margin: 0 auto 0 0; }
-.toolbar .rescount b { color: var(--acc); font-variant-numeric: tabular-nums; }
-.toolbar .h1-compartir { margin: 0 auto 0 0; }
+/* Rediseño 2026-12: el título del listado gana tamaño; la cifra deja de ir
+   en el acento (no se pulsa) y va en tinta plena. */
+.toolbar .rescount { font-family: var(--serif); font-size: clamp(1.7rem, 4.5vw, 2.4rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; margin: 0 auto 0 0; flex: 1 0 100%; }
+.toolbar .rescount b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.toolbar .h1-compartir { margin: 0 auto 0 0; flex: 1 0 100%; }
 .toolbar .h1-compartir .rescount { margin: 0; flex: 1 1 auto; }
+/* Rediseño 2026-12: segmentado de pastilla. La etiqueta queda fuera de la
+   caja, en gris; las opciones dentro, la activa con el fondo de selección. */
 .toolbar .sortby {
-    font-size: 0.86rem;
-    display: inline-flex; align-items: stretch;
-    border: 1px solid var(--line-ctrl); border-radius: var(--radius-sm);
-    background: var(--card); overflow: hidden;
+    font-size: 0.85rem;
+    display: inline-flex; align-items: center; gap: 2px;
 }
 /* La etiqueta ("orden:", "por página:") deja de ser texto suelto y pasa a ser
    la primera celda del control, con su propio fondo. */
 .toolbar .sortby .lbl {
-    color: var(--faint); padding: 0.3rem 0.6rem;
-    background: var(--s2); border-right: 1px solid var(--line);
+    color: var(--muted-c); padding: 0 0.6rem 0 0; font-size: 0.8rem;
     display: inline-flex; align-items: center; white-space: nowrap;
 }
+.toolbar .sortby .lbl::first-letter { text-transform: uppercase; }
 .toolbar .sortby a {
     color: var(--muted-c); text-decoration: none;
-    padding: 0.3rem 0.65rem; border-left: 1px solid var(--line);
+    padding: 0.4rem 0.75rem; border-radius: 6px;
     display: inline-flex; align-items: center; white-space: nowrap;
+    background: var(--card); border: 1px solid var(--line);
 }
-.toolbar .sortby a:first-of-type { border-left: 0; }
-.toolbar .sortby a:hover { color: var(--acc); background: var(--s2); }
-.toolbar .sortby a.on { color: var(--acc); font-weight: 600; background: var(--acc-tint); }
-.toolbar .clearall { margin-left: auto; font-size: 0.88rem; color: var(--muted-c); text-decoration: none; }
-.toolbar .clearall:hover { color: var(--acc); }
+.toolbar .sortby a + a { margin-left: -1px; }
+.toolbar .sortby a:hover { color: var(--ink); background: var(--s3); text-decoration: none; }
+.toolbar .sortby a.on { color: var(--ink); font-weight: 500; background: var(--s3); border-color: var(--line-ctrl); position: relative; }
+.toolbar .clearall { margin-left: auto; font-size: 0.86rem; color: var(--muted-c); text-decoration: none; }
+.toolbar .clearall:hover { color: var(--ink); text-decoration: none; }
 /* Búsqueda avanzada: desplegable en línea, sin tarjeta. Complementa a las
    facetas de la izquierda (que solo cubren tipo, estilo, provincia y década);
    aquí van los criterios de texto libre que aquéllas no pueden ofrecer. */
-details.adv { border-top: 1px solid var(--line); padding-top: 0.5rem; }
-details.adv > summary { cursor: pointer; font-size: 0.9rem; color: var(--muted-c); list-style: none; display: inline-flex; align-items: baseline; gap: 0.35rem; }
+/* Rediseño 2026-12: «Búsqueda avanzada» y «Refinar por» se presentan como
+   botones secundarios, no como texto con flecha suelto. */
+details.adv > summary, .facet-rail-toggle > summary {
+    cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 0.45rem;
+    min-height: 2.4rem; padding: 0 0.9rem; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--card); color: var(--ink); font-family: var(--sans); font-size: 0.86rem; font-weight: 400;
+}
 details.adv > summary::-webkit-details-marker { display: none; }
-details.adv > summary:hover { color: var(--acc); }
+details.adv > summary:hover, .facet-rail-toggle > summary:hover { background: var(--s3); color: var(--ink); }
+details.adv[open] > summary, .facet-rail-toggle[open] > summary { background: var(--s3); border-color: var(--line-ctrl); }
 details.adv > summary::before { content: "▸"; font-size: 0.7em; color: var(--faint); }
 details.adv[open] > summary::before { content: "▾"; }
 .adv-form { margin-top: 0.8rem; }
@@ -915,35 +972,39 @@ details.adv[open] > summary::before { content: "▾"; }
    solo dentro de su línea, así que el recuento se queda arriba a la derecha,
    que es donde se compara mejor. */
 @media (max-width: 719px) { a.fopt { flex-wrap: wrap; } }
-.rail-title { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; padding-bottom: 0.3rem; border-bottom: 1px solid var(--line); margin-bottom: 0.15rem; }
+.rail-title { margin: 0; }
 /* Panel de facetas colapsable y cerrado por defecto, fuera de cualquier grid:
    la tabla de abajo usa el ancho entero de la página en vez de dejar una
    columna en blanco a su izquierda. Mismo comportamiento en /marcha, /banda
    y /disco. */
-.facet-rail-toggle { border-top: 1px solid var(--line); padding-top: 0.5rem; margin-top: 0.5rem; }
-.facet-rail-toggle > summary { cursor: pointer; list-style: none; }
+.facet-rail-toggle { margin: 0; }
 .facet-rail-toggle > summary::-webkit-details-marker { display: none; }
 .facet-rail-toggle > summary::before { content: "▸"; font-size: 0.7em; color: var(--faint); margin-right: 0.35rem; }
 .facet-rail-toggle[open] > summary::before { content: "▾"; }
 /* Abierto, los grupos van en fila (como columnas de una barra), no apilados a
    todo el ancho: un solo grupo ("Refinar por" > Tipo) no tiene sentido a 60rem. */
-.facet-groups { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-5); margin-top: 0.6rem; }
+.facet-groups { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-5); margin-top: 0.75rem; padding: 1rem 1.1rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
 .facet-groups .fgroup { flex: 1 1 12rem; min-width: 10rem; }
 .fgroup .ftitle { font-size: 0.88rem; font-weight: 600; color: var(--muted-c); margin-bottom: 0.3rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--line); }
 a.fopt { display: flex; align-items: baseline; gap: 0.5rem; font-size: 0.92rem; padding: 0.22rem 0; color: var(--ink); text-decoration: none; }
-a.fopt:hover { color: var(--acc); text-decoration: none; }
-a.fopt.on { color: var(--acc); font-weight: 600; }
+a.fopt:hover { color: var(--acc-hover); text-decoration: none; }
+a.fopt.on { color: var(--acc); font-weight: 500; }
 a.fopt .x { color: var(--faint); font-size: 0.84rem; }
 a.fopt .fcount { margin-left: auto; font-size: 0.84rem; color: var(--faint); font-variant-numeric: tabular-nums; }
 .ico-col { width: 3.2rem; text-align: center; }
 
 /* ── Tablas (listados generales) ────────────────────────────────────────── */
-.tableList { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); width: 100%; margin: 0 auto; }
+.tableList { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); width: 100%; margin: 0 auto; }
 .table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.table th, .table td { text-align: left; padding: 0.5rem 0.75rem; vertical-align: top; font-size: 0.95rem; }
-.table th { font-weight: 600; white-space: nowrap; }
-.table tbody tr:nth-child(even) > * { background: var(--zebra); }
-.table-zebra tbody tr:hover > * { background: var(--s2); }
+/* Rediseño 2026-12: mismo tratamiento que table.reg (sin fila alterna,
+   separador tenue, cabecera en versalitas, dato principal en tinta). */
+.table th, .table td { text-align: left; padding: 0.75rem 1rem; vertical-align: top; font-size: 0.92rem; }
+.table th { font-weight: 500; white-space: nowrap; }
+.table tbody td { border-bottom: 1px solid var(--sep); }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover > * { background: var(--s3); }
+.tableList .table tbody td:first-child a { color: var(--ink); font-weight: 500; }
+.tableList .table tbody td:first-child a:hover { color: var(--acc-hover); }
 .table-sm th, .table-sm td { padding: 0.4rem 0.6rem; font-size: 0.9rem; }
 /* Ingesta (/dashboard/ingesta): la marcha y la banda se llevan el ancho; clasificación,
    fuente y confianza son metadato y van en columnas estrechas. */
@@ -963,7 +1024,7 @@ a.fopt .fcount { margin-left: auto; font-size: 0.84rem; color: var(--faint); fon
 .ingesta-meta .badge { font-size: 0.72rem; padding: 0.05rem 0.4rem; }
 .ingesta-meta .muted { display: block; }
 .thead-neutral td { background: var(--s2); font-size: 0.9rem; color: var(--muted-c); font-weight: 600; }
-.table thead th { border-bottom: 1px solid var(--line); font-size: 0.88rem; color: var(--muted-c); font-weight: 600; background: none; }
+.table thead th { border-bottom: 1px solid var(--line); font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted-c); font-weight: 500; background: none; }
 
 /* ── Divider con texto ──────────────────────────────────────────────────── */
 .divider { display: flex; align-items: center; text-align: center; gap: 0.75rem; color: var(--muted-c); font-size: 0.9rem; margin: 2rem auto 0.8rem; font-family: var(--serif); }
@@ -971,17 +1032,18 @@ a.fopt .fcount { margin-left: auto; font-size: 0.84rem; color: var(--faint); fon
 
 /* ── Botones ────────────────────────────────────────────────────────────── */
 .btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    padding: 0.5rem 0.9rem; border-radius: var(--radius-sm); border: 1px solid var(--line-ctrl);
-    background: var(--card); color: var(--ink); font: inherit; font-weight: 500; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+    min-height: 2.4rem; padding: 0 1rem; border-radius: var(--radius-sm); border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); font: inherit; font-size: 0.9rem; font-weight: 500; cursor: pointer;
     text-decoration: none; line-height: 1; white-space: nowrap;
 }
-.btn:hover { border-color: var(--acc); color: var(--acc); }
-.btn-sm { padding: 0.35rem 0.65rem; font-size: 0.85rem; }
-.btn-neutral { background: var(--acc); color: var(--acc-fg); border-color: var(--acc); }
-.btn-neutral:hover { opacity: 0.9; background: var(--acc); color: var(--acc-fg); }
-.btn-ghost { background: transparent; border-color: transparent; }
-.btn-ghost:hover { background: var(--s2); color: var(--ink); }
+main a.btn { color: var(--ink); }
+.btn:hover, main a.btn:hover { background: var(--s3); color: var(--ink); text-decoration: none; }
+.btn-sm { min-height: 2.1rem; padding: 0 0.75rem; font-size: 0.85rem; }
+.btn-neutral, main a.btn-neutral { background: var(--acc); color: var(--acc-fg); border-color: var(--acc); }
+.btn-neutral:hover, main a.btn-neutral:hover { background: var(--acc-hover); border-color: var(--acc-hover); color: var(--acc-fg); }
+.btn-ghost, main a.btn-ghost { background: transparent; border-color: transparent; color: var(--muted-c); }
+.btn-ghost:hover, main a.btn-ghost:hover { background: var(--s3); color: var(--ink); }
 
 /* ── Formularios ────────────────────────────────────────────────────────── */
 .form-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
@@ -990,7 +1052,7 @@ a.fopt .fcount { margin-left: auto; font-size: 0.84rem; color: var(--faint); fon
 .field-check { flex-direction: row; align-items: center; gap: 0.5rem; }
 .field-check .field-label { display: flex; align-items: center; gap: 0.4rem; font-weight: 400; font-size: 0.9rem; color: var(--ink); cursor: pointer; }
 .input, .select {
-    width: 100%; padding: 0.4rem 0.6rem; font: inherit; font-size: 0.9rem;
+    width: 100%; min-height: 2.4rem; padding: 0.4rem 0.75rem; font: inherit; font-size: 0.9rem;
     border: 1px solid var(--line-ctrl); border-radius: var(--radius-sm); background: var(--card); color: var(--ink);
 }
 .input:focus, .select:focus { outline: 2px solid var(--acc); outline-offset: -1px; }
@@ -999,7 +1061,12 @@ a.fopt .fcount { margin-left: auto; font-size: 0.84rem; color: var(--faint); fon
 .search-info { font-size: 0.8rem; color: var(--muted-c); margin: 0 0 0.5rem; }
 
 /* ── Paginación ─────────────────────────────────────────────────────────── */
-.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.35rem; margin-top: 1rem; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+/* Rediseño 2026-12: la página activa no es un botón macizo de acento sino la
+   selección: fondo de acento sutil y cifra en el acento claro. */
+.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.25rem; margin-top: 1.25rem; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.pagination .btn { min-width: 2.2rem; justify-content: center; }
+.pagination .btn-neutral, main .pagination a.btn-neutral { background: var(--acc-sutil); border-color: var(--acc-sutil-borde); color: var(--acc-hover); font-weight: 600; }
+.pagination .btn-neutral:hover, main .pagination a.btn-neutral:hover { background: var(--acc-sutil); color: var(--acc-hover); }
 .pagination .ellipsis { padding: 0 0.25rem; color: var(--faint); }
 
 /* ── Home: marcha del día + descubrimiento en dos columnas ──────────────── */
@@ -1007,28 +1074,28 @@ a.fopt .fcount { margin-left: auto; font-size: 0.84rem; color: var(--faint); fon
    toda la altura de la fila cuando el vídeo de la marcha del día la hace
    más alta; .explora-col reparte sus enlaces en esa altura en vez de
    dejarlos apilados arriba con hueco en blanco debajo. */
-.home-top { display: grid; grid-template-columns: 1fr; gap: 1.1rem; align-items: stretch; }
-@media (min-width: 720px) { .home-top { grid-template-columns: 7fr 3fr; } }
+.home-top { display: grid; grid-template-columns: 1fr; gap: 1.5rem; align-items: start; }
+@media (min-width: 720px) { .home-top { grid-template-columns: 1.6fr 1fr; } }
 .explora-col { display: flex; flex-direction: column; }
 /* Los enlaces de exploración se separan con filete, no con viñeta: son una
    lista de destinos, no una enumeración dentro de un texto. */
-.explora-col ul.vease { flex: 1; display: flex; flex-direction: column; justify-content: space-between; margin: 0.15rem 0 0; padding-left: 0; list-style: none; }
-.explora-col ul.vease li { border-bottom: 1px solid var(--line); padding: 0.45rem 0; }
-.explora-col ul.vease li:last-child { border-bottom: 0; }
+.explora-col ul.vease li { display: flex; flex-direction: column; padding: 0.65rem 1rem; }
+.explora-col ul.vease li .cnt { font-size: 0.78rem; color: var(--muted-c); }
 
 /* ── Home: últimas incorporaciones ──────────────────────────────────────── */
 /* Cabecera de portada: el título en el cuerpo de display, la entradilla debajo
    y las cuatro cifras separadas por un filete. Sin tarjeta: es la primera cosa
    que se lee, no un bloque más de la pila. */
-.masthead { padding: 0.6rem 0 0.2rem; }
+/* Rediseño 2026-12: cabecera editorial alineada a la izquierda (la decisión
+   del 13-11-2026), título grande y entradilla en gris con ancho de lectura. */
+.masthead { padding: 0.5rem 0 0; }
 .masthead h1 {
     font-family: var(--serif); font-weight: 600;
-    font-size: clamp(1.9rem, 5.5vw, 2.8rem); line-height: 1.05;
-    letter-spacing: -0.025em; margin: 0 0 0.6rem; text-wrap: balance;
-    text-align: center;
+    font-size: clamp(2.2rem, 6.5vw, 3.4rem); line-height: 1.05;
+    letter-spacing: -0.025em; margin: 0 0 1rem; text-wrap: balance;
+    max-width: 18em;
 }
-.welcome-text { margin: 0; font-size: 1.1rem; line-height: 1.6; color: var(--muted-c); text-wrap: pretty; }
-.stack.home .welcome-text { text-align: center; }
+.welcome-text { margin: 0; font-size: 1.08rem; line-height: 1.6; color: var(--muted-c); text-wrap: pretty; max-width: 42rem; }
 /* 404: misma cabecera que la portada, con la cifra encima en el serif de display. */
 .stack.error-page .welcome-text { text-align: center; }
 .error-code { font-family: var(--serif); font-size: clamp(3.5rem, 12vw, 5.5rem); font-weight: 600; line-height: 1; color: var(--faint); text-align: center; margin: 0 0 0.4rem; }
@@ -1038,41 +1105,45 @@ a.fopt .fcount { margin-left: auto; font-size: 0.84rem; color: var(--faint); fon
    etiqueta debajo. Sigue siendo el mismo bloque .welcome-counts; los números
    van en <b> y la etiqueta en <span> (ver home.php). */
 .welcome-counts {
-    margin-top: var(--sp-4); padding-top: var(--sp-3);
-    border-top: 1px solid var(--line);
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-3) var(--sp-4);
+    margin-top: 2rem;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem;
     font-variant-numeric: tabular-nums;
 }
 /* Quinta cifra (acompañamientos): en móvil ocupa la fila entera; en ancho van las cinco en fila */
 .welcome-counts .cifra:nth-child(5) { grid-column: 1 / -1; }
 @media (min-width: 560px) { .welcome-counts { grid-template-columns: repeat(4, 1fr); } }
 @media (min-width: 720px) { .welcome-counts { grid-template-columns: repeat(5, 1fr); } .welcome-counts .cifra:nth-child(5) { grid-column: auto; } }
-.welcome-counts .cifra { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.1rem; }
-.welcome-counts .cifra b { font-family: var(--serif); font-size: 1.85rem; font-weight: 600; line-height: 1.1; color: var(--ink); letter-spacing: -0.02em; }
-.welcome-counts .cifra span { font-size: 0.86rem; color: var(--muted-c); }
-.section-title { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; color: var(--ink); margin: 0 0 0.6rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--line); }
+.welcome-counts .cifra { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.9rem 1.1rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.welcome-counts .cifra b { font-family: var(--serif); font-size: 1.9rem; font-weight: 600; line-height: 1.1; color: var(--ink); letter-spacing: -0.02em; }
+.welcome-counts .cifra span { font-size: 0.84rem; color: var(--muted-c); }
+.section-title { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); margin: 0 0 0.9rem; }
 .ultimas { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--card); }
 /* Tres columnas puramente organizativas (título / autor+banda / fecha), sin
    nada que las delate como tales: mismo fondo, sin filetes entre ellas. Solo
    alinean cada dato bajo el mismo del resto de filas, como en una tabla mental. */
 .ultima-row {
     display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr) auto;
-    align-items: center; gap: 0.25rem 1rem; padding: 0.7rem 1rem;
+    align-items: center; gap: 0.25rem 1rem; padding: 0.85rem 1.1rem;
     text-decoration: none; color: inherit;
 }
+.ultimas .ultima-row + .ultima-row { border-top: 1px solid var(--sep); }
 /* Solo dentro de la lista: la "Marcha del día" usa .ultima-row suelta y no
    debe salir teñida. */
-.ultimas .ultima-row:nth-child(even) { background: var(--zebra); }
-.ultima-row:hover { background: var(--s2); text-decoration: none; }
-.ultima-title { min-width: 0; font-weight: 600; font-size: 1rem; color: var(--acc); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ultima-row:hover { background: var(--s3); text-decoration: none; }
+.ultima-row:hover .ultima-title { color: var(--acc-hover); }
+.ultima-title { min-width: 0; font-weight: 500; font-size: 0.98rem; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ultima-meta { min-width: 0; display: flex; flex-direction: column; }
 .ultima-authors { display: block; font-size: 0.9rem; color: var(--muted-c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ultima-banda { display: block; font-size: 0.86rem; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ultima-date { font-size: 0.88rem; color: var(--faint); flex-shrink: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.ultima-banda { display: block; font-size: 0.86rem; color: var(--muted-c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ultima-date { font-size: 0.88rem; color: var(--muted-c); flex-shrink: 0; font-variant-numeric: tabular-nums; text-align: right; }
 /* Marcha del día: una sola fila con media columna de ancho; el título no se
    recorta. Ocupa su propia línea y autor/banda + fecha bajan a la siguiente. */
-.marcha-dia .ultima-row { grid-template-columns: minmax(0, 1fr) auto; }
-.marcha-dia .ultima-title { grid-column: 1 / -1; white-space: normal; text-wrap: balance; }
+.marcha-dia { display: flex; flex-direction: column; gap: 0.9rem; }
+.marcha-dia .shead { margin: 0; }
+.marcha-dia .shead h2 { font-family: var(--sans); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-c); }
+.marcha-dia .ultima-row { grid-template-columns: minmax(0, 1fr) auto; padding: 0; }
+.marcha-dia .ultima-row:hover { background: none; }
+.marcha-dia .ultima-title { grid-column: 1 / -1; white-space: normal; text-wrap: balance; font-family: var(--serif); font-size: 1.9rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
 .marcha-dia .ultima-authors, .marcha-dia .ultima-banda { white-space: normal; }
 .firma { font-size: 0.84rem; color: var(--apoyo); text-align: right; margin: 0; }
 .firma a { color: var(--enlace-apoyo); }
@@ -1168,13 +1239,15 @@ a.ln-name:hover { text-decoration: underline; }
    desplegable en contenedor de scroll, que impediría que la cabecera de las
    tablas de dentro se quede fija al bajar (ver «Tablas: cabecera fija»). */
 .collapse { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); overflow: hidden; overflow: clip; }
-.collapse-title { cursor: pointer; padding: 0.8rem 1rem; font-family: var(--serif); font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; }
-.collapse-title:hover { background: var(--s2); color: var(--acc); }
+.collapse { border-radius: var(--radius); }
+.collapse-title { cursor: pointer; padding: 0.85rem 1.1rem; font-family: var(--sans); font-weight: 500; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.collapse-title:hover { background: var(--s3); }
 .collapse[open] > .collapse-title { border-bottom: 1px solid var(--line); }
 .collapse-title::-webkit-details-marker { display: none; }
 .collapse-title::after { content: "▾"; color: var(--faint); transition: transform 0.15s; }
 .collapse[open] .collapse-title::after { transform: rotate(180deg); }
-.collapse-content { padding: 0 0.85rem 0.85rem; font-size: 0.95rem; }
+.collapse-content { padding: 0; font-size: 0.95rem; }
+.collapse-content > .est-filter { margin: 0.85rem 1rem; }
 /* El overflow:clip recortaría los desplegables .suggest (formulario de acompañamientos). */
 .collapse:has(.suggest:not([hidden])) { overflow: visible; }
 /* Ficha de banda: una barra por año (30+ en las bandas veteranas), más juntas que el .stack general. */
@@ -1183,10 +1256,11 @@ a.ln-name:hover { text-decoration: underline; }
 
 /* ── Detalle de disco ───────────────────────────────────────────────────── */
 .disco-detail { display: flex; flex-direction: column; align-items: center; }
-.disco-head { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
-.disco-cover { margin: 0.25rem; }
-.cover-large { max-width: 16rem; width: 100%; height: auto; border-radius: var(--radius-sm); box-shadow: var(--sombra-suave); display: block; }
-.disco-meta { display: flex; flex-direction: column; align-items: center; }
+.disco-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem 2rem; }
+.disco-cover { margin: 0; flex: none; }
+.cover-large { max-width: 15rem; width: 100%; height: auto; border-radius: var(--radius); box-shadow: 0 0 0 1px var(--line); display: block; }
+.disco-meta { display: flex; flex-direction: column; align-items: stretch; flex: 1 1 auto; min-width: 0; }
+.disco-meta dl.desc { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
 
 /* ── Admin ──────────────────────────────────────────────────────────────── */
 .admin-narrow { margin: 0 auto; }
@@ -1272,11 +1346,11 @@ ul.azgrid { list-style: none; margin: 0.3rem 0 0; padding: 0; display: grid; gri
 @media (max-width: 639px) {
     .nav-links { display: none; }
     .nav-mobile { display: block; }
-    .header-top { flex-wrap: wrap; gap: 0.5rem 0.75rem; padding-bottom: 0.7rem; }
+    .header-top { flex-wrap: wrap; gap: 0.6rem 0.5rem; padding-bottom: 0.9rem; }
     .site-search-row { flex: 1 1 100%; order: 3; }
     /* La barra de orden/página no cabe al lado del recuento: pasa a línea
        propia y el recuento deja de reservarle el hueco con margin-right. */
-    .toolbar .rescount { margin-right: 0; flex: 1 0 100%; font-size: 1.2rem; }
+    .toolbar .rescount { margin-right: 0; flex: 1 0 100%; }
     .toolbar .h1-compartir { margin-right: 0; flex: 1 0 100%; }
     /* En móvil la etiqueta sigue al lado del valor, con una columna más
        estrecha (2026-10-09). Antes pasaba a ir encima y la rejilla de seis
@@ -1288,10 +1362,8 @@ ul.azgrid { list-style: none; margin: 0.3rem 0 0; padding: 0; display: grid; gri
        a media palabra. Lo único que puede partirse por dentro es un valor de
        una sola pieza más ancho que la columna (la web de una banda:
        amlasentenciajerez.blogspot.com.es empujaba la página 35 px). */
-    dl.desc .f { grid-template-columns: 6.9rem 1fr; gap: 0.6rem; padding: 0.42rem 0.6rem; }
-    dl.desc dt { font-size: 0.86rem; }
-    dl.desc dd { min-width: 0; overflow-wrap: anywhere; }
-    .record { padding: 1.2rem 1rem 1.4rem; }
+    dl.desc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    dl.desc .f { padding: 0.7rem 0.8rem; }
     /* Tablas de fichas y listados (table.reg / .table): en escritorio cada
        columna respira, pero en móvil la cabecera con white-space:nowrap y
        el padding de escritorio fuerzan un ancho mínimo mayor que la
@@ -1303,14 +1375,14 @@ ul.azgrid { list-style: none; margin: 0.3rem 0 0; padding: 0; display: grid; gri
        (secuencia ya implícita en el orden de fila, o metadato secundario).
        El .scrollx se mantiene como red de seguridad en listados muy anchos
        (p. ej. /marcha con 7 columnas) que ni así terminan de caber. */
-    table.reg, .table { font-size: 0.82rem; }
+    table.reg, .table { font-size: 0.86rem; }
     table.reg thead th, .table thead th, .table th {
-        padding: 0.32rem 0.4rem;
-        font-size: 0.72rem;
+        padding: 0.6rem 0.6rem;
+        font-size: 0.68rem;
         white-space: normal;
         line-height: 1.15;
     }
-    table.reg tbody td, .table td { padding: 0.36rem 0.4rem; }
+    table.reg tbody td, .table td { padding: 0.65rem 0.6rem; }
     /* Que una palabra larga de cabecera («Grabaciones») no fuerce scroll:
        se parte con guion (la página va en lang="es"). */
     table.reg thead th, .table thead :is(th, td) { hyphens: auto; }
@@ -1325,16 +1397,20 @@ ul.azgrid { list-style: none; margin: 0.3rem 0 0; padding: 0; display: grid; gri
 }
 
 /* ── Enlaces de streaming (ficha de disco/banda) ─────────────────────────── */
-.streaming { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.7rem 0 0.2rem; }
-.streaming-lbl { font-size: 0.88rem; color: var(--muted-c); margin-right: 0.15rem; }
+/* Rediseño 2026-12: el primer servicio es la acción principal (acento con
+   icono de reproducir) y el resto, secundarios en pastilla neutra. El color de
+   marca de cada servicio aparece solo al pasar por encima. */
+.streaming { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 1.5rem 0 0; }
+.streaming-lbl { font-size: 0.86rem; color: var(--muted-c); margin-right: 0.25rem; }
 .stream-btn {
-    display: inline-flex; align-items: center; gap: 0.3rem;
-    font-size: 0.88rem; line-height: 1; text-decoration: none;
-    padding: 0.42rem 0.75rem; border-radius: 999px;
-    border: 1px solid var(--line); color: var(--fg); background: var(--bg);
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    min-height: 2.3rem; font-size: 0.86rem; line-height: 1; text-decoration: none;
+    padding: 0 0.95rem; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--ink); background: var(--card);
     transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
-.stream-btn:hover { border-color: currentColor; }
+main a.stream-btn { color: var(--ink); }
+.stream-btn:hover, main a.stream-btn:hover { border-color: currentColor; background: var(--s3); text-decoration: none; }
 .stream-spotify:hover { color: var(--marca-spotify); }
 .stream-apple:hover   { color: var(--marca-apple); }
 .stream-deezer:hover  { color: var(--marca-deezer); }
@@ -1343,11 +1419,23 @@ ul.azgrid { list-style: none; margin: 0.3rem 0 0; padding: 0; display: grid; gri
 .stream-amazon:hover  { color: var(--marca-amazon); }
 .stream-btn::before { content: "▸"; font-size: 0.7em; color: var(--muted-c); }
 .stream-btn:hover::before { color: currentColor; }
+.streaming .stream-btn:first-of-type, main .streaming a.stream-btn:first-of-type {
+    position: relative; min-height: 2.6rem; padding: 0 1.1rem 0 0.4rem; gap: 0.6rem;
+    background: var(--acc); border-color: var(--acc); color: var(--acc-fg); font-weight: 600; font-size: 0.9rem;
+}
+.streaming .stream-btn:first-of-type::before { content: ""; flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--acc-fg); }
+.streaming .stream-btn:first-of-type::after {
+    content: ""; position: absolute; left: calc(0.4rem + 0.7rem); top: 50%; transform: translateY(-50%);
+    border-style: solid; border-width: 0.36rem 0 0.36rem 0.58rem; border-color: transparent transparent transparent var(--acc);
+}
+.streaming .stream-btn:first-of-type:hover, main .streaming a.stream-btn:first-of-type:hover { background: var(--acc-hover); border-color: var(--acc-hover); color: var(--acc-fg); }
+.streaming .stream-btn:first-of-type:hover::before { background: var(--acc-fg); }
+.streaming .stream-btn:first-of-type:hover::after { border-left-color: var(--acc-hover); }
 
 /* Columna "Escuchar" del listado de discos: marca de un vistazo qué discos
    tienen algún enlace en enlace_streaming. Ancho fijo para que no baile. */
 .col-escucha { width: 1%; text-align: center; white-space: nowrap; }
-.ico-escucha { display: inline-flex; color: var(--acc); vertical-align: middle; }
+.ico-escucha { display: inline-flex; color: var(--muted-c); vertical-align: middle; }
 
 /* aria-sort: resalta la columna activa en tablas con orden de servidor */
 table.reg thead th[aria-sort="ascending"] .ar,
@@ -1456,3 +1544,30 @@ tr.acomp-alta td { background: transparent; border-top: 1px dashed var(--line); 
 tr.acomp-alta, tr.acomp-alta:nth-child(even) { background: transparent; }
 .acomp-tramo { width: auto; padding-block: 0.15rem; font-size: 0.85rem; }
 .arrastre-varios { position: fixed; top: -100px; left: 0; padding: 0.3rem 0.6rem; border-radius: var(--radius-sm); background: var(--acc); color: var(--acc-fg); font-size: 0.85rem; white-space: nowrap; }
+
+/* ── Rediseño 2026-12: componentes nuevos ───────────────────────────────── */
+/* Filtros activos del explorador (marcha_list.php): pastilla con fondo de
+   acento sutil, etiqueta del criterio en gris y aspa discreta. */
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.chips-lbl { font-size: 0.8rem; color: var(--muted-c); margin-right: 0.15rem; }
+main a.chip { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2rem; padding: 0 0.6rem 0 0.8rem; border-radius: 999px; font-size: 0.85rem; color: var(--ink); background: var(--card); border: 1px solid var(--line); text-decoration: none; }
+main a.chip.on { background: var(--acc-sutil); border-color: var(--acc-sutil-borde); }
+main a.chip:hover { border-color: var(--acc); color: var(--ink); text-decoration: none; }
+.chip-k { color: var(--muted-c); }
+.chip .x { color: var(--acc-hover); font-size: 1rem; line-height: 1; }
+
+/* Iconos de dato en tabla (RRSS, grabada): trazo en gris, con la cifra al
+   lado cuando la hay. */
+.ico-dato { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--muted-c); font-variant-numeric: tabular-nums; }
+.ico-dato .ico { flex: none; }
+
+/* Discografía propia de la ficha de banda: rejilla de portadas. */
+ul.disco-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0.75rem; }
+main a.disco-card { display: flex; flex-direction: column; gap: 0.3rem; height: 100%; padding: 0.75rem; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+main a.disco-card:hover { background: var(--s3); color: var(--ink); text-decoration: none; }
+.disco-card-cover { position: relative; display: block; aspect-ratio: 1 / 1; margin-bottom: 0.35rem; border-radius: var(--radius-sm); overflow: hidden; background: var(--s2); }
+.disco-card-cover::before { content: ""; position: absolute; inset: 0; margin: auto; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1.5px solid var(--faint); box-shadow: inset 0 0 0 0.8rem var(--s2), inset 0 0 0 0.95rem var(--faint); }
+.disco-card-cover img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
+.disco-card-t { font-weight: 500; line-height: 1.3; }
+.disco-card-m { font-size: 0.8rem; color: var(--muted-c); font-variant-numeric: tabular-nums; }
+@media (max-width: 639px) { ul.disco-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

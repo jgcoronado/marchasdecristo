@@ -22,40 +22,32 @@
 :root {
     /* Controles nativos (scroll, formularios, autocompletado) en oscuro. */
     color-scheme: dark;
-    /* 2026-09-27 (2.ª vuelta): oscuro casi negro, en la línea de las apps
-       de Anthropic: neutros cálidos de su guía de marca (#141413 de fondo,
-       #faf9f5 / #b0aea5 de referencia para la tinta y el gris). La tarjeta
-       apenas se levanta del fondo (1,11:1); lo que la separa es el filete
-       de 1px (ver .card/.record), como en esas apps, no el salto de tono.
-       Cabecera y pie van del color de la página (ver más abajo). */
-    --bg: #141413;
-    --card: #1f1e1d;
-    --ink: #f6f4ef;         /* 2026-10-09: de #ece9e1 a #f6f4ef; ver --enlace */
-    /* 2026-09-27: el acento deja de ser índigo en oscuro. Un azul pastel
-       sobre marrón casi negro era el único color frío de la página y los
-       enlaces se leían incómodos. Burdeos claro, de la familia del papel:
-       8,23:1 sobre --card, 9,11 sobre --bg, 7,08 sobre --s2 (medido). */
-    --acc: #eba59a;
-    --acc-fg: #141413;  /* el acento claro pide tinta oscura encima, no blanca */
-    /* Enlaces de texto (2026-10-09; ver el mismo bloque en app.css). El
-       burdeos claro --acc frente a la tinta medía 1,66:1: indistinguible sin
-       subrayado. Con la tinta de antes (#ece9e1) no existía ningún tono que
-       diera 3:1 frente a ella y 4,5:1 sobre --zebra a la vez; subiéndola a
-       #f6f4ef sí:
-       - --enlace: coral de la misma familia. 3,09:1 frente a --ink; 4,91
-         sobre --card, 4,55 sobre --zebra.
-       - --enlace-apoyo: la propia tinta, que entre el gris de --apoyo es lo
-         más claro de la línea (3,18:1). */
-    --enlace: #dd6859;
+    /* Rediseño 2026-12: oscuro concebido como tal, no la versión clara
+       apagada. Cinco niveles que se distinguen por luminosidad, sin sombras:
+       fondo global (--bg), superficie de los contenedores (--card), superficie
+       elevada (--s2), hover y selección (--s3) y filete (--line). Neutros
+       minerales con un punto cálido; el acento pasa del burdeos a un violeta
+       azulado. */
+    --bg: #111214;
+    --card: #191A1D;
+    --ink: #EEECE7;
+    /* Acento violeta (rediseño 2026-12). Medido: 4,89:1 sobre --card, 5,26
+       sobre --bg y 4,41 sobre --s2 (ahí, solo texto grande o no esencial);
+       3,02:1 frente a --ink, así que un enlace entre texto se distingue por
+       el color aun sin subrayado (regla de octubre). Texto oscuro encima:
+       5,26:1. */
+    --acc: #8878E8;
+    --acc-fg: #111214;
+    --enlace: #8878E8;
     --enlace-apoyo: var(--ink);
     --est: #7cc39a;
     --nov: #5fc3cd;
     --rec: #d7a866;
     --err: #e09a9a;
     --juv: #b9a3e8;
-    /* Puntos del mapa de provincia: con el acento burdeos la rampa del
-       mapa (--acc) pasa a ser cálida, así que en oscuro los puntos cambian
-       de familia —turquesa— para no fundirse con el contorno (ver --pt en
+    /* Puntos del mapa de provincia: la rampa del mapa sale de --acc
+       (violeta desde el rediseño 2026-12), así que en oscuro los puntos van
+       en otra familia —turquesa— para no fundirse con el contorno (ver --pt en
        el BLOQUE 1). El resaltado de acompañamientos, que usaba
        --pt-fuerte, conserva su ámbar con --foco-calido (ver .acs). */
     --pt: #2f7478;
@@ -91,6 +83,24 @@
     --mz-zebra: 3%;
     --mz-line: 13%;
     --mz-ctrl: 45%;
+    /* Rediseño 2026-12: los tonos de superficie y de texto se fijan a mano en
+       vez de mezclarse; son la paleta del rediseño y los contrastes están
+       medidos sobre estos valores exactos. */
+    --s2: #222327;      /* superficie elevada */
+    --s3: #2B2C31;      /* hover y selección */
+    --line: #35353A;    /* bordes y separadores */
+    --sep: #27282C;     /* separador entre filas, más tenue */
+    --zebra: #1D1E21;
+    --muted-c: #AAA9A3; /* texto secundario: 7,39:1 sobre --card */
+    /* Texto terciario. La propuesta traía #777872, pero da 3,91:1 sobre
+       --card y no pasa AA; #8E8D87 es el más oscuro que pasa en --bg, --card
+       y --s2 (5,63 / 5,23 / 4,72). */
+    --faint: #8E8D87;
+    --apoyo: #AAA9A3;
+    --acc-hover: #ADA0F0;          /* 7,5:1 sobre --card */
+    --acc-sutil: #24203A;          /* fondo de selección con acento */
+    --acc-sutil-borde: #3A3360;
+    --acc-tint: #24203A;
 }
 
 /* Enlaces (2026-09-27): ningún enlace lleva subrayado, ni al
@@ -110,8 +120,7 @@ main a:not(.btn):not(.svc):hover { color: color-mix(in srgb, var(--enlace) 70%, 
    - La tarjeta se despega con un filete de 1px: una sombra negra sobre un
      fondo casi negro no se ve. */
 body > header, footer { background: var(--bg); }
-.rectabs a { color: var(--acc); }
-.card, .record { box-shadow: 0 0 0 1px var(--line); }
+.card { box-shadow: 0 0 0 1px var(--line); }
 
 /* Acompañamientos: los claros de la tira se oscurecen hacia la tarjeta y en
    oscuro esa mezcla apaga mucho más, así que se sube la proporción (ver .acs

@@ -69,6 +69,7 @@ $anioOk = preg_match('/^\d{4}$/', (string) $m['FECHA']) === 1;
 </div>
 
 <article class="record">
+    <span class="eyebrow"><?= V::e(implode(' · ', array_filter([$tipo === 'Marcha procesional' ? 'Marcha' : $tipo, $estilo, $anioOk ? (string) $m['FECHA'] : '']))) ?></span>
     <h1><?= V::e($m['TITULO']) ?></h1>
 
 <?php
@@ -168,7 +169,7 @@ $ordenable = count($m['discos']) > 2; ?>
             <tr>
                 <td><?= $anio > 1800 ? $anio : '—' ?></td>
                 <td><a href="<?= V::e(S::buildDetailPath('disco', $d['ID_DISCO'], (string) $d['NOMBRE_CD'])) ?>"><?= V::e($d['NOMBRE_CD']) ?></a></td>
-                <td><?php if ($t($d['ID_BANDA'])): ?><a href="<?= V::e(S::buildDetailPath('banda', $d['ID_BANDA'], (string) $d['BANDA_BREVE'])) ?>"><?= V::e($d['BANDA_BREVE']) ?></a><?php if ($t($d['BANDA_LOC'])): ?> - <?= V::e($d['BANDA_LOC']) ?><?php endif; ?><?php else: ?><span class="muted">—</span><?php endif; ?></td>
+                <td class="c2"><?php if ($t($d['ID_BANDA'])): ?><a href="<?= V::e(S::buildDetailPath('banda', $d['ID_BANDA'], (string) $d['BANDA_BREVE'])) ?>"><?= V::e($d['BANDA_BREVE']) ?></a><?php if ($t($d['BANDA_LOC'])): ?> - <?= V::e($d['BANDA_LOC']) ?><?php endif; ?><?php else: ?><span class="muted">—</span><?php endif; ?></td>
                 <?php /* La duración mostrada es la REAL del track. Si la grabación
                          abre con intro de percusión (~40 s de tambores), se marca
                          con el icono para explicar por qué es más larga que las
