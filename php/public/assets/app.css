@@ -725,9 +725,12 @@ table.reg td.num, table.reg th.num { text-align: right; }
 .badge-1a { font-size: 0.76rem; font-weight: 600; color: var(--est); background: var(--est-bg); border-radius: 3px; padding: 0.08rem 0.42rem; white-space: nowrap; margin-left: 0.45rem; }
 /* Grabación que abre con intro de percusión: la duración mostrada es la real,
    el icono explica por qué esa toma es ~40 s más larga que las demás.
-   2026-10-06: vuelve el emoji de tambor (el 2026-09-15 se había cambiado por un
-   badge «perc»); decisión del usuario. */
-.perc { margin-left: 0.35rem; font-size: 0.82rem; cursor: help; opacity: 0.75; }
+   2026-10-06: vuelve el icono de tambor (el 2026-09-15 se había cambiado por
+   un badge «perc»); decisión del usuario. 2026-12-11: el emoji pasa a SVG de
+   gris, como el resto de iconos de dato del rediseño. Icono «Drum solid» de
+   Icons8, vía svgrepo.com/svg/313860, licencia MIT. */
+.perc { display: inline-flex; vertical-align: -0.2em; margin-left: 0.4rem; color: var(--muted-c); cursor: help; }
+.perc svg { flex: none; }
 
 /* Véase también: lista con viñeta normal; las flechas "→" se eliminaron
    porque son enlaces y ya se ve que lo son. */
