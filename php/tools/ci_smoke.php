@@ -732,8 +732,8 @@ $tests = [
         assertStatus('/buscar', 200, $base);
         assertNoIndex('/buscar', $base);
     },
-    'buscar encuentra la marcha (título)' => static fn() => assertContains('/buscar?q=consuelo', 'Consuelo Gitano', $base),
-    'buscar agrupa por entidad (compositor)' => static fn() => assertContains('/buscar?q=garcia', 'García Pérez', $base),
+    'buscar encuentra la marcha (título)' => static fn() => assertContains('/buscar?q=consuelo', '<mark>Consuelo</mark> Gitano', $base),
+    'buscar agrupa por entidad (compositor)' => static fn() => assertContains('/buscar?q=garcia', '<mark>García</mark> Pérez', $base),
     'buscar sin resultados 200' => static fn() => assertStatus('/buscar?q=zzzznoexiste', 200, $base),
     'robots.txt bloquea /buscar' => static fn() => assertContains('/robots.txt', 'Disallow: /buscar', $base),
     'api/buscar JSON agrupado + prefijo' => static function () use ($base): void {

@@ -68,9 +68,17 @@ $anioOk = preg_match('/^\d{4}$/', (string) $m['FECHA']) === 1;
     <span><a href="/">Inicio</a> › <a href="/marcha">Marchas</a><?php if ($anioOk): ?> › <a href="<?= V::e(P::anioHubPath((string) $m['FECHA'])) ?>"><?= V::e($m['FECHA']) ?></a><?php endif; ?> › M-<?= $mid ?></span>
 </div>
 
-<article class="record">
-    <span class="eyebrow"><?= V::e(implode(' · ', array_filter([$tipo === 'Marcha procesional' ? 'Marcha' : $tipo, $estilo, $anioOk ? (string) $m['FECHA'] : '']))) ?></span>
+<article class="record record-partitura">
+<?php /* Cabecera de partitura: como en la primera página de un papel de
+         atril, el género arriba a la izquierda, el autor y el año arriba a la
+         derecha, el título centrado y, debajo, el pentagrama. */
+$partAutores = V::listaY(array_map(static fn(array $a): string => trim(($a['NOMBRE'] ?? '') . ' ' . ($a['APELLIDOS'] ?? '')), $autores)); ?>
+    <div class="partitura-linea">
+        <span class="eyebrow"><?= V::e(implode(' · ', array_filter([$tipo === 'Marcha procesional' ? 'Marcha' : $tipo, $estilo]))) ?></span>
+        <span class="partitura-autor"><?= V::e($partAutores) ?><?php if ($anioOk): ?><?= $partAutores !== '' ? ', ' : '' ?><?= V::e((string) $m['FECHA']) ?><?php endif; ?></span>
+    </div>
     <h1><?= V::e($m['TITULO']) ?></h1>
+    <div class="pentagrama" aria-hidden="true"></div>
 
 <?php
 /* Sección Escuchar: una sola botonera homogénea, y partida en dos pestañas

@@ -130,3 +130,57 @@ body > header, footer { background: var(--bg); }
 /* Botón de tema (ver .tema-toggle en app.css): en oscuro se ofrece el sol. */
 .tema-toggle .tema-luna { display: none; }
 .tema-toggle .tema-sol { display: block; }
+
+/* ── Rediseño 2026-12-b (ver redesign.css) ─────────────────────────────────
+   El mismo impreso, de noche: negro cálido neutro (sin tinte de color), tinta
+   clara y el carmesí aclarado para que se lea. La cabecera sigue siendo un
+   bloque carmesí, más profundo.
+   Medido sobre el fondo #151312: --ink 15,0 · --muted-c 7,7 · --faint 5,6 ·
+   --enlace #dc5060 4,7 (y 3,2:1 frente a la tinta). */
+:root {
+    --bg: #151312;
+    --card: #151312;
+    --ink: #ece7df;
+    --s2: #1f1c1a;
+    --s3: #2c2620;
+    --albero: #2c2620;
+    --line: #37322e;
+    --sep: #262220;
+    --zebra: #1a1817;
+    --muted-c: #b0a9a0;
+    --faint: #948d85;
+    --apoyo: #b0a9a0;
+    --acc: #a51d32;
+    --acc-fg: #ffffff;
+    --acc-hover: #ef7f8b;
+    --enlace: #dc5060;
+    --enlace-apoyo: var(--ink);
+    --acc-sutil: #3a1a1f;
+    --acc-sutil-borde: #5a262e;
+    --acc-tint: #3a1a1f;
+}
+.card { box-shadow: none; }
+body > header { background: #6b111e; }
+footer { background: none; }
+.site-search, .hero-search, .input, .select, .filter { background: #1f1c1a; }
+.site-search { color: #b0a9a0; }
+.site-search input, .hero-search input { color: var(--ink); }
+.site-search input::placeholder { color: #948d85; }
+.site-search .kbd { border-color: #4a433d; color: #b0a9a0; }
+.tema-toggle:hover { color: #6b111e; }
+.btn-neutral, main a.btn-neutral { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.btn-neutral:hover, main a.btn-neutral:hover { background: var(--acc); border-color: var(--acc); color: #fff; }
+.pre-ribbon { background: #2c2620; color: var(--ink); }
+.list-search { background: #1f1c1a; color: #b0a9a0; }
+.list-search input[type="search"] { color: var(--ink); }
+.list-search input::placeholder { color: #948d85; }
+main a.destacado-principal { border-bottom-color: #ece7df; }
+main a.destacado-principal:hover, main a.fopt.on:hover, main a.chip.on:hover, .list-search .btn:hover { background: #ece7df; border-color: #ece7df; color: #151312; }
+main a.destacado-principal:hover b, main a.fopt.on:hover .fcount, main a.fopt.on:hover .x { color: #151312; }
+.destacado b, .top-autores a::before, main .buscar-tipos a b { color: #ef7f8b; }
+.destacado-principal b, main a.destacado:hover b { color: #fff; }
+main a.destacado-principal:hover b { color: #151312; }
+.decada-barra, .top-barra span { background: #dc5060; }
+.decada:hover .decada-barra { background: #ece7df; }
+.top-barra { background: #37322e; }
+.ac-panel, .list-search:focus-within { box-shadow: 4px 4px 0 #37322e; }

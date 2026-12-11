@@ -47,8 +47,17 @@ $hayFiltro = array_filter($criteria, static fn($x) => trim((string) $x) !== '') 
 <?php endif; ?>
     </div>
 
+    <form class="list-search" action="/banda" method="GET" role="search" aria-label="Buscar bandas">
+        <svg class="list-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" name="titulo" value="<?= $val('titulo') ?>" placeholder="Busca una banda por su nombre…" aria-label="Buscar bandas">
+<?php foreach ($criteria as $ck => $cv): if ($ck === 'titulo' || $ck === 'page' || trim((string) $cv) === '') continue; ?>
+        <input type="hidden" name="<?= V::e($ck) ?>" value="<?= V::e((string) $cv) ?>">
+<?php endforeach; ?>
+        <button class="btn btn-neutral" type="submit">Buscar</button>
+    </form>
+
     <details class="adv"<?= ($val('titulo') !== '' || $val('localidad') !== '') ? ' open' : '' ?>>
-        <summary>Búsqueda avanzada</summary>
+        <summary>Más criterios</summary>
         <form class="adv-form" action="/banda" method="GET">
             <div class="adv-grid">
                 <div class="field">
@@ -73,7 +82,7 @@ $hayFiltro = array_filter($criteria, static fn($x) => trim((string) $x) !== '') 
         </form>
     </details>
 
-    <details class="facet-rail-toggle">
+    <details class="facet-rail-toggle" open>
         <summary class="rail-title">Refinar por</summary>
         <div class="facet-groups">
 <?php if ($facets['provincia'] !== []): ?>

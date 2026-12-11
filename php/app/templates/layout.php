@@ -77,6 +77,11 @@ $current = '/' . (explode('/', trim($reqPath, '/'))[0] ?? '');
 // "Búsqueda avanzada" con facetas para filtrar dentro de un tipo. No se muestra
 // dentro del panel de administración.
 $showSearch = !str_starts_with($reqPath, '/dashboard') && !str_starts_with($reqPath, '/login');
+// En la portada el buscador es el protagonista y va dentro de la cabecera de la
+// propia página (home.php, mismo id site-q para que catalog.js lo enganche):
+// dos cajas iguales a 200px de distancia solo hacían dudar de cuál usar.
+$esPortada = $reqPath === '/';
+$searchEnCabecera = $showSearch && !$esPortada;
 
 // Panel en solo lectura: el admin en PRE y PRO. La BD maestra es la local, así
 // que ahí no guarda ni propone nada (Auth::soloLectura; sus envíos los corta
@@ -154,6 +159,8 @@ if (!empty($meta['ancho'])) {
     $bodyClass = ' class="p-ancho"';
 } elseif ($esCatalogo) {
     $bodyClass = ' class="p-catalogo"';
+} elseif ($esPortada) {
+    $bodyClass = ' class="p-portada"';
 }
 ?><!doctype html>
 <html lang="es">
@@ -167,8 +174,8 @@ if (!empty($meta['ancho'])) {
              proyecto donde un color de la paleta se repite fuera de las hojas.
              El oscuro es --bg (#141413), que desde 2026-09-27 es también el
              fondo de la cabecera. */ ?>
-    <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#8f1527" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#6b111e" media="(prefers-color-scheme: dark)">
     <title><?= $e($title) ?></title>
 <?php if ($description !== null): ?>
     <meta name="description" content="<?= $e($description) ?>">
@@ -203,7 +210,16 @@ if (!empty($meta['ancho'])) {
     <meta name="twitter:image:alt" content="<?= $e($ogImageAlt) ?>">
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <?php /* SEO/rendimiento: las dos letras que pintan lo primero que se ve
+             (titular y texto) se piden ya, sin esperar a leer el CSS. Evita el
+             salto de letra al cargar (CLS) y adelanta el LCP. Ver docs/seo-mejoras-2026-12.md. */ ?>
+    <link rel="preload" href="/assets/fonts/ibarra-real-nova-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/source-serif-4-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="<?= $e($assetVer('/assets/app.css')) ?>">
+    <?php /* Capa del rediseño 2026-12-b (tipografía, color y separación de
+             bloques). Va entre app.css y dark.css: gana a la hoja base y deja
+             que el tema oscuro siga mandando sobre los colores. */ ?>
+    <link rel="stylesheet" href="<?= $e($assetVer('/assets/redesign.css')) ?>">
     <?php /* Tema oscuro: una hoja aparte que se enciende o apaga con su
              atributo media (ver la cabecera de dark.css). Por defecto sigue al
              sistema; el script siguiente la fuerza si el visitante eligió un
@@ -227,7 +243,7 @@ if (!empty($meta['ancho'])) {
     <script>
     (function () {
         var SISTEMA = 'screen and (prefers-color-scheme: dark)';
-        var COLOR = { claro: '#f4f5f8', oscuro: '#141413' };
+        var COLOR = { claro: '#8f1527', oscuro: '#6b111e' };
         var raiz = document.documentElement;
         var hoja = document.getElementById('css-oscuro');
         var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -278,8 +294,8 @@ if (!empty($meta['ancho'])) {
     <header>
         <div class="header-inner">
         <div class="header-top">
-            <a class="brand" href="/"><?= $siteName ?><span class="brand-sub">Base de datos de música procesional</span></a>
-<?php if ($showSearch): ?>
+            <a class="brand" href="/" aria-label="<?= $siteName ?> — inicio"><span class="brand-txt">Marchas de Cristo</span><span class="brand-sub">Base de datos de música procesional</span></a>
+<?php if ($searchEnCabecera): ?>
             <div class="site-search-row">
                 <form class="site-search" action="/buscar" method="get" role="search" aria-label="Buscar en todo el sitio" autocomplete="off">
                     <span aria-hidden="true">⌕</span>
@@ -347,13 +363,22 @@ if (!empty($meta['ancho'])) {
 <?php endif; ?>
 
     <footer>
-        <div class="inner">
+        <div class="inner foot-grid">
+            <div class="foot-brand">
+                <a class="brand brand-foot" href="/" aria-label="<?= $siteName ?> — inicio"><span class="brand-txt">Marchas de Cristo</span></a>
+                <p class="foot-lema">Base de datos de música procesional</p>
 <?php if ($counts !== null): ?>
-            <?= $counts['MARCHAS'] ?> marchas · <?= $counts['AUTORES'] ?> compositores · <?= $counts['BANDAS'] ?> bandas · <?= $counts['DISCOS'] ?> discos
-<?php else: ?>
-            <?= $siteName ?>
+                <p class="foot-cifras"><?= number_format((int) $counts['MARCHAS'], 0, ',', '.') ?> marchas · <?= number_format((int) $counts['AUTORES'], 0, ',', '.') ?> compositores · <?= number_format((int) $counts['BANDAS'], 0, ',', '.') ?> bandas · <?= number_format((int) $counts['DISCOS'], 0, ',', '.') ?> discos</p>
 <?php endif; ?>
-            <span class="foot-sep">·</span> <a href="/datos">Datos y licencia (CC BY 4.0)</a>
+                <p class="foot-licencia"><a href="/datos">Datos abiertos · licencia CC BY 4.0</a></p>
+            </div>
+            <nav class="foot-nav" aria-label="Secciones (pie)">
+                <ul>
+<?php foreach ($nav as $href => $label): ?>
+                    <li><a href="<?= $href ?>"><?= $label ?></a></li>
+<?php endforeach; ?>
+                </ul>
+            </nav>
         </div>
     </footer>
     <script src="<?= $e($assetVer('/assets/catalog.js')) ?>" defer></script>

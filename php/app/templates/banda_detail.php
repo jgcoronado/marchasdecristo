@@ -99,6 +99,55 @@ $nAcomp = array_sum(array_map('count', $acomp));
     <span class="eyebrow">Banda<?php if ($t($b['LOCALIDAD'])): ?> · <?= V::e($b['LOCALIDAD']) ?><?php endif; ?></span>
     <h1><?= V::e($b['NOMBRE_BREVE']) ?></h1>
 
+<?php
+/* Rediseño 2026-12-b: las cifras de la banda salen de la rejilla de datos y
+   pasan a una fila de destacados. Cada uno es un enlace a su sección. */
+$anioHoy = (int) date('Y');
+$enActivo = $fund > 1800 && $ext <= 1800 && count($etapas) <= 1;
+$nAcompTotal = (int) ($nAcomp ?? 0);
+/* Estrenos por década y compositores más estrenados (para el gráfico y la
+   lista de la sección «Marchas estrenadas»). */
+$porDecada = []; $porAutor = [];
+foreach ($b['marchas'] as $mm) {
+    $y = (int) ($mm['FECHA'] ?? 0);
+    if ($y > 1800) { $d = intdiv($y, 10) * 10; $porDecada[$d] = ($porDecada[$d] ?? 0) + 1; }
+    foreach ($mm['AUTOR'] as $aa) {
+        $k = (int) $aa['autorId'];
+        $porAutor[$k] ??= ['n' => 0, 'nombre' => (string) $aa['nombre']];
+        $porAutor[$k]['n']++;
+    }
+}
+ksort($porDecada);
+uasort($porAutor, static fn(array $x, array $y): int => $y['n'] <=> $x['n'] ?: strcmp($x['nombre'], $y['nombre']));
+$topAutores = array_slice($porAutor, 0, 5, true);
+$maxDec = $porDecada !== [] ? max($porDecada) : 0;
+$maxAut = $topAutores !== [] ? reset($topAutores)['n'] : 0;
+?>
+    <div class="destacados">
+<?php if ($fund > 1800): ?>
+        <a class="destacado destacado-principal" href="#formaciones">
+            <b><?= $fund ?></b>
+            <span><?= $enActivo ? 'Fundación · ' . ($anioHoy - $fund) . ' años en activo' : 'Año de fundación' ?></span>
+        </a>
+<?php endif; ?>
+        <a class="destacado" href="#estrenos">
+            <b><?= $num($nMarchas) ?></b>
+            <span><?= $nMarchas === 1 ? 'marcha estrenada' : 'marchas estrenadas' ?></span>
+        </a>
+<?php if ($nDiscos > 0): ?>
+        <a class="destacado" href="#discografia">
+            <b><?= $num($nDiscos) ?></b>
+            <span><?= $nDiscos === 1 ? 'disco propio' : 'discos propios' ?></span>
+        </a>
+<?php endif; ?>
+<?php if ($nAcompTotal > 0): ?>
+        <a class="destacado" href="#acompanamientos">
+            <b><?= $num($nAcompTotal) ?></b>
+            <span><?= $nAcompTotal === 1 ? 'acompañamiento' : 'acompañamientos' ?></span>
+        </a>
+<?php endif; ?>
+    </div>
+
 <?php /* Solo si la ficha no cabe en pantalla (ver marcha_detail.php). */ ?>
 <?php if ($nMarchas + $nDiscos + count($acomp) >= 12): ?>
     <nav class="rectabs" aria-label="Secciones de la ficha">
@@ -124,24 +173,18 @@ $nAcomp = array_sum(array_map('count', $acomp));
 <?php if (count($etapas) > 1): ?>
         <div class="f"><dt>Actividad</dt><dd><?= V::e(implode(' · ', array_map(static fn(array $e): string => $yrs($e['ANIO_INICIO'], $e['ANIO_FIN']), $etapas))) ?></dd></div>
 <?php else: ?>
-<?php if ($fund > 1800): ?>
-        <div class="f"><dt>Fundación</dt><dd><?= $fund ?></dd></div>
-<?php endif; ?>
+<?php /* La fundación va en los destacados de arriba. */ ?>
 <?php if ($ext > 1800): ?>
         <div class="f"><dt>Extinción</dt><dd><?= $ext ?></dd></div>
 <?php endif; ?>
 <?php endif; ?>
-<?php if ($t($b['DIR_MUS_ACTUAL'])): ?>
+<?php if ($t($b['DIR_MUS_ACTUAL'] ?? null)): ?>
         <div class="f"><dt>Dir. musical</dt><dd><?= V::e($b['DIR_MUS_ACTUAL']) ?></dd></div>
 <?php endif; ?>
-<?php if ($t($b['DIRECTOR_ACTUAL'])): ?>
+<?php if ($t($b['DIRECTOR_ACTUAL'] ?? null)): ?>
         <div class="f"><dt>Director</dt><dd><?= V::e($b['DIRECTOR_ACTUAL']) ?></dd></div>
 <?php endif; ?>
-        <div class="f"><dt>Estrenos</dt><dd><?= $num($nMarchas) ?></dd></div>
-<?php if ($nDiscos > 0): ?>
-        <div class="f"><dt>Discos propios</dt><dd><?= $num($nDiscos) ?></dd></div>
-<?php endif; ?>
-<?php $webUrl = H::externalUrl($b['WEB']); if ($t($webUrl)): ?>
+<?php $webUrl = H::externalUrl($b['WEB'] ?? null); if ($t($webUrl)): ?>
         <div class="f"><dt>Web</dt><dd><a href="<?= V::e($webUrl) ?>" rel="noopener" target="_blank"><?= V::e(preg_replace('#^https?://#', '', (string) $webUrl)) ?> ↗</a></dd></div>
 <?php endif; ?>
     </dl>
@@ -198,8 +241,40 @@ $nAcomp = array_sum(array_map('count', $acomp));
 <?php if ($nMarchas === 0): ?>
     <p class="bio-empty">Sin estrenos documentados.</p>
 <?php else: ?>
-    <details class="collapse">
-    <summary class="collapse-title">Ver <?= $nMarchas === 1 ? 'la marcha' : 'las ' . $num($nMarchas) . ' marchas' ?></summary>
+<?php if (count($porDecada) > 1 || count($topAutores) > 1): ?>
+    <div class="resumen-estrenos">
+<?php if (count($porDecada) > 1): ?>
+        <div class="decadas" data-decadas="est-table" data-count="est-count">
+            <p class="resumen-t">Por décadas <span class="resumen-ayuda">pulsa una para ver solo sus marchas</span></p>
+            <div class="decadas-barras">
+<?php foreach ($porDecada as $dec => $n): ?>
+                <button type="button" class="decada" data-dec="<?= (int) $dec ?>" aria-pressed="false" title="<?= (int) $n ?> marcha<?= $n === 1 ? '' : 's' ?> en los <?= (int) $dec ?>">
+                    <span class="decada-n"><?= (int) $n ?></span>
+                    <span class="decada-barra" style="height:<?= max(6, (int) round($n / $maxDec * 100)) ?>%"></span>
+                    <span class="decada-l"><?= "'" . substr((string) $dec, 2) ?></span>
+                </button>
+<?php endforeach; ?>
+            </div>
+        </div>
+<?php endif; ?>
+<?php if (count($topAutores) > 1): ?>
+        <div class="top-autores">
+            <p class="resumen-t">Compositores más estrenados</p>
+            <ol>
+<?php foreach ($topAutores as $aid => $ta): ?>
+                <li><a href="<?= V::e(S::buildDetailPath('autor', $aid, $ta['nombre'])) ?>">
+                    <span class="top-nombre"><?= V::e($ta['nombre']) ?></span>
+                    <span class="top-n"><?= (int) $ta['n'] ?></span>
+                    <span class="top-barra"><span style="width:<?= (int) round($ta['n'] / $maxAut * 100) ?>%"></span></span>
+                </a></li>
+<?php endforeach; ?>
+            </ol>
+        </div>
+<?php endif; ?>
+    </div>
+<?php endif; ?>
+    <details class="collapse" id="est-detalle"<?= $nMarchas <= 30 ? ' open' : '' ?>>
+    <summary class="collapse-title"><?= $nMarchas === 1 ? 'La marcha' : 'Las ' . $num($nMarchas) . ' marchas' ?></summary>
     <div class="collapse-content">
 <?php if ($nMarchas >= 8): ?>
     <input class="filter est-filter" type="text" placeholder="filtrar…" aria-label="Filtrar marchas estrenadas" data-filter="est-table" data-count="est-count" data-total="<?= $nMarchas ?>">
@@ -214,7 +289,7 @@ $nAcomp = array_sum(array_map('count', $acomp));
         </tr></thead>
         <tbody>
 <?php foreach ($b['marchas'] as $m): ?>
-            <tr>
+            <tr data-dec="<?= $t($m['FECHA']) ? intdiv((int) $m['FECHA'], 10) * 10 : '' ?>">
                 <td><a href="<?= V::e(S::buildDetailPath('marcha', $m['ID_MARCHA'], (string) $m['TITULO'])) ?>"><?= V::e($m['TITULO']) ?></a></td>
                 <td><?= $t($m['FECHA']) ? (int) $m['FECHA'] : '—' ?></td>
                 <td class="c2">
@@ -240,7 +315,7 @@ $nAcomp = array_sum(array_map('count', $acomp));
     <div class="stack acomp-anios">
 <?php $abierto = true; foreach ($acomp as $anio => $filasAnio): ?>
         <details class="collapse"<?= $abierto ? ' open' : '' ?>>
-            <summary class="collapse-title"><?= (int) $anio ?></summary>
+            <summary class="collapse-title"><span class="acomp-anio"><?= (int) $anio ?></span><span class="acomp-n"><?= count($filasAnio) ?> <?= count($filasAnio) === 1 ? 'salida' : 'salidas' ?></span></summary>
             <div class="collapse-content">
                 <div class="scrollx">
                 <table class="reg">

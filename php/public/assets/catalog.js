@@ -149,6 +149,35 @@
     }
     Array.prototype.forEach.call(document.querySelectorAll('.scrollx, .tableList'), initEnvoltorio);
 
+    // Gráfico de décadas (ficha de banda): cada barra filtra la tabla de
+    // estrenos por su década. <div data-decadas="id-tabla" data-count="id-contador">
+    function initDecadas(box) {
+        var table = document.getElementById(box.getAttribute('data-decadas'));
+        if (!table) return;
+        var count = document.getElementById(box.getAttribute('data-count') || '');
+        var initial = count ? count.textContent : '';
+        var btns = box.querySelectorAll('button[data-dec]');
+        var rows = table.querySelectorAll('tbody tr');
+        Array.prototype.forEach.call(btns, function (btn) {
+            btn.addEventListener('click', function () {
+                var on = btn.getAttribute('aria-pressed') !== 'true';
+                var dec = btn.getAttribute('data-dec');
+                var vis = 0;
+                Array.prototype.forEach.call(btns, function (b) { b.setAttribute('aria-pressed', b === btn && on ? 'true' : 'false'); });
+                box.classList.toggle('filtrando', on);
+                Array.prototype.forEach.call(rows, function (r) {
+                    var hit = !on || r.getAttribute('data-dec') === dec;
+                    r.classList.toggle('dec-off', !hit);
+                    if (hit) vis++;
+                });
+                if (count) count.textContent = on ? vis + ' de ' + rows.length + ' · años ' + dec.slice(2) : initial;
+                var det = table.closest('details');
+                if (det && on) det.open = true;
+            });
+        });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-decadas]'), initDecadas);
+
     Array.prototype.forEach.call(document.querySelectorAll('table[data-sortable]'), initSort);
     Array.prototype.forEach.call(document.querySelectorAll('input[data-filter]'), initFilter);
     Array.prototype.forEach.call(document.querySelectorAll('.ytembed[data-ytid]'), initYtFacade);

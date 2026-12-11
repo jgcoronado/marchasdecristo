@@ -31,6 +31,15 @@ $advAbierto = $val('titulo') !== '' || $val('dedicatoria') !== '' || $val('local
 <?php endif; ?>
     </div>
 
+    <form class="list-search" action="/marcha" method="GET" role="search" aria-label="Buscar marchas">
+        <svg class="list-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" name="titulo" value="<?= $val('titulo') ?>" placeholder="Busca una marcha por su título…" aria-label="Buscar marchas">
+<?php foreach ($criteria as $ck => $cv): if ($ck === 'titulo' || $ck === 'page' || trim((string) $cv) === '') continue; ?>
+        <input type="hidden" name="<?= V::e($ck) ?>" value="<?= V::e((string) $cv) ?>">
+<?php endforeach; ?>
+        <button class="btn btn-neutral" type="submit">Buscar</button>
+    </form>
+
 <?php
 /* Filtros activos (rediseño 2026-12): una pastilla por criterio aplicado, con
    su aspa para quitarlo. Antes el único rastro de un filtro era el "×" dentro
@@ -66,7 +75,7 @@ if ($fd !== '' || $fh !== '') {
          filete, igual que el resto de secciones. Antes era un .panel que, aun
          cerrado, ocupaba un bloque en blanco entre la barra y los resultados. */ ?>
     <details class="adv"<?= $advAbierto ? ' open' : '' ?>>
-        <summary>Búsqueda avanzada</summary>
+        <summary>Más criterios</summary>
         <form class="adv-form" action="/marcha" method="GET">
             <div class="adv-grid">
                 <div class="field">
@@ -103,7 +112,7 @@ if ($fd !== '' || $fh !== '') {
         </form>
     </details>
 
-    <details class="facet-rail-toggle">
+    <details class="facet-rail-toggle" open>
         <summary class="rail-title">Refinar por</summary>
         <div class="facet-groups">
 <?php if ($facets['tipo'] !== []): ?>

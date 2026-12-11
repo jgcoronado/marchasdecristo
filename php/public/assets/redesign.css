@@ -1,0 +1,519 @@
+/* Marchas de Cristo — capa del rediseño 2026-12-b.
+
+   Se carga DESPUÉS de app.css y ANTES de dark.css (ver layout.php). Las reglas
+   van bajo @media screen: la hoja de impresión de app.css no cambia.
+
+   CRITERIO — un boletín impreso, no una interfaz.
+   La referencia no es otra web: es el papel que este mundo ya produce (el
+   boletín de las cofradías, el programa de mano, la partitura de atril).
+
+     1. DOS LETRAS DE IMPRENTA, las dos con remates. Ibarra Real Nova —la
+        recuperación de la letra que Joaquín Ibarra talló en el XVIII— para la
+        marca, los títulos y los nombres de marcha, donde va grande y luce.
+        Source Serif 4, pensada para leerse en pantalla, para todo lo demás:
+        texto, tablas, menú, botones. Ninguna sin remates. Las etiquetas van en
+        CURSIVA, como los encabezados de columna de un impreso antiguo, no en
+        versales espaciadas.
+     2. TINTA, PAPEL Y UN COLOR. Negro sobre blanco roto, y carmesí plano. El
+        carmesí llena la cabecera entera y marca lo que se pulsa. Nada de
+        degradados, brillos, sombras ni ornamentos.
+     3. FILETES, NO CAJAS. Cada sección empieza con un filete negro de 2px y su
+        título; debajo, el contenido va directamente sobre el papel, separado
+        por líneas finas. No hay tarjetas.
+     4. LA FICHA DE MARCHA ES UNA PARTITURA. Género arriba a la izquierda,
+        autor y año a la derecha, título centrado y un pentagrama debajo: la
+        primera página de un papel de atril.
+     5. Al pasar el ratón, la fila se marca en albero, como con un subrayador.
+
+   Contrastes medidos (WCAG) sobre el papel #fbfaf6 con tinta #171412:
+     --enlace #c4263a → 5,5:1, y 3,1:1 frente a la tinta (1.4.1)
+     --acc    #8f1527 → 9,6:1; blanco encima, 9,9:1 */
+
+/* Ibarra Real Nova: solo títulos y nombres propios (600 y 700). */
+@font-face { font-family: "Ibarra Real Nova"; font-style: normal; font-weight: 600; font-display: swap; src: url(/assets/fonts/ibarra-real-nova-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Ibarra Real Nova"; font-style: normal; font-weight: 700; font-display: swap; src: url(/assets/fonts/ibarra-real-nova-700-normal.woff2) format("woff2"); }
+/* Source Serif 4: todo lo que se lee. app.css ya declara la 500 y la 600
+   redondas; aquí se añaden la 400 y las cursivas. */
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400; font-display: swap; src: url(/assets/fonts/source-serif-4-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400; font-display: swap; src: url(/assets/fonts/source-serif-4-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 600; font-display: swap; src: url(/assets/fonts/source-serif-4-600-italic.woff2) format("woff2"); }
+
+/* ── Tokens ─────────────────────────────────────────────────────────────── */
+:root {
+    /* --serif es la letra de TÍTULOS (Ibarra); --sans, pese al nombre que
+       hereda de app.css, es la de TEXTO (Source Serif 4). */
+    --serif: "Ibarra Real Nova", "Source Serif 4", Georgia, serif;
+    --sans: "Source Serif 4", Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+
+    --bg: #fbfaf6;
+    --card: #fbfaf6;           /* no hay tarjetas: la superficie es el papel */
+    --ink: #171412;
+    --acc: #8f1527;            /* carmesí: cabecera, botones, selección */
+    --acc-fg: #ffffff;
+    --enlace: #c4263a;
+    --enlace-apoyo: #8f1527;
+    --albero: #f5ebcf;         /* el subrayador: fila bajo el ratón, selección */
+    --s3: var(--albero);
+    --mz-tinta: 100%;          /* texto atenuado: gris de la tinta, sin teñir */
+    --sombra-base: #171412;
+    --sombra-suave: none;
+
+    --radius: 2px;
+    --radius-sm: 2px;
+    /* El cuerpo base sube a 17px (ver html); los anchos, que van en rem, se
+       recalculan para medir lo mismo que antes. Ibarra tiene el ojo pequeño,
+       así que sus cuerpos van por encima de lo que pediría otra romana. */
+    --wrap: 52rem;
+    --wrap-ancho: 72rem;
+
+    --t-display: clamp(2.7rem, 6.6vw, 4.4rem);
+    --t-h1: clamp(2.4rem, 5vw, 3.3rem);
+    --t-h2: 1.8rem;
+    --t-nombre: 1.24rem;       /* nombre propio (marcha, disco, banda) en listas */
+}
+
+@media screen {
+
+/* ── Base ───────────────────────────────────────────────────────────────── */
+html { font-size: 106.25%; }
+body {
+    font-size: 1rem; line-height: 1.55;
+    font-variant-numeric: lining-nums;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+::selection { background: var(--albero); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 0; }
+
+/* Etiquetas en cursiva, no en versales: antetítulo, rótulo de dato, cabecera
+   de columna. */
+.eyebrow,
+dl.desc dt,
+table.reg thead th,
+.table thead th {
+    font-family: var(--sans); font-style: italic; font-weight: 400;
+    font-size: 0.92rem; letter-spacing: 0; text-transform: none; color: var(--muted-c);
+}
+.eyebrow { display: block; margin: 0 0 0.3rem; font-size: 1.05rem; }
+
+/* ── Titulares ──────────────────────────────────────────────────────────── */
+h1 { font-size: var(--t-h1); font-weight: 700; letter-spacing: -0.01em; line-height: 1.05; }
+.record h1 { font-size: var(--t-display); letter-spacing: -0.012em; line-height: 1; margin-bottom: 0.4rem; }
+.toolbar .rescount { font-weight: 700; letter-spacing: -0.01em; }
+
+/* Cabecera de sección: filete de tinta arriba, título debajo. */
+.shead, .section-title {
+    border-top: 2px solid var(--ink); padding-top: 0.5rem;
+    margin-top: 3rem; margin-bottom: 0.6rem;
+}
+.shead { gap: 0.3rem 0.8rem; align-items: baseline; }
+.shead h2, .shead h3, .section-title { font-size: var(--t-h2); font-weight: 700; letter-spacing: -0.005em; line-height: 1.15; }
+.shead:first-child { margin-top: 0; }
+.shead .n { font-style: italic; font-size: 0.95rem; color: var(--muted-c); }
+.shead .filter { margin-left: auto; }
+
+/* ── Cabecera del sitio: un bloque carmesí ──────────────────────────────── */
+body > header { background: var(--acc); border-bottom: 0; color: #fff; }
+.header-inner { max-width: var(--wrap-ancho); }
+.header-top {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center;
+    gap: 1rem; padding: 1.3rem 1rem 1rem;
+}
+.header-top .brand { grid-column: 2; grid-row: 1; margin: 0; }
+.header-top .site-search-row { grid-column: 1; grid-row: 1; justify-content: flex-start; }
+.header-top .tema-toggle { grid-column: 3; grid-row: 1; justify-self: end; }
+
+.brand {
+    display: inline-flex; flex-direction: column; align-items: center; gap: 0.3rem;
+    font-weight: 700; font-size: 2.6rem; letter-spacing: -0.012em; line-height: 1;
+    color: #fff; text-decoration: none; white-space: nowrap;
+}
+.brand .brand-sub { display: block; margin: 0; font-size: 0.86rem; font-style: italic; font-weight: 400; letter-spacing: 0; color: #fff; opacity: 0.86; }
+
+.site-search { border-radius: 0; min-height: 2.1rem; max-width: 15rem; padding: 0 0.4rem 0 0.6rem; gap: 0.4rem; background: #fff; border: 0; color: #5b5450; }
+.site-search input { font-size: 0.92rem; color: #171412; }
+.site-search input::placeholder { color: #6b645f; font-style: italic; }
+.site-search:focus-within { outline: 2px solid #fff; outline-offset: 2px; border-radius: 0; }
+.site-search .kbd { border-color: #cfc9c2; border-radius: 0; color: #5b5450; font-size: 0.74rem; }
+.tema-toggle { border-radius: 0; border: 1px solid rgba(255, 255, 255, 0.45); background: none; color: #fff; width: 2.1rem; height: 2.1rem; }
+.tema-toggle:hover { background: #fff; color: var(--acc); }
+
+body > header nav { padding: 0 1rem; border-top: 1px solid rgba(255, 255, 255, 0.28); }
+.nav-links { justify-content: center; gap: 0 1.5rem; margin: 0; font-size: 1rem; font-weight: 600; }
+.nav-links a { padding: 0.5rem 0 0.4rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: #fff; }
+.nav-links a:hover { color: #fff; border-bottom-color: rgba(255, 255, 255, 0.5); }
+.nav-links a[aria-current="page"] { color: #fff; border-bottom-color: #fff; }
+.pre-ribbon { background: var(--albero); color: var(--ink); border: 0; font-weight: 400; font-style: italic; }
+
+/* ── Contenido ──────────────────────────────────────────────────────────── */
+main { padding-top: 2.2rem; padding-bottom: 4.5rem; }
+.crumbs { font-size: 0.86rem; font-style: italic; margin-bottom: 1.6rem; }
+.asiento { font-size: 1.12rem; line-height: 1.5; color: var(--ink); }
+.cnt { font-style: italic; }
+
+/* Sin cajas: lo que antes era tarjeta va sobre el papel. */
+.card, ul.vease, .ultimas, dl.desc, .scrollx, .tableList {
+    background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0;
+}
+
+/* Datos de la ficha: rejilla con filetes finos, etiqueta en cursiva. */
+dl.desc {
+    gap: 0 1.5rem; overflow: hidden; margin-top: 1.6rem;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    border-top: 2px solid var(--ink);
+}
+dl.desc .f {
+    background: none; border: 0; border-radius: 0; gap: 0.05rem;
+    padding: 0.6rem 0 0.75rem; border-top: 1px solid var(--line); margin-top: -1px;
+}
+dl.desc dd { font-size: 1.06rem; font-weight: 400; line-height: 1.35; }
+dl.desc dd .cnt { font-size: 0.9rem; margin-top: 0.1rem; }
+
+.rectabs { gap: 0 1.4rem; border: 0; margin-top: 1.2rem; font-size: 1rem; font-style: italic; }
+.rectabs a { color: var(--enlace); padding: 0.2rem 0; border: 0; }
+.rectabs a:hover { color: var(--acc); }
+
+/* ── La ficha de marcha: cabecera de partitura ──────────────────────────── */
+.partitura-linea { display: flex; align-items: baseline; justify-content: space-between; gap: 0.3rem 1.5rem; flex-wrap: wrap; font-style: italic; font-size: 1.05rem; }
+.partitura-linea .eyebrow { margin: 0; color: var(--ink); }
+.partitura-autor { margin-left: auto; text-align: right; }
+.record-partitura h1 { text-align: center; margin: 1.6rem 0 1.5rem; text-wrap: balance; }
+.record-partitura .h1-compartir { align-items: center; }
+/* Cinco líneas y, al final, la doble barra. */
+.pentagrama {
+    position: relative; height: 33px; margin: 0 0 0.5rem;
+    background: repeating-linear-gradient(to bottom, var(--ink) 0 1px, transparent 1px 8px);
+    border-right: 4px solid var(--ink); border-left: 1px solid var(--ink);
+}
+.pentagrama::after { content: ""; position: absolute; top: 0; bottom: 0; right: 4px; width: 1px; background: var(--ink); }
+.record-partitura dl.desc { border-top: 0; margin-top: 1.2rem; }
+
+/* ── Tablas ─────────────────────────────────────────────────────────────── */
+.scrollx, .tableList { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
+.shead + .scrollx, .shead + .tableList, .collapse .scrollx, .scrollx .scrollx { border-top: 0; }
+.collapse .scrollx, .scrollx .scrollx { border-bottom: 0; }
+table.reg, .table { font-size: 1rem; font-variant-numeric: lining-nums tabular-nums; }
+table.reg thead th, .table thead th { padding: 0.5rem 0.9rem 0.4rem 0; border-bottom: 1px solid var(--ink); }
+table.reg tbody td, .table td { padding: 0.5rem 0.9rem 0.5rem 0; border-bottom-color: var(--line); }
+table.reg tbody td:first-child, table.reg thead th:first-child,
+.table td:first-child, .table thead th:first-child { padding-left: 0.3rem; }
+table.reg tbody td:first-child a,
+.tableList .table tbody td:first-child a { font-family: var(--serif); font-size: var(--t-nombre); font-weight: 600; line-height: 1.2; color: var(--ink); }
+table.reg tbody td a:hover, .tableList .table tbody td:first-child a:hover { color: var(--enlace); text-decoration: none; }
+
+/* ── Listas ─────────────────────────────────────────────────────────────── */
+ul.vease li { padding: 0.5rem 0.3rem; font-size: 1rem; line-height: 1.4; color: var(--ink); }
+ul.vease li + li { border-top: 1px solid var(--line); }
+ul.vease li > a:first-child { font-family: var(--serif); font-size: var(--t-nombre); font-weight: 600; }
+
+/* ── Botones y controles ────────────────────────────────────────────────── */
+.btn { border-radius: 0; font-weight: 600; }
+.btn-neutral, main a.btn-neutral { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.btn-neutral:hover, main a.btn-neutral:hover { background: var(--acc); border-color: var(--acc); color: #fff; }
+.input, .select, .filter { border-radius: 0; background: #fff; }
+.input:focus, .select:focus, .filter:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.toolbar .sortby .lbl, .field-label { font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.svc { border-radius: 0; }
+.ytembed, .ytembed .ytfacade { border-radius: 0; }
+
+/* ── Páginas de sección ─────────────────────────────────────────────────── */
+.asiento + details.adv, .asiento + .aznav, .asiento + nav { margin-top: 1.1rem; }
+.aznav { gap: 0.1rem 0.9rem; margin: 1.2rem 0 0.4rem; padding: 0.3rem 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.aznav a { border: 0; border-radius: 0; background: none; padding: 0; font-family: var(--serif); font-size: 1.5rem; font-weight: 700; color: var(--enlace); }
+.aznav a:hover { background: none; color: var(--acc); }
+.azitem { border-bottom-color: var(--line); padding: 0.4rem 0; }
+.azitem .aznom { font-family: var(--serif); font-size: var(--t-nombre); font-weight: 600; }
+
+/* Discos: la carátula y, debajo, su título. Sin caja. */
+ul.disco-grid { gap: 1.5rem 1.1rem; }
+main a.disco-card, main a.disco-card:hover { padding: 0; border: 0; border-radius: 0; background: none; }
+.disco-card-cover { border-radius: 0; border: 1px solid var(--line); margin-bottom: 0.4rem; }
+.disco-card-t { font-family: var(--serif); font-size: var(--t-nombre); font-weight: 600; line-height: 1.15; }
+main a.disco-card:hover .disco-card-t { color: var(--enlace); }
+.disco-card-m { font-style: italic; font-size: 0.9rem; }
+
+/* ── Destacados y elementos interactivos ────────────────────────────────── */
+/* Fila de cifras de una ficha: bloques de color plano; cada uno lleva a su
+   sección. El primero va en carmesí, el resto en albero; al pasar el ratón,
+   cualquiera se vuelve carmesí. */
+.destacados { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.6rem; margin: 1.3rem 0 0.4rem; }
+main a.destacado {
+    display: flex; flex-direction: column; gap: 0.25rem; padding: 0.9rem 1rem 0.85rem;
+    background: var(--albero); color: var(--ink); text-decoration: none;
+    border-bottom: 4px solid var(--acc);
+    transition: background-color 0.15s, color 0.15s, transform 0.15s;
+}
+.destacado b { font-family: var(--serif); font-size: 2.9rem; font-weight: 700; line-height: 0.95; letter-spacing: -0.02em; color: var(--acc); font-variant-numeric: lining-nums; transition: color 0.15s; }
+.destacado span { font-size: 0.92rem; line-height: 1.3; }
+main a.destacado-principal { background: var(--acc); color: #fff; border-bottom-color: var(--ink); }
+.destacado-principal b { color: #fff; }
+main a.destacado:hover { background: var(--acc); color: #fff; transform: translateY(-2px); text-decoration: none; }
+main a.destacado:hover b { color: #fff; }
+main a.destacado-principal:hover { background: var(--ink); }
+html { scroll-behavior: smooth; }
+.shead[id], .section-title[id] { scroll-margin-top: 1rem; }
+/* Al llegar a una sección desde un destacado, su título se marca un momento. */
+.shead:target h2 { animation: marca 1.6s ease-out; }
+@keyframes marca { 0%, 40% { background: var(--albero); box-shadow: 0 0 0 0.3rem var(--albero); } 100% { background: transparent; box-shadow: 0 0 0 0.3rem transparent; } }
+
+/* Resumen de estrenos: gráfico por décadas + compositores más estrenados. */
+.resumen-estrenos { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.6rem 2.5rem; margin: 1rem 0 1.4rem; }
+.resumen-t { margin: 0 0 0.6rem; font-weight: 600; font-size: 1rem; }
+.resumen-ayuda { font-weight: 400; font-style: italic; font-size: 0.88rem; color: var(--muted-c); margin-left: 0.4rem; }
+.decadas-barras { display: flex; align-items: flex-end; gap: 0.35rem; height: 10rem; border-bottom: 2px solid var(--ink); }
+.decada {
+    flex: 1 1 0; min-width: 0; max-width: 4rem; height: 100%; padding: 0; border: 0; background: none; cursor: pointer;
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch;
+    font: inherit; color: var(--ink); position: relative;
+}
+.decada-n { font-size: 0.86rem; font-weight: 600; text-align: center; padding-bottom: 0.15rem; font-variant-numeric: tabular-nums; }
+.decada-barra { display: block; background: var(--acc); min-height: 4px; transition: background-color 0.15s, opacity 0.15s; }
+.decada-l { position: absolute; left: 0; right: 0; top: calc(100% + 0.35rem); text-align: center; font-size: 0.86rem; color: var(--muted-c); }
+.decadas { padding-bottom: 1.7rem; }
+.decada:hover .decada-barra { background: var(--ink); }
+.decadas.filtrando .decada[aria-pressed="false"] .decada-barra { opacity: 0.25; }
+.decada[aria-pressed="true"] .decada-l { color: var(--acc); font-weight: 600; }
+.decada:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+tr.dec-off { display: none; }
+
+.top-autores ol { list-style: none; margin: 0; padding: 0; counter-reset: top; }
+.top-autores li { counter-increment: top; }
+main .top-autores a {
+    display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; gap: 0.1rem 0.5rem; align-items: baseline;
+    padding: 0.4rem 0.3rem; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line);
+}
+.top-autores a::before { content: counter(top); font-family: var(--serif); font-weight: 700; font-size: 1.15rem; color: var(--acc); }
+.top-nombre { font-weight: 600; }
+.top-n { font-variant-numeric: tabular-nums; font-weight: 600; }
+.top-barra { grid-column: 2 / -1; height: 5px; background: var(--albero); }
+.top-barra span { display: block; height: 100%; background: var(--acc); }
+main .top-autores a:hover { background: var(--albero); text-decoration: none; }
+main .top-autores a:hover .top-nombre { color: var(--acc); }
+
+/* Formaciones: la banda de esta ficha, marcada. */
+ul.lnB > li { padding-top: 0.5rem; padding-bottom: 0.5rem; padding-right: 0.5rem; }
+ul.lnB .nm { font-family: var(--serif); font-size: var(--t-nombre); font-weight: 600; color: var(--enlace); }
+ul.lnB li.focus { background: var(--albero); }
+ul.lnB li.focus .nm { color: var(--ink); font-weight: 700; }
+ul.lnB > li.focus::after { background: var(--acc); border-color: var(--acc); width: 0.65rem; height: 0.65rem; }
+ul.lnB .cnt2 { font-size: 0.9rem; font-style: italic; color: var(--muted-c); }
+ul.lnB .yr { font-size: 1rem; font-weight: 600; color: var(--ink); }
+ul.lnB .lead { border-bottom-style: dotted; border-bottom-color: var(--faint); }
+
+/* Desplegables: una fila que se abre, con el signo en carmesí. */
+.collapse { border: 0; border-top: 1px solid var(--ink); border-radius: 0; background: none; }
+.collapse + .collapse { margin-top: 0; }
+.acomp-anios { gap: 0; border-bottom: 1px solid var(--ink); }
+.collapse-title { padding: 0.6rem 0.3rem; font-weight: 600; gap: 0.8rem; justify-content: flex-start; transition: background-color 0.15s; }
+.collapse-title:hover { background: var(--albero); }
+.collapse-title::after { content: "+"; margin-left: auto; font-family: var(--serif); font-size: 1.5rem; font-weight: 700; line-height: 1; color: var(--acc); transition: none; }
+.collapse[open] > .collapse-title::after { content: "–"; transform: none; }
+.collapse[open] > .collapse-title { border-bottom: 0; background: var(--albero); }
+.acomp-anio { font-family: var(--serif); font-size: 1.5rem; font-weight: 700; line-height: 1; }
+.acomp-n { font-style: italic; font-weight: 400; font-size: 0.92rem; color: var(--muted-c); }
+.collapse-content > .est-filter { margin: 0.8rem 0 0.4rem; }
+
+/* Fila de tabla bajo el ratón: albero y una marca carmesí a la izquierda. */
+table.reg tbody tr { transition: background-color 0.12s; }
+table.reg tbody tr:hover td { background: var(--albero); }
+table.reg tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--acc); }
+table.reg th[aria-sort="ascending"], table.reg th[aria-sort="descending"] { color: var(--acc); }
+table.reg thead th .sortcol:hover, table.reg[data-sortable] thead th:hover { color: var(--acc); cursor: pointer; }
+
+/* ── Buscar y filtrar ───────────────────────────────────────────────────── */
+/* Buscador de página: caja grande con filete de tinta y botón carmesí. */
+.list-search {
+    display: flex; align-items: center; gap: 0.6rem; width: 100%; max-width: 40rem; min-height: 3.1rem;
+    margin: 0.2rem 0 0.4rem; padding: 0 0 0 0.9rem; background: #fff; border: 2px solid var(--ink); color: #5b5450;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.list-search:focus-within { border-color: var(--acc); box-shadow: 4px 4px 0 var(--albero); }
+.list-search-ico { flex: none; width: 1.15rem; height: 1.15rem; }
+.list-search input[type="search"] { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 1.1rem; color: #171412; padding: 0.4rem 0; }
+.list-search input::placeholder { font-style: italic; color: #6b645f; }
+.list-search .btn, .list-search .btn:hover { flex: none; align-self: stretch; min-height: 0; padding: 0 1.4rem; border: 0; font-size: 1.05rem; background: var(--acc); color: #fff; }
+.list-search .btn:hover { background: var(--ink); }
+
+/* Orden y resultados por página: pestañas; la activa, en carmesí. */
+.toolbar .sortby { gap: 0; font-size: 0.95rem; }
+.toolbar .sortby .lbl { font-size: 0.92rem; padding-right: 0.7rem; }
+.toolbar .sortby a { border-radius: 0; background: none; border: 1px solid var(--ink); color: var(--ink); padding: 0.3rem 0.8rem; transition: background-color 0.12s, color 0.12s; }
+.toolbar .sortby a:hover { background: var(--albero); color: var(--ink); }
+.toolbar .sortby a.on, .toolbar .sortby a.on:hover { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 600; z-index: 1; }
+.toolbar .clearall { font-size: 0.95rem; font-style: italic; color: var(--enlace); }
+.toolbar .clearall:hover { color: var(--acc); }
+
+/* «Más criterios»: enlace desplegable, sin caja. */
+details.adv > summary { min-height: 0; padding: 0.2rem 0; border: 0; border-radius: 0; background: none; font-size: 0.98rem; font-style: italic; color: var(--enlace); }
+details.adv > summary:hover, details.adv[open] > summary { background: none; color: var(--acc); }
+details.adv > summary::before { color: currentColor; }
+.adv-form { margin-top: 0.6rem; padding: 1rem; background: var(--albero); }
+.adv-actions .btn { background: var(--acc); border-color: var(--acc); color: #fff; }
+
+/* Filtros: siempre a la vista, como etiquetas que se pulsan. */
+.facet-rail-toggle > summary { display: none; }
+.facet-groups { display: flex; flex-direction: column; gap: 0.55rem; margin: 0.3rem 0 0.6rem; padding: 0; border: 0; background: none; border-radius: 0; }
+.list-page .list-search { margin-top: 0.5rem; }
+.facet-groups .fgroup { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; flex: none; min-width: 0; }
+.fgroup .ftitle { flex: none; width: 5.2rem; margin: 0; padding: 0; border: 0; font-size: 0.92rem; font-style: italic; font-weight: 400; color: var(--muted-c); }
+main a.fopt {
+    display: inline-flex; align-items: baseline; gap: 0.4rem; padding: 0.2rem 0.6rem; font-size: 0.95rem;
+    color: var(--ink); background: none; border: 1px solid var(--line-ctrl, var(--line)); text-decoration: none;
+    transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+}
+main a.fopt .fcount { margin-left: 0; font-size: 0.82rem; color: var(--muted-c); }
+main a.fopt:hover { background: var(--albero); border-color: var(--ink); color: var(--ink); }
+main a.fopt.on { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 600; }
+main a.fopt.on .fcount, main a.fopt.on .x { color: #fff; }
+main a.fopt.on:hover { background: var(--ink); border-color: var(--ink); }
+
+main a.chip { border-radius: 0; font-size: 0.95rem; min-height: 0; padding: 0.2rem 0.6rem; }
+main a.chip.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+main a.chip.on .chip-k { color: #fff; opacity: 0.8; font-style: italic; }
+main a.chip.on .x { color: #fff; }
+main a.chip.on:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+.chips-lbl { font-size: 0.92rem; font-style: italic; }
+
+/* Página de resultados de la búsqueda global. */
+.buscar-pagina h1 { margin-bottom: 1rem; }
+.buscar-pagina .buscar-grupos { margin-top: 1.6rem; gap: 0; }
+.buscar-pagina .buscar-grupos .shead { margin-top: 1.6rem; }
+.buscar-pagina .asiento { margin-top: 1rem; }
+.buscar-tipos { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 0; }
+main .buscar-tipos a { padding: 0.25rem 0.7rem; border: 1px solid var(--ink); color: var(--ink); text-decoration: none; transition: background-color 0.12s, color 0.12s; }
+main .buscar-tipos a b { color: var(--acc); margin-left: 0.2rem; }
+main .buscar-tipos a:hover { background: var(--acc); border-color: var(--acc); color: #fff; }
+main .buscar-tipos a:hover b { color: #fff; }
+.buscar-grupos section[id] { scroll-margin-top: 1rem; }
+.buscar-lista li { position: relative; padding: 0.55rem 0.3rem; align-items: baseline; transition: background-color 0.12s; }
+.buscar-lista li > a { font-family: var(--serif); font-size: var(--t-nombre); font-weight: 600; color: var(--ink); }
+.buscar-lista li > a::after { content: ""; position: absolute; inset: 0; }
+.buscar-lista li:hover { background: var(--albero); box-shadow: inset 3px 0 0 var(--acc); }
+.buscar-lista li:hover > a { color: var(--acc); text-decoration: none; }
+.buscar-sub { font-size: 0.92rem; font-style: italic; }
+mark { background: var(--albero); color: inherit; padding: 0 0.1em; box-shadow: inset 0 -2px 0 var(--acc); }
+.buscar-lista li:hover mark { background: none; }
+
+/* Desplegable del buscador en vivo. */
+.ac-panel { border-radius: 0; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--albero); }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    main a.destacado:hover { transform: none; }
+    .shead:target h2 { animation: none; }
+}
+
+/* ── Portada ────────────────────────────────────────────────────────────── */
+.home { gap: 0; }
+.masthead { display: flex; flex-direction: column; padding: 0; }
+/* Las cifras, como la línea de data de un periódico: arriba, entre filetes. */
+.welcome-counts {
+    order: -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.6rem;
+    margin: -0.6rem 0 2rem; padding: 0.35rem 0;
+    border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink);
+    font-size: 0.98rem;
+}
+.welcome-counts .cifra {
+    display: inline-flex; flex-direction: row; align-items: baseline; gap: 0.3rem;
+    padding: 0; background: none; border: 0; border-radius: 0; color: var(--ink); text-decoration: none;
+}
+.welcome-counts .cifra b { font-family: inherit; font-size: inherit; font-weight: 700; line-height: inherit; letter-spacing: 0; }
+.welcome-counts .cifra span { font-size: inherit; color: var(--ink); }
+.welcome-counts .cifra + .cifra::before { content: "·"; margin-right: 0.3rem; color: var(--muted-c); }
+.welcome-counts .cifra:nth-child(5) { grid-column: auto; }
+main a.cifra:hover { color: var(--enlace); text-decoration: none; }
+main a.cifra:hover span { color: var(--enlace); }
+
+.masthead h1 { font-size: var(--t-display); margin: 0 0 0.9rem; max-width: none; text-align: center; }
+.welcome-text { font-size: 1.18rem; line-height: 1.55; max-width: 38rem; margin: 0 auto; text-align: center; color: var(--ink); text-wrap: balance; }
+
+.hero-search {
+    margin: 1.8rem auto 0; width: 100%; max-width: 32rem; min-height: 2.9rem;
+    padding: 0 0 0 0.8rem; gap: 0.6rem;
+    background: #fff; border: 2px solid var(--ink); border-radius: 0; color: #5b5450;
+}
+.hero-search:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.hero-search input { font-size: 1.08rem; }
+.hero-search-ico { flex: none; width: 1.1rem; height: 1.1rem; }
+.hero-search-btn, .hero-search-btn:hover { flex: none; align-self: stretch; min-height: 0; padding: 0 1.3rem; border: 0; border-radius: 0; font-size: 1.05rem; }
+.hero-search .ac-panel { top: calc(100% + 4px); left: -2px; right: -2px; }
+
+/* Marcha del día y el índice, a dos columnas como una página de boletín. */
+.home-top { gap: 0 2.5rem; margin-top: 0; align-items: start; }
+.marcha-dia { gap: 0.6rem; }
+.marcha-dia .shead { margin: 3rem 0 0.2rem; }
+.marcha-dia .shead h2 { font-family: var(--serif); font-size: var(--t-h2); font-weight: 700; letter-spacing: -0.005em; text-transform: none; color: var(--ink); }
+.marcha-dia .ultima-title { font-size: clamp(2.4rem, 4.6vw, 3.4rem); font-weight: 700; letter-spacing: -0.012em; line-height: 1; }
+.marcha-dia .ultima-authors { font-size: 1.15rem; font-style: italic; color: var(--ink); }
+.marcha-dia .ultima-banda { font-size: 1rem; color: var(--muted-c); }
+.marcha-dia .ultima-date { font-size: 1.15rem; color: var(--ink); align-self: start; }
+.marcha-dia .ultima-row:hover .ultima-title { color: var(--enlace); }
+.marcha-dia .ytembed { margin-top: 0.4rem; }
+
+.explora-col ul.vease li { position: relative; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0.3rem; }
+.explora-col ul.vease li > a:first-child { color: var(--ink); }
+.explora-col ul.vease li > a:first-child::after { content: ""; position: absolute; inset: 0; }
+.explora-col ul.vease li .cnt { margin-left: auto; white-space: nowrap; font-size: 0.9rem; color: var(--muted-c); }
+.explora-col ul.vease li:hover { background: var(--albero); }
+.explora-col ul.vease li:hover > a:first-child { color: var(--ink); text-decoration: none; }
+
+.ultimas .ultima-row { padding: 0.55rem 0.3rem; }
+.ultimas .ultima-row + .ultima-row { border-top: 1px solid var(--line); }
+.ultima-row:hover { background: var(--albero); }
+.ultima-row:hover .ultima-title { color: var(--ink); }
+.marcha-dia .ultima-row:hover { background: none; }
+.ultima-title { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; line-height: 1.15; }
+.ultima-authors { font-size: 1rem; color: var(--ink); }
+.ultima-banda { font-size: 0.92rem; font-style: italic; }
+.ultima-date { font-size: 1rem; }
+
+.firma { margin-top: 2.5rem; font-style: italic; font-size: 1rem; color: var(--muted-c); text-align: right; }
+
+/* ── Pie ────────────────────────────────────────────────────────────────── */
+footer { background: none; border-top: 0; }
+footer .foot-grid {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 3rem;
+    padding: 1.2rem 1rem 3rem; font-size: 0.95rem; color: var(--ink);
+    border-top: 2px solid var(--ink);
+}
+body:not(.p-catalogo):not(.p-ancho) footer .foot-grid { max-width: calc(var(--wrap) - 2rem); padding-left: 0; padding-right: 0; }
+@media (min-width: 720px) { footer .foot-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); } }
+.foot-brand p { margin: 0.2rem 0 0; }
+footer .inner a.brand-foot { color: var(--ink); font-size: 1.7rem; align-items: flex-start; }
+.foot-lema { font-style: italic; }
+.foot-cifras { margin-top: 0.9rem !important; }
+footer .inner a { color: var(--ink); }
+.foot-licencia a { font-style: italic; }
+.foot-nav ul { list-style: none; margin: 0; padding: 0; columns: 3 7rem; column-gap: 1.5rem; }
+.foot-nav li { padding: 0.1rem 0; break-inside: avoid; }
+footer .inner .foot-nav a { font-weight: 600; color: var(--ink); }
+footer .inner a:hover { color: var(--enlace); text-decoration: none; }
+
+/* ── Móvil ──────────────────────────────────────────────────────────────── */
+@media (max-width: 639px) {
+    html { font-size: 100%; }
+    main { padding-top: 1.6rem; }
+    .header-top { display: flex; padding: 0.8rem 1rem; }
+    .header-top .brand { margin-right: auto; align-items: flex-start; font-size: 1.85rem; }
+    .brand .brand-sub { display: none; }
+    .site-search { max-width: none; min-height: 2.3rem; }
+    body > header nav { padding: 0; border-top: 0; }
+    .nav-mobile > summary { color: #fff; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 0; padding: 0.4rem; }
+    .nav-mobile ul { border-radius: 0; }
+    .nav-mobile ul a { font-size: 1.05rem; font-weight: 600; }
+    .welcome-counts { justify-content: flex-start; margin-top: -0.3rem; margin-bottom: 1.5rem; }
+    .masthead h1, .welcome-text { text-align: left; margin-left: 0; }
+    .welcome-text { font-size: 1.12rem; }
+    .shead, .section-title, .marcha-dia .shead { margin-top: 2.4rem; }
+    dl.desc { grid-template-columns: 1fr 1fr; }
+    .partitura-autor { margin-left: 0; text-align: left; }
+    .record-partitura h1 { margin: 1.1rem 0 1.1rem; }
+    footer .foot-grid { margin: 0 1rem; padding-left: 0; padding-right: 0; }
+    .destacados { grid-template-columns: 1fr 1fr; }
+    .destacado b { font-size: 2.4rem; }
+    .fgroup .ftitle { width: 100%; }
+    .list-search .btn { padding: 0 1rem; }
+}
+@media (max-width: 380px) { dl.desc { grid-template-columns: 1fr; } }
+
+} /* @media screen */

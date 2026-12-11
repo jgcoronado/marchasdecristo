@@ -14,22 +14,46 @@ $num = static fn($n): string => number_format((int) $n, 0, ',', '.');
     <header class="masthead">
         <h1>Bienvenido a Marchas de Cristo</h1>
         <p class="welcome-text">
-            La más completa base de datos de música procesional para los estilos de cornetas 
+            La más completa base de datos de música procesional para los estilos de cornetas
             y tambores y agrupación musical de España. Desde los inicios del género hasta
             las marchas de más rabiosa actualidad, con la más completa información sobre autores, bandas y discos.
         </p>
-<?php /* Las cuatro cifras son el activo del sitio, no un pie de página: van en
-         fila, con el número al tamaño de un titular. $num aplica separador de
-         millares, que la línea anterior no tenía ("5024 marchas"). */ ?>
-<?php if ($estado): ?>
+<?php /* El buscador es la acción principal de la portada: grande y arriba. Usa
+         los mismos id que el de la cabecera (site-q / site-ac), que en la
+         portada no se pinta (ver $searchEnCabecera en layout.php), así que
+         catalog.js le engancha el autocompletado y el atajo "/" sin cambios. */ ?>
+        <form class="site-search hero-search" action="/buscar" method="get" role="search" aria-label="Buscar en todo el sitio" autocomplete="off">
+            <svg class="hero-search-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="site-q" type="search" name="q" value=""
+                   placeholder="Busca una marcha, un compositor, una banda…"
+                   aria-label="Buscar en el catálogo"
+                   role="combobox" aria-expanded="false" aria-controls="site-ac"
+                   aria-autocomplete="list" autocomplete="off">
+            <button type="submit" class="btn btn-neutral hero-search-btn">Buscar</button>
+            <div id="site-ac" class="ac-panel" role="listbox" aria-label="Sugerencias" hidden></div>
+        </form>
+<?php /* Las cifras son el activo del sitio y, además, la puerta a cada sección:
+         cada una lleva a su listado. */ ?>
+<?php if ($estado):
+    $cifras = [
+        ['/marcha', $estado['MARCHAS'], 'marchas'],
+        ['/autor', $estado['AUTORES'], 'compositores'],
+        ['/banda', $estado['BANDAS'], 'bandas'],
+        ['/disco', $estado['DISCOS'], 'discos'],
+    ];
+    if (!empty($estado['ACOMPANAMIENTOS'])) {
+        $cifras[] = ['/acompanamientos', $estado['ACOMPANAMIENTOS'], 'acompañamientos'];
+    }
+?>
         <div class="welcome-counts">
-            <span class="cifra"><b><?= $num($estado['MARCHAS']) ?></b><span>marchas</span></span>
-            <span class="cifra"><b><?= $num($estado['AUTORES']) ?></b><span>compositores</span></span>
-            <span class="cifra"><b><?= $num($estado['BANDAS']) ?></b><span>bandas</span></span>
-            <span class="cifra"><b><?= $num($estado['DISCOS']) ?></b><span>discos</span></span>
-<?php if (!empty($estado['ACOMPANAMIENTOS'])): ?>
-            <span class="cifra"><b><?= $num($estado['ACOMPANAMIENTOS']) ?></b><span>acompañamientos</span></span>
+<?php foreach ($cifras as [$href, $n, $label]):
+        $visible = \App\Secciones::visible(ltrim($href, '/')); ?>
+<?php if ($visible): ?>
+            <a class="cifra" href="<?= $href ?>"><b><?= $num($n) ?></b><span><?= $label ?></span></a>
+<?php else: ?>
+            <span class="cifra"><b><?= $num($n) ?></b><span><?= $label ?></span></span>
 <?php endif; ?>
+<?php endforeach; ?>
         </div>
 <?php endif; ?>
     </header>

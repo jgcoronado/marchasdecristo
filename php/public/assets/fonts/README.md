@@ -21,3 +21,17 @@ Las tarjetas de Open Graph (Og.php) siguen dibujándose con IBM Plex desde
 `php/app/fonts/`, con su propio `OFL.txt`; pasarlas a estas familias es un
 cambio aparte. Los woff2 de IBM Plex que vivían aquí se retiraron con el
 rediseño (vuelven con `git revert` del commit).
+
+## Rediseño 2026-12-b
+
+Dos letras con remates, ninguna sin ellos (ver `redesign.css`):
+
+- **Ibarra Real Nova**, 600 y 700: marca, títulos y nombres propios (marchas,
+  discos, bandas). Origen: `@fontsource/ibarra-real-nova` 5.3.1.
+- **Source Serif 4**, 400, 400 cursiva, 500, 600 y 600 cursiva: todo lo que se
+  lee (texto, tablas, menú, botones). Los ficheros nuevos son
+  `source-serif-4-400-normal`, `-400-italic` y `-600-italic`, del mismo
+  `@fontsource/source-serif-4` 5.3.2.
+
+Inter sigue declarada en `app.css` pero ya no se descarga en pantalla.
+Licencias SIL OFL 1.1: `OFL-IbarraRealNova.txt` y `OFL-SourceSerif4.txt`.
