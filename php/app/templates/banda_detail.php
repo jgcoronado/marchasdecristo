@@ -121,6 +121,8 @@ ksort($porDecada);
 uasort($porAutor, static fn(array $x, array $y): int => $y['n'] <=> $x['n'] ?: strcmp($x['nombre'], $y['nombre']));
 $topAutores = array_slice($porAutor, 0, 5, true);
 $maxDec = $porDecada !== [] ? max($porDecada) : 0;
+/* Con décadas de más de un siglo, «'00» es ambiguo (1900 o 2000): se escribe el año. */
+$variosSiglos = count(array_unique(array_map(static fn(int $d): int => intdiv($d, 100), array_keys($porDecada)))) > 1;
 $maxAut = $topAutores !== [] ? reset($topAutores)['n'] : 0;
 ?>
     <div class="destacados">
@@ -244,14 +246,14 @@ $maxAut = $topAutores !== [] ? reset($topAutores)['n'] : 0;
 <?php if (count($porDecada) > 1 || count($topAutores) > 1): ?>
     <div class="resumen-estrenos">
 <?php if (count($porDecada) > 1): ?>
-        <div class="decadas" data-decadas="est-table" data-count="est-count">
+        <div class="decadas<?= $variosSiglos ? ' siglos' : '' ?>" data-decadas="est-table" data-count="est-count">
             <p class="resumen-t">Por décadas <span class="resumen-ayuda">pulsa una para ver solo sus marchas</span></p>
             <div class="decadas-barras">
 <?php foreach ($porDecada as $dec => $n): ?>
-                <button type="button" class="decada" data-dec="<?= (int) $dec ?>" aria-pressed="false" title="<?= (int) $n ?> marcha<?= $n === 1 ? '' : 's' ?> en los <?= (int) $dec ?>">
+                <button type="button" class="decada" data-dec="<?= (int) $dec ?>" aria-pressed="false" aria-label="Años <?= (int) $dec ?>: <?= (int) $n ?> marcha<?= $n === 1 ? '' : 's' ?>" title="<?= (int) $n ?> marcha<?= $n === 1 ? '' : 's' ?> en los <?= (int) $dec ?>">
                     <span class="decada-n"><?= (int) $n ?></span>
                     <span class="decada-barra" style="height:<?= max(6, (int) round($n / $maxDec * 100)) ?>%"></span>
-                    <span class="decada-l"><?= "'" . substr((string) $dec, 2) ?></span>
+                    <span class="decada-l"><?= $variosSiglos ? (int) $dec : "'" . substr((string) $dec, 2) ?></span>
                 </button>
 <?php endforeach; ?>
             </div>

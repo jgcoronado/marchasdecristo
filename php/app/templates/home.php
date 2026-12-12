@@ -25,7 +25,7 @@ $num = static fn($n): string => number_format((int) $n, 0, ',', '.');
         <form class="site-search hero-search" action="/buscar" method="get" role="search" aria-label="Buscar en todo el sitio" autocomplete="off">
             <svg class="hero-search-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="site-q" type="search" name="q" value=""
-                   placeholder="Busca una marcha, un compositor, una banda…"
+                   placeholder="Marcha, compositor o banda…"
                    aria-label="Buscar en el catálogo"
                    role="combobox" aria-expanded="false" aria-controls="site-ac"
                    aria-autocomplete="list" autocomplete="off">

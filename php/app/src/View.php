@@ -37,6 +37,45 @@ final class View
     }
 
     /**
+     * Escapa $txt y envuelve en <mark> las palabras de $q, sin distinguir
+     * mayúsculas ni tildes (a/á, n/ñ…). Busca sobre el texto SIN escapar y
+     * escapa cada trozo por separado: buscar sobre el HTML ya escapado partía
+     * entidades («qu» sobre «&quot;» daba «&<mark>qu</mark>ot;»).
+     */
+    public static function resaltar(string $txt, string $q): string
+    {
+        $mapa = ['a' => 'aá', 'e' => 'eé', 'i' => 'ií', 'o' => 'oó', 'u' => 'uúü', 'n' => 'nñ'];
+        $base = strtr(mb_strtolower($q), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u']);
+        $pats = [];
+        foreach (preg_split('/\s+/u', trim($base)) ?: [] as $w) {
+            if (mb_strlen($w) < 2) {
+                continue;
+            }
+            $pat = '';
+            foreach (mb_str_split($w) as $ch) {
+                $pat .= isset($mapa[$ch]) ? '[' . $mapa[$ch] . ']' : preg_quote($ch, '/');
+            }
+            $pats[] = $pat;
+        }
+        if ($pats === []) {
+            return self::e($txt);
+        }
+        // Con una sola captura, los índices impares son las coincidencias.
+        $partes = preg_split('/(' . implode('|', $pats) . ')/iu', $txt, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if ($partes === false) {
+            return self::e($txt);
+        }
+        $out = '';
+        foreach ($partes as $i => $p) {
+            if ($p === '') {
+                continue;
+            }
+            $out .= $i % 2 === 1 ? '<mark>' . self::e($p) . '</mark>' : self::e($p);
+        }
+        return $out;
+    }
+
+    /**
      * Enumeración en castellano: «A», «A y B», «A, B y C». La conjunción pasa
      * a «e» ante sonido /i/ («Pedro Morales e Ignacio…»), no ante diptongo
      * («… y Hierro»).

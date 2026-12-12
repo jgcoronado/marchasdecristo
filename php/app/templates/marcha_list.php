@@ -33,7 +33,7 @@ $advAbierto = $val('titulo') !== '' || $val('dedicatoria') !== '' || $val('local
 
     <form class="list-search" action="/marcha" method="GET" role="search" aria-label="Buscar marchas">
         <svg class="list-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" name="titulo" value="<?= $val('titulo') ?>" placeholder="Busca una marcha por su título…" aria-label="Buscar marchas">
+        <input type="search" name="titulo" value="<?= $val('titulo') ?>" placeholder="Título de la marcha…" aria-label="Buscar marchas">
 <?php foreach ($criteria as $ck => $cv): if ($ck === 'titulo' || $ck === 'page' || trim((string) $cv) === '') continue; ?>
         <input type="hidden" name="<?= V::e($ck) ?>" value="<?= V::e((string) $cv) ?>">
 <?php endforeach; ?>

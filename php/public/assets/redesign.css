@@ -270,6 +270,7 @@ html { scroll-behavior: smooth; }
 .decada-barra { display: block; background: var(--acc); min-height: 4px; transition: background-color 0.15s, opacity 0.15s; }
 .decada-l { position: absolute; left: 0; right: 0; top: calc(100% + 0.35rem); text-align: center; font-size: 0.86rem; color: var(--muted-c); }
 .decadas { padding-bottom: 1.7rem; }
+.decadas.siglos .decada-l { font-size: 0.72rem; letter-spacing: -0.02em; }
 .decada:hover .decada-barra { background: var(--ink); }
 .decadas.filtrando .decada[aria-pressed="false"] .decada-barra { opacity: 0.25; }
 .decada[aria-pressed="true"] .decada-l { color: var(--acc); font-weight: 600; }
@@ -366,6 +367,10 @@ main a.fopt:hover { background: var(--albero); border-color: var(--ink); color: 
 main a.fopt.on { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 600; }
 main a.fopt.on .fcount, main a.fopt.on .x { color: #fff; }
 main a.fopt.on:hover { background: var(--ink); border-color: var(--ink); }
+
+main a.fopt[hidden] { display: none; }
+.fgroup .fmas { font: inherit; font-size: 0.95rem; font-style: italic; color: var(--enlace); background: none; border: 0; padding: 0.2rem 0.4rem; cursor: pointer; text-decoration: underline; }
+.fgroup .fmas:hover { color: var(--acc); }
 
 main a.chip { border-radius: 0; font-size: 0.95rem; min-height: 0; padding: 0.2rem 0.6rem; }
 main a.chip.on { background: var(--acc); border-color: var(--acc); color: #fff; }
@@ -513,6 +518,20 @@ footer .inner a:hover { color: var(--enlace); text-decoration: none; }
     .destacado b { font-size: 2.4rem; }
     .fgroup .ftitle { width: 100%; }
     .list-search .btn { padding: 0 1rem; }
+    .hero-search input { font-size: 1rem; }
+    /* Últimas incorporaciones: el título es el dato; ocupa su línea y se parte
+       en vez de cortarse con «…». Autor y banda debajo; el año, a la derecha. */
+    .ultimas .ultima-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .ultimas .ultima-title { grid-column: 1 / -1; white-space: normal; overflow: visible; text-overflow: clip; }
+    .ultimas .ultima-meta { grid-column: 1; }
+    .ultimas .ultima-date { grid-column: 2; align-self: end; }
+    .ultimas .ultima-authors, .ultimas .ultima-banda { white-space: normal; }
+    /* Listados: la columna de compositores no se estruja hasta romper cada
+       nombre en tres líneas. */
+    table.reg tbody td.c2:nth-child(2) { min-width: 8.5rem; }
+    /* Filtros: en móvil la cabecera «Refinar por» vuelve a verse y plegar. */
+    .facet-rail-toggle > summary { display: block; padding: 0.3rem 0; border: 0; background: none; font-style: italic; color: var(--enlace); }
+    .facet-rail-toggle[open] > summary { background: none; }
 }
 @media (max-width: 380px) { dl.desc { grid-template-columns: 1fr; } }
 

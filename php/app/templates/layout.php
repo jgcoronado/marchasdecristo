@@ -300,7 +300,7 @@ if (!empty($meta['ancho'])) {
                 <form class="site-search" action="/buscar" method="get" role="search" aria-label="Buscar en todo el sitio" autocomplete="off">
                     <span aria-hidden="true">⌕</span>
                     <input id="site-q" type="search" name="q" value="<?= $e($searchValue) ?>"
-                           placeholder="Buscar marchas, compositores, bandas, discos…"
+                           placeholder="Buscar en el catálogo…"
                            aria-label="Buscar en el catálogo"
                            role="combobox" aria-expanded="false" aria-controls="site-ac"
                            aria-autocomplete="list" autocomplete="off">

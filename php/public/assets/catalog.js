@@ -178,6 +178,35 @@
     }
     Array.prototype.forEach.call(document.querySelectorAll('[data-decadas]'), initDecadas);
 
+    // Filtros («Refinar por»). En móvil arrancan plegados, salvo que ya haya uno
+    // activo; y un grupo con muchas opciones enseña las más frecuentes y un
+    // «ver todas» (las activas se ven siempre).
+    function initFacetas(det) {
+        var movil = window.matchMedia && window.matchMedia('(max-width: 639px)').matches;
+        if (movil && !det.querySelector('a.fopt.on')) det.removeAttribute('open');
+        var MAX = 8;
+        Array.prototype.forEach.call(det.querySelectorAll('.fgroup'), function (g) {
+            var opts = g.querySelectorAll('a.fopt');
+            if (opts.length <= MAX + 2) return;
+            var extra = [];
+            Array.prototype.forEach.call(opts, function (a, i) {
+                if (i >= MAX && !a.classList.contains('on')) { a.hidden = true; extra.push(a); }
+            });
+            if (!extra.length) return;
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'fmas'; b.setAttribute('aria-expanded', 'false');
+            b.textContent = 'ver todas (' + opts.length + ')';
+            b.addEventListener('click', function () {
+                var abrir = b.getAttribute('aria-expanded') !== 'true';
+                extra.forEach(function (a) { a.hidden = !abrir; });
+                b.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+                b.textContent = abrir ? 'ver menos' : 'ver todas (' + opts.length + ')';
+            });
+            g.appendChild(b);
+        });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.facet-rail-toggle'), initFacetas);
+
     Array.prototype.forEach.call(document.querySelectorAll('table[data-sortable]'), initSort);
     Array.prototype.forEach.call(document.querySelectorAll('input[data-filter]'), initFilter);
     Array.prototype.forEach.call(document.querySelectorAll('.ytembed[data-ytid]'), initYtFacade);

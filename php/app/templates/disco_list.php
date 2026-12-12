@@ -50,7 +50,7 @@ $hayFiltro = array_filter($criteria, static fn($x) => trim((string) $x) !== '') 
         </form>
     </details>
 
-    <details class="facet-rail-toggle">
+    <details class="facet-rail-toggle" open>
         <summary class="rail-title">Refinar por</summary>
         <div class="facet-groups">
 <?php if ($facets['decada'] !== []): ?>

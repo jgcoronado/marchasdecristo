@@ -82,6 +82,10 @@ jobs:
       - name: Unit tests (detector de duplicados de marcha)
         run: php php/tools/ci_duplicados.php
 
+      # Resaltado de /buscar: no debe partir entidades HTML («qu» sobre «&quot;»).
+      - name: Unit tests (resaltado de búsqueda)
+        run: php php/tools/ci_resaltar.php
+
       - name: Start built-in server
         env:
           DB_PATH: /tmp/ci-mdc.db
