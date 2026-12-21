@@ -195,8 +195,8 @@ final class Pages
         $facets = Repo::marchaFacets($qs);
         $hasQuery ? Http::noStore() : Http::cachePublic(3600);
         View::render('marcha_list', compact('criteria', 'result', 'page', 'limit', 'facets'), [
-            'title' => 'Buscador de marchas procesionales — Marchas de Cristo',
-            'description' => 'Busca marchas procesionales por título, fecha, dedicatoria, localidad y provincia.',
+            'title' => 'Marchas procesionales de Semana Santa: catálogo y buscador — Marchas de Cristo',
+            'description' => 'Catálogo de marchas procesionales de Semana Santa: busca por título, compositor, dedicatoria, localidad o provincia, y escucha sus grabaciones.',
             ...self::listadoMeta('/marcha', $page, (int) $result['totalRows'], $limit),
         ]);
     }
@@ -257,6 +257,47 @@ final class Pages
         'cornetas-y-tambores' => ['db' => 'CCTT', 'label' => 'cornetas y tambores'],
         'agrupacion-musical'  => ['db' => 'AM', 'label' => 'agrupación musical'],
     ];
+
+    /**
+     * Hubs de advocación (familias de dedicatorias): agrupan por la palabra
+     * clave de la dedicatoria todas las hermandades de España que la comparten
+     * («la Esperanza» de Triana, Málaga, Córdoba…). Responden a búsquedas
+     * genéricas («marchas de la esperanza», «marcha cautivo») que ningún hub de
+     * hermandad concreta puede captar. slug => [palabra en dedicatoria, «a …» + nombre].
+     */
+    private const ADVOCACION_HUBS = [
+        'esperanza'    => ['term' => 'esperanza',    'label' => 'la Esperanza'],
+        'cautivo'      => ['term' => 'cautivo',      'label' => 'el Cautivo'],
+        'amor'         => ['term' => 'amor',         'label' => 'el Amor'],
+        'amargura'     => ['term' => 'amargura',     'label' => 'la Amargura'],
+        'angustias'    => ['term' => 'angustias',    'label' => 'las Angustias'],
+        'dolores'      => ['term' => 'dolores',      'label' => 'los Dolores'],
+        'soledad'      => ['term' => 'soledad',      'label' => 'la Soledad'],
+        'nazareno'     => ['term' => 'nazareno',     'label' => 'Jesús Nazareno'],
+        'gran-poder'   => ['term' => 'gran poder',   'label' => 'el Gran Poder'],
+        'macarena'     => ['term' => 'macarena',     'label' => 'la Macarena'],
+        'misericordia' => ['term' => 'misericordia', 'label' => 'la Misericordia'],
+        'penas'        => ['term' => 'penas',        'label' => 'las Penas'],
+        'rosario'      => ['term' => 'rosario',      'label' => 'el Rosario'],
+        'resurreccion' => ['term' => 'resurreccion', 'label' => 'la Resurrección'],
+    ];
+
+    /** «a la Esperanza», «al Cautivo»: contrae «a el». */
+    private static function aAdvocacion(string $label): string
+    {
+        return str_starts_with($label, 'el ') ? 'al ' . substr($label, 3) : 'a ' . $label;
+    }
+
+    /** Hubs de advocación con sustancia: slug => [label, N]. @return array<string,array{label:string,N:int}> */
+    private static function advocacionesVivas(): array
+    {
+        $out = [];
+        foreach (self::ADVOCACION_HUBS as $slug => $def) {
+            $n = Repo::contarAdvocacion($def['term']);
+            if ($n >= Repo::HUB_MIN_MARCHAS) $out[$slug] = ['label' => $def['label'], 'N' => $n];
+        }
+        return $out;
+    }
 
     /** Alias cortos aceptados con redirección 308 al slug canónico. */
     private const ESTILO_ALIAS = ['cctt' => 'cornetas-y-tambores', 'am' => 'agrupacion-musical'];
@@ -395,12 +436,47 @@ final class Pages
         }
         $vease[] = ['href' => '/marcha', 'label' => 'Explorador completo de marchas', 'cnt' => null];
 
-        $desc = "Las $n marchas para {$def['label']} del catálogo, con sus compositores, bandas de estreno y grabaciones.";
+        $desc = "Catálogo de las $n marchas procesionales de {$def['label']} de Semana Santa, con sus compositores, bandas de estreno y grabaciones para escuchar.";
         self::renderMarchaHub([
             'path' => '/marcha/estilo/' . $slug,
             'h1' => 'Marchas de ' . $def['label'],
             'crumb' => ucfirst($def['label']),
-            'title' => 'Marchas de ' . $def['label'] . ' — Marchas de Cristo',
+            'title' => 'Marchas de ' . $def['label'] . ' — catálogo de Semana Santa · Marchas de Cristo',
+            'description' => $desc,
+            'result' => $result,
+            'page' => $page,
+            'vease' => $vease,
+        ]);
+    }
+
+    public static function marchaAdvocacionHub(array $p): void
+    {
+        $slug = mb_strtolower((string) $p['slug'], 'UTF-8');
+        $def = self::ADVOCACION_HUBS[$slug] ?? null;
+        if ($def === null) {
+            Http::notFound();
+        }
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $result = Repo::marchasDeAdvocacion($def['term'], $page);
+        $n = (int) $result['totalRows'];
+
+        $vease = [];
+        foreach (self::advocacionesVivas() as $otro => $o) {
+            if ($otro !== $slug) {
+                $vease[] = ['href' => '/marcha/advocacion/' . $otro, 'label' => 'Marchas dedicadas ' . self::aAdvocacion($o['label']), 'cnt' => $o['N']];
+            }
+        }
+        if (self::seccionVisible(Secciones::DEDICATORIAS)) {
+            $vease[] = ['href' => '/dedicatorias', 'label' => 'Todas las hermandades y advocaciones', 'cnt' => null];
+        }
+
+        $desc = "Las $n marchas procesionales dedicadas " . self::aAdvocacion($def['label']) . " en las distintas hermandades de España,"
+            . ' con sus compositores, bandas de estreno y grabaciones para escuchar.';
+        self::renderMarchaHub([
+            'path' => '/marcha/advocacion/' . $slug,
+            'h1' => 'Marchas dedicadas ' . self::aAdvocacion($def['label']),
+            'crumb' => ucfirst($def['label']),
+            'title' => 'Marchas dedicadas ' . self::aAdvocacion($def['label']) . ' — Semana Santa · Marchas de Cristo',
             'description' => $desc,
             'result' => $result,
             'page' => $page,
@@ -508,11 +584,31 @@ final class Pages
      */
     private static function marchaTitle(array $m): string
     {
-        $autores = View::listaY(array_map(static fn(array $a): string => (string) $a['nombre'], $m['AUTOR']));
-        $anio = preg_match('/^\d{4}/', (string) ($m['FECHA'] ?? ''), $mm) === 1 ? $mm[0] : '';
-        $t = $m['TITULO'] . ' — marcha' . ($autores !== '' ? ' de ' . $autores : '') . ($anio !== '' ? " ($anio)" : '');
+        $nombres = array_map(static fn(array $a): string => (string) $a['nombre'], $m['AUTOR']);
+        $autores = View::listaY($nombres);
+        $primero = $nombres[0] ?? '';
+        $anio = preg_match('/^\d{4}/', (string) ($m['FECHA'] ?? ''), $mm) === 1 ? " ($mm[0])" : '';
+        $t = (string) $m['TITULO'] . ' — marcha';
         $marca = ' · Marchas de Cristo';
-        return mb_strlen($t . $marca) <= 62 ? $t . $marca : $t;
+        // De más a menos informativo; se queda con el primero que cabe en ~62
+        // caracteres (lo que Google suele mostrar). Con muchos autores o título
+        // largo se sacrifica primero la marca, luego el año, luego los coautores.
+        $candidatos = [];
+        if ($autores !== '') {
+            $candidatos[] = "$t de $autores$anio$marca";
+            $candidatos[] = "$t de $autores$anio";
+            $candidatos[] = "$t de $autores";
+            if (count($nombres) > 1) {
+                $candidatos[] = "$t de $primero y otros$anio";
+                $candidatos[] = "$t de $primero y otros";
+            }
+        }
+        $candidatos[] = $t . $anio;
+        $candidatos[] = $t;
+        foreach ($candidatos as $c) {
+            if (mb_strlen($c) <= 62) return $c;
+        }
+        return $t;
     }
 
     /**
@@ -722,7 +818,8 @@ final class Pages
         // Filtrado = vista de utilidad sobre el índice; el índice sin filtrar es
         // el que se indexa y entra en el sitemap (mismo criterio que /marcha).
         $hasQuery ? Http::noStore() : Http::cachePublic(3600);
-        View::render('dedicatoria_list', compact('items', 'criteria'), [
+        $advocaciones = $hasQuery ? [] : self::advocacionesVivas();
+        View::render('dedicatoria_list', compact('items', 'criteria', 'advocaciones'), [
             'title' => 'Dedicatorias — advocaciones y hermandades · Marchas de Cristo',
             'description' => 'Directorio de advocaciones y hermandades a las que están dedicadas '
                 . 'las marchas procesionales del catálogo, con el número de marchas de cada una.',
@@ -1265,6 +1362,9 @@ final class Pages
                         if ($path !== null && (int) $r['N'] >= Repo::HUB_MIN_MARCHAS) {
                             $out[] = $path;
                         }
+                    }
+                    foreach (array_keys(self::advocacionesVivas()) as $slug) {
+                        $out[] = '/marcha/advocacion/' . $slug;
                     }
                     foreach (Repo::hubProvincias() as $r) {
                         if ((int) $r['N'] >= Repo::HUB_MIN_MARCHAS) {

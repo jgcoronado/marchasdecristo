@@ -45,6 +45,7 @@ $router->get('/dedicatoria/{slugAndId}', [Pages::class, 'dedicatoriaDetail']);
 $router->get('/marcha/ano/{anio}', [Pages::class, 'marchaAnioHub']);
 $router->get('/marcha/estilo/{slug}', [Pages::class, 'marchaEstiloHub']);
 $router->get('/marcha/provincia/{slug}', [Pages::class, 'marchaProvinciaHub']);
+$router->get('/marcha/advocacion/{slug}', [Pages::class, 'marchaAdvocacionHub']);
 
 // ── Detalles (catch-all por entidad) ──────────────────────────────────────────
 $router->get('/marcha/{slugAndId}', [Pages::class, 'marchaDetail']);

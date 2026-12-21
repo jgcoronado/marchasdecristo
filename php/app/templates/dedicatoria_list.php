@@ -1,6 +1,7 @@
 <?php use App\View as V; use App\Slug as S;
 /** @var list<array{ID_DEDIC:int,NOMBRE:string,LOCALIDAD:string,PROVINCIA:?string,SLUG_KEY:string,N:int}> $items
- *  @var array{localidad:string,provincia:string} $criteria */
+ *  @var array{localidad:string,provincia:string} $criteria
+ *  @var array<string,array{label:string,N:int}> $advocaciones  hubs de advocación (slug => label, N) */
 $num = static fn($n): string => number_format((int) $n, 0, ',', '.');
 $val = static fn(string $k): string => V::e($criteria[$k] ?? '');
 $hayFiltro = trim($criteria['localidad']) !== '' || trim($criteria['provincia']) !== '';
@@ -26,6 +27,14 @@ $letras = array_keys($grupos);
     <h1>Dedicatorias</h1>
     <p class="asiento">Advocaciones, hermandades, cofradías y agrupaciones a las que están dedicadas las marchas del catálogo.
         <?= $num(count($items)) ?> advocaciones · <?= $num($totalMarchas) ?> marchas dedicadas.</p>
+
+<?php if (!empty($advocaciones)): ?>
+    <p class="asiento">Por advocación, en toda España:
+<?php foreach ($advocaciones as $slug => $o): ?>
+        <a href="/marcha/advocacion/<?= V::e($slug) ?>"><?= V::e(ucfirst($o['label'])) ?></a> <span class="cnt"><?= $num($o['N']) ?></span><?= $slug === array_key_last($advocaciones) ? '.' : ' ·' ?>
+<?php endforeach; ?>
+    </p>
+<?php endif; ?>
 
     <details class="adv"<?= $hayFiltro ? ' open' : '' ?>>
         <summary>Búsqueda avanzada</summary>

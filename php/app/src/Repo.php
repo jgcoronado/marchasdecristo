@@ -445,6 +445,40 @@ final class Repo
     }
 
     /**
+     * Condición SQL de un hub de advocación (familia de dedicatorias): la
+     * palabra aparece completa en la dedicatoria, sin acentos ni mayúsculas
+     * («amor» no casa «Amorós»), y se excluyen las dedicatorias personales
+     * («A María…», «Al Cristo…»), como hace el índice /dedicatorias.
+     * @return array{0:string,1:list<string>}
+     */
+    private static function advocacionCond(string $term): array
+    {
+        return [
+            "(' ' || NOACC(m.DEDICATORIA) || ' ') LIKE ?
+             AND NOACC(m.DEDICATORIA) NOT LIKE 'a %' AND NOACC(m.DEDICATORIA) NOT LIKE 'al %'",
+            ['% ' . Db::noAcc($term) . ' %'],
+        ];
+    }
+
+    /** Marchas cuya dedicatoria contiene la advocación $term (hub /marcha/advocacion/…). */
+    public static function marchasDeAdvocacion(string $term, int $page = 1): array
+    {
+        [$cond, $vals] = self::advocacionCond($term);
+        return self::hubMarchas($cond, $vals, $page);
+    }
+
+    /** Nº de marchas vivas de una advocación, para el sitemap y los enlaces entre hubs. */
+    public static function contarAdvocacion(string $term): int
+    {
+        [$cond, $vals] = self::advocacionCond($term);
+        return (int) (Db::one(
+            "SELECT COUNT(*) AS n FROM marcha m
+             WHERE EXISTS (SELECT 1 FROM marcha_autor ma WHERE ma.ID_MARCHA = m.ID_MARCHA) AND $cond",
+            $vals
+        )['n'] ?? 0);
+    }
+
+    /**
      * Años con marchas vivas, con recuento. Alimenta el sitemap y los enlaces
      * año anterior/siguiente del hub.
      * @return list<array{K:int,N:int}>
