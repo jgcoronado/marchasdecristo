@@ -498,6 +498,41 @@ final class Pages
     }
 
     // ── Detalles ──────────────────────────────────────────────────────────────
+
+    /**
+     * <title> de la ficha de marcha: «Título — marcha de Autor (año)». La gente
+     * busca «<título> marcha», así que la palabra va en el título; la marca
+     * solo se añade si cabe (~60 caracteres antes de que Google recorte).
+     *
+     * @param array<string,mixed> $m
+     */
+    private static function marchaTitle(array $m): string
+    {
+        $autores = View::listaY(array_map(static fn(array $a): string => (string) $a['nombre'], $m['AUTOR']));
+        $anio = preg_match('/^\d{4}/', (string) ($m['FECHA'] ?? ''), $mm) === 1 ? $mm[0] : '';
+        $t = $m['TITULO'] . ' — marcha' . ($autores !== '' ? ' de ' . $autores : '') . ($anio !== '' ? " ($anio)" : '');
+        $marca = ' · Marchas de Cristo';
+        return mb_strlen($t . $marca) <= 62 ? $t . $marca : $t;
+    }
+
+    /**
+     * Meta description: título, autor, año, dedicatoria y banda del estreno,
+     * con una llamada a la acción (escuchar), en unos 155 caracteres.
+     *
+     * @param array<string,mixed> $m
+     */
+    private static function marchaDescription(array $m, string $autores): string
+    {
+        $anio = preg_match('/^\d{4}/', (string) ($m['FECHA'] ?? ''), $mm) === 1 ? $mm[0] : '';
+        $d = 'Marcha procesional «' . $m['TITULO'] . '»'
+            . ($autores !== '' ? ' de ' . $autores : '')
+            . ($anio !== '' ? ' (' . $anio . ')' : '') . '.';
+        if (!empty($m['DEDICATORIA'])) $d .= ' Dedicada a ' . $m['DEDICATORIA'] . '.';
+        if (!empty($m['BANDA_ESTRENO']) && !empty($m['BANDA'])) $d .= ' Estrenada por ' . $m['BANDA'] . '.';
+        $cierre = ' Escúchala, consulta sus grabaciones y datos.';
+        return mb_strlen($d . $cierre) <= 170 ? $d . $cierre : $d;
+    }
+
     public static function marchaDetail(array $p): void
     {
         $id = Slug::extractId($p['slugAndId']);
@@ -527,10 +562,9 @@ final class Pages
 
         Http::cachePublic(3600);
         View::render('marcha_detail', ['m' => $m, 'url' => $url, 'enlaces' => $enlaces, 'relacionadas' => $relacionadas], [
-            'title' => $m['TITULO'] . ' — Marchas de Cristo',
+            'title' => self::marchaTitle($m),
             'canonical' => $url,
-            'description' => 'Marcha procesional "' . $m['TITULO'] . '" compuesta por ' . $autores . '.'
-                . (!empty($m['DEDICATORIA']) ? ' Dedicada a ' . $m['DEDICATORIA'] . '.' : ''),
+            'description' => self::marchaDescription($m, $autores),
             'og' => ['type' => 'music.song', 'title' => $m['TITULO'], 'description' => $ogDesc, 'url' => $url,
                      'image' => $base . Og::url('marcha', (int) $m['ID_MARCHA']), 'imageAlt' => 'Marcha procesional «' . $m['TITULO'] . '»'],
             'jsonld' => [
