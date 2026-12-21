@@ -17,8 +17,8 @@ name: Deploy
 #   PRE_REMOTE_DOCROOT                — docroot del subdominio de PRE en el FTP
 #
 # El pipeline NUNCA toca: config.local.php (secretos por host), private/
-# (BD, backups, propuestas, rate-limit), cover/ (las portadas solo viven en
-# el servidor) ni .well-known/ (retos de Let's Encrypt de Plesk).
+# (BD, backups, propuestas, rate-limit), cover/ (las portadas
+# van aparte: scripts/sync_portadas.php) ni .well-known/ (retos de Let's Encrypt de Plesk).
 
 on:
   push:
@@ -101,6 +101,7 @@ jobs:
           return [
               'app_dir'       => dirname(__DIR__) . '/pre/app',
               'data_dir'      => dirname(__DIR__) . '/private',  // BD compartida con PRO
+              'cover_dir'     => dirname(__DIR__) . '/marchasdecristo.com/cover',  // portadas de PRO (solo lectura)
               'preproduccion' => true,   // fail-safe de noindex, aunque falte config.local.php
           ];
           PHP

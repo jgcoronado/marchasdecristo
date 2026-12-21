@@ -61,4 +61,6 @@ echo
 
 export DB_PATH="$DB"
 export PHP_CLI_SERVER_WORKERS="$WORKERS"
-exec php -S "$HOST:$PORT" -t "$PUBLIC_DIR" "$PUBLIC_DIR/index.php"
+# El upload_max_filesize de fábrica (2M) corta antes que el tope de portada
+# del panel (Media::PORTADA_MAX_BYTES, 6 MB).
+exec php -d upload_max_filesize=8M -d post_max_size=10M -S "$HOST:$PORT" -t "$PUBLIC_DIR" "$PUBLIC_DIR/index.php"

@@ -20,7 +20,8 @@ Hay **tres entornos**: el **local** (donde se desarrolla), **preproducción**
 | Docroot (Plesk) | `php/public/` | `marchasdecristo.jaguerra27.helioho.st/` | `marchasdecristo.com/` |
 | Código | `php/` en el repo | `pre/app/` (vía `env.php`) | `app/` |
 | BD | `php/data/mdc.db` (maestra) | **la de PRO, en solo lectura** | `private/mdc.db` |
-| Portadas | `php/public/cover/` | se cargan de PRO (`cover_base_url`) | `marchasdecristo.com/cover/` |
+| Portadas | `php/public/cover/` (maestra) | **las de PRO, en solo lectura** | `marchasdecristo.com/cover/` |
+| Subida de portadas | — | — (usa las de PRO) | Manual: `php scripts/sync_portadas.php --push` (lo lanza también el sync de la BD) |
 | Indexación | — | **Bloqueada** (noindex + `X-Robots-Tag` + `robots.txt` Disallow total) | Normal |
 | Señas visibles | — | Cinta «Entorno de preproducción»; `/health` dice `entorno: pre` | `/health` dice `entorno: prod` |
 | Secciones en maduración | Todas visibles | Ocultas | Ocultas |
@@ -60,16 +61,22 @@ cada despliegue. Así el mirror de producción no puede llevárselo nunca — y 
 si acaso, el mirror de PRO lo excluye explícitamente. Si faltara, PRE cargaría
 el `app/` de PRO y el smoke lo cazaría: `/health` diría `entorno: prod`.
 
-`env.php` lleva otras dos cosas, ambas derivadas de `__DIR__` para no depender
+`env.php` lleva otras tres cosas, todas derivadas de `__DIR__` para no depender
 de rutas absolutas:
 
 - `data_dir` → `private/`, de donde sale el `db_path` por defecto. Así PRE
   encuentra la BD compartida **sin configurar nada**.
+- `cover_dir` → `marchasdecristo.com/cover`, la carpeta de portadas de PRO. Con
+  `cover_base_url` el navegador ve las imágenes de PRO; con esto PRE además las
+  *lee* del disco, así que versiona la URL (`?v=`), pinta las tarjetas sociales y
+  sabe si un disco tiene portada igual que PRO. `Media` no escribe en ella fuera
+  de local.
 - `preproduccion => true`, el **fail-safe de indexación**: un PRE recién
   desplegado al que todavía le falte su `config.local.php` ya nace con
   `noindex`, en vez de duplicar producción en Google.
 
-`config.local.php` puede sobrescribir ambas si hiciera falta.
+`config.local.php` puede sobrescribir las dos últimas —`db_path` y
+`preproduccion`— si hiciera falta.
 
 **La BD es compartida y PRE la trata como solo lectura**: su `config.local.php`
 mantiene `env => 'production'`, que es el fail-safe que bloquea las escrituras
@@ -177,7 +184,9 @@ cambio de código → push a la rama `pre`
 ```
 
 La **BD va aparte y siempre manual**: `php scripts/sync_db_to_prod.php` cuando
-haya que subir datos nuevos. El pipeline de código **nunca** toca `private/`,
+haya que subir datos nuevos. Las **portadas** también: ese mismo script las sube
+antes que la BD, o se lanzan sueltas con `php scripts/sync_portadas.php --push`
+(ver [admin-panel.md §11](admin-panel.md)). El pipeline de código **nunca** toca `private/`,
 `config.local.php`, `cover/` ni `.well-known/`.
 
 **Rollback de código en PRO**: Actions → Deploy → *Run workflow* → en el
@@ -195,8 +204,11 @@ descrito arriba.
 ### En Plesk
 1. Emitir certificado **Let's Encrypt** para el subdominio (SSL/TLS), si no lo
    tiene ya.
-2. Desactivar «Serve static files directly by nginx» (igual que en PRO), para
-   que el `.htaccess` del docroot mande.
+2. Desactivar «Serve static files directly by nginx», para que el `.htaccess` del
+   docroot mande también en los estáticos. **En PRO no está siendo así**
+   (comprobado el 2026-12-21): nginx sirve `/cover/` y `/assets/` sin las
+   cabeceras del `.htaccess`, así que una regla ahí contra el uso de las
+   portadas desde otras webs no tendría efecto.
 
 *No hace falta tocar el document root* — el aislamiento no depende de él.
 
@@ -255,8 +267,9 @@ descrito arriba.
   escrituras o migraciones, valídala en local, no en PRE.
 - Como consecuencia, PRE entra en **modo mantenimiento** a la vez que PRO: el
   centinela `.maintenance` vive junto al `.db`, que es el mismo fichero.
-- **PRE no tiene portadas propias**: las carga desde `marchasdecristo.com` vía
-  `cover_base_url` (por eso la CSP de `.htaccess` incluye ese origen en
+- **PRE no tiene portadas propias**, a propósito: se comporta igual que PRO
+  porque enseña y lee las suyas (`cover_base_url` + `cover_dir`). El navegador
+  las carga desde `marchasdecristo.com` (por eso la CSP de `.htaccess` incluye ese origen en
   `img-src`). Si producción estuviera caída, en PRE no se verían.
 - **Sin Basic Auth**: el subdominio es accesible para quien conozca la URL. La
   defensa contra indexación es triple (meta `noindex`, `X-Robots-Tag` en toda

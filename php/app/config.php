@@ -83,9 +83,9 @@ $defaults = [
     // datos reales y publicarla luego en PRO sin desplegar código. Vacío = solo
     // se ven en local. Ver App\Secciones y docs/entornos.md.
     'secciones_publicadas' => [],
-    // Origen de las portadas. '' = /cover/ del propio host (local y producción,
-    // que es donde viven los ficheros). PRE tiene docroot propio y sin portadas,
-    // así que apunta al de producción para verlas. Ver docs/entornos.md.
+    // Origen de las portadas. '' = /cover/ del propio host (local, que es la
+    // maestra, y producción). PRE enseña las de producción: apunta aquí a su URL
+    // y su env.php ('cover_dir') a su carpeta. Ver docs/entornos.md.
     'cover_base_url'     => '',
     // Credenciales de la API de Spotify (client-credentials, app gratuita en
     // developer.spotify.com). Las necesita el panel cuando el enlace pegado es

@@ -114,9 +114,11 @@ final class Media
      * Directorio donde viven las portadas: {docroot}/cover/{ID_DISCO}.webp.
      * PUBLIC_DIR y no una ruta relativa a app/: en el host el docroot
      * (marchasdecristo.com/) es hermano de app/, no app/../public.
+     * COVER_DIR (public/index.php) lo desvía en PRE a la carpeta de PRO.
      */
     public static function portadaDir(): string
     {
+        if (defined('COVER_DIR')) return (string) constant('COVER_DIR');
         return (defined('PUBLIC_DIR') ? PUBLIC_DIR : dirname(__DIR__, 2) . '/public') . '/cover';
     }
 
@@ -128,6 +130,48 @@ final class Media
     public static function portadaExiste(int $idDisco): bool
     {
         return is_file(self::portadaPath($idDisco));
+    }
+
+    /**
+     * Huella del contenido de la portada, para versionar su URL (?v=): se
+     * sirven con 30 días de caché y sin ella una portada reemplazada seguía
+     * viéndose vieja. Es del contenido y no de la fecha para que local, PRE y
+     * PRO den la misma URL. '' si no hay fichero (o no se puede leer).
+     */
+    public static function portadaVersion(int $idDisco): string
+    {
+        $f = self::portadaPath($idDisco);
+        return is_file($f) ? substr((string) @md5_file($f), 0, 8) : '';
+    }
+
+    /**
+     * Tope real de subida: el nuestro o el de PHP, el que sea menor. El
+     * formulario anunciaba 6 MB aunque upload_max_filesize cortase en 2.
+     */
+    public static function portadaMaxBytes(): int
+    {
+        $max = self::PORTADA_MAX_BYTES;
+        foreach (['upload_max_filesize', 'post_max_size'] as $clave) {
+            $v = ini_parse_quantity((string) ini_get($clave));
+            if ($v > 0) $max = min($max, $v);   // 0 = sin límite
+        }
+        return $max;
+    }
+
+    /** portadaMaxBytes() en MB, para los textos del panel («6», «2», «1,5»). */
+    public static function portadaMaxMb(): string
+    {
+        return str_replace('.', ',', (string) round(self::portadaMaxBytes() / 1048576, 1));
+    }
+
+    /**
+     * ¿El POST superó post_max_size? PHP lo entrega entonces con $_POST y
+     * $_FILES vacíos, y sin mirarlo el error que salía era «la sesión ha
+     * caducado» (faltaba el token CSRF).
+     */
+    public static function postDesbordado(): bool
+    {
+        return $_POST === [] && $_FILES === [] && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0;
     }
 
     /**
@@ -148,6 +192,8 @@ final class Media
      */
     public static function guardarPortada(array $file, int $idDisco): ?string
     {
+        // En PRE la carpeta de portadas es la de producción: solo local escribe.
+        if (!Entorno::permiteEscrituraDirecta()) return 'PORTADA_SOLO_LOCAL';
         return self::guardarPortadaEn($file, self::portadaPath($idDisco));
     }
 
@@ -165,13 +211,23 @@ final class Media
         $err = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
         if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) return 'PORTADA_DEMASIADO_GRANDE';
         if ($err !== UPLOAD_ERR_OK) return 'PORTADA_SUBIDA_FALLIDA';
-        if (!function_exists('imagewebp')) return 'PORTADA_WEBP_NO_SOPORTADO';
 
         $tmp = (string) ($file['tmp_name'] ?? '');
         if ($tmp === '' || !is_uploaded_file($tmp)) return 'PORTADA_SUBIDA_FALLIDA';
         if ((int) ($file['size'] ?? 0) > self::PORTADA_MAX_BYTES) return 'PORTADA_DEMASIADO_GRANDE';
 
-        $info = @getimagesize($tmp);
+        return self::normalizarPortada($tmp, $destino);
+    }
+
+    /**
+     * Recorta al cuadrado, limita a PORTADA_LADO y escribe en WebP.
+     *
+     * @return string|null código de error, o null si se guardó bien
+     */
+    public static function normalizarPortada(string $origen, string $destino): ?string
+    {
+        if (!function_exists('imagewebp')) return 'PORTADA_WEBP_NO_SOPORTADO';
+        $info = @getimagesize($origen);
         if ($info === false) return 'PORTADA_NO_ES_IMAGEN';
         [$w, $h] = $info;
         if ($w < 50 || $h < 50) return 'PORTADA_DEMASIADO_PEQUENA';
@@ -179,17 +235,19 @@ final class Media
         // ocuparía gigabytes en memoria aunque el fichero pese poco.
         if ($w * $h > 50_000_000) return 'PORTADA_DEMASIADO_GRANDE';
 
-        $src = @imagecreatefromstring((string) file_get_contents($tmp));
+        $src = @imagecreatefromstring((string) file_get_contents($origen));
         if ($src === false) return 'PORTADA_NO_ES_IMAGEN';
 
         // Cuadrada y con el lado limitado, como el resto del catálogo.
-        $lado = min(self::PORTADA_LADO, max($w, $h));
+        // El lado sale del recorte (el lado CORTO): con el largo, una imagen de
+        // 300×100 se guardaba ampliada ×3.
+        $corte = min($w, $h);
+        $lado = min(self::PORTADA_LADO, $corte);
         $dst = imagecreatetruecolor($lado, $lado);
         imagealphablending($dst, false);
         imagesavealpha($dst, true);
         imagefill($dst, 0, 0, imagecolorallocatealpha($dst, 0, 0, 0, 127));
         // Recorte central al cuadrado, sin deformar la imagen original.
-        $corte = min($w, $h);
         $ok = imagecopyresampled($dst, $src, 0, 0, (int) (($w - $corte) / 2), (int) (($h - $corte) / 2), $lado, $lado, $corte, $corte);
         if (!$ok) { return 'PORTADA_NO_ES_IMAGEN'; }
 
@@ -218,6 +276,7 @@ final class Media
      */
     public static function instalarPortada(string $webp, int $idDisco): ?string
     {
+        if (!Entorno::permiteEscrituraDirecta()) return 'PORTADA_SOLO_LOCAL';
         $info = is_file($webp) ? @getimagesize($webp) : false;
         if ($info === false || $info['mime'] !== 'image/webp') return 'PORTADA_NO_ES_IMAGEN';
 

@@ -21,6 +21,10 @@ define('PUBLIC_DIR', __DIR__);
 define('BASE_DIR', dirname(__DIR__));   // php/ en local · /home/USER en HelioHost
 define('APP_DIR', $envOverrides['app_dir'] ?? BASE_DIR . '/app');
 define('DATA_DIR', $envOverrides['data_dir'] ?? BASE_DIR . '/data');
+// Carpeta de portadas. Por defecto, la del propio docroot. PRE no tiene: su
+// env.php apunta a la de PRO, y así lee los mismos ficheros que enseña (ver
+// 'cover_base_url'). La variable de entorno es para CI, como DB_PATH.
+define('COVER_DIR', getenv('COVER_DIR') ?: ($envOverrides['cover_dir'] ?? PUBLIC_DIR . '/cover'));
 
 // Fail-safe de indexación: lo pone el propio deploy, así que un host de PRE al
 // que aún le falte config.local.php ya nace con noindex en vez de duplicar

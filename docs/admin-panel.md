@@ -625,9 +625,26 @@ Las portadas antiguas en `.png` se pasaron a `.webp` con
 `app/tools/portadas_webp.php` el 2026-10-01 (398 portadas, 33,1 MB → 3,7 MB);
 en producción ya no queda ningún `.png`.
 
-`public/cover/` está en `php/.gitignore`: las portadas viven solo en el
-servidor y el mirror del deploy excluye ese directorio
-(`.github/workflows/deploy.yml`), así que un despliegue nunca las pisa.
+El recorte nunca amplía: el lado guardado es el corto de la original, hasta
+600 px. El formulario anuncia el tope real (`Media::portadaMaxBytes()`), que es el
+menor entre los 6 MB nuestros y los límites de PHP; `scripts/dev_server.sh` los
+sube para que en local valgan los 6.
+
+La URL lleva la huella del contenido (`/cover/12.webp?v=1a2b3c4d`,
+`Media::portadaVersion()`): se sirven con 30 días de caché y, sin ella, una
+portada reemplazada seguía viéndose vieja.
+
+**La maestra es la local**, como la BD. `public/cover/` está en
+`php/.gitignore` (el repo es público y las carátulas tienen derechos) y el
+deploy la excluye, así que van aparte con `scripts/sync_portadas.php`:
+
+- `--pull` baja de PRO las que falten en local (para montar un equipo nuevo).
+- `--push` sube a PRO las nuevas y las cambiadas. Antes guarda en
+  `php/data/backups/portadas-…/` una copia de lo que había. Lo lanza solo
+  `sync_db_to_prod.php` (`--skip-portadas` para saltarlo).
+- Compara por contenido y no borra nada. `--dry-run` enseña el plan.
+
+PRE no necesita nada: enseña y lee las de PRO ([entornos.md](entornos.md)).
 
 ### Pistas
 

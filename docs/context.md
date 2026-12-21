@@ -93,7 +93,7 @@ Relaciones principales: `marcha_autor` (N:N marcha↔autor), `disco_marcha` (N:N
 
 - **HelioHost** (hosting compartido) con panel **Plesk**, dominio `marchasdecristo.com`.
 - Webroot del dominio (`public_html`-equivalente) recibe el contenido de `php/public/`; `app/` y `private/` (con el `.db`) quedan **fuera** del webroot, como hermanos.
-- Apache sirve los estáticos (caché 30 días vía `.htaccess`); Plesk tiene desactivado "Serve static files directly by nginx".
+- Los estáticos llevan caché de 30 días. En PRO los sirve nginx directamente, sin las cabeceras del `.htaccess` (comprobado el 2026-12-21); en PRE, Apache.
 - **Sin Docker, sin CI/CD de deploy** (el deploy de código y de BD son procesos manuales por FTP — ver §5).
 - **Backups**: `app/tools/backup.php` (VACUUM INTO + retención `backup_keep_days`, 60 días por defecto) vía cron de Plesk.
 - **CI de verificación** (no de deploy): GitHub Actions en cada push/PR — lint (`php -l`) + smoke tests contra una BD fixture con el servidor embebido de PHP. Ver [technical-debt.md](technical-debt.md) y `.github/workflows/ci.yml`.

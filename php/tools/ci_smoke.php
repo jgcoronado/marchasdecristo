@@ -820,15 +820,16 @@ $tests = [
     // Un disco con portada se comparte CON su portada: es lo primero que se
     // reconoce de un disco. Se pinta una portada roja de prueba y se mira un
     // píxel de la zona izquierda de la tarjeta: sin portada sería el fondo
-    // índigo. El servidor de esta pasada es local y comparte public/cover/.
+    // índigo. Se escribe en COVER_DIR, que tiene que ser el mismo del servidor:
+    // public/cover/ tiene las portadas reales en un portátil.
     'compartir: tarjeta de disco con portada la muestra' => static function () use ($base): void {
         if (!function_exists('imagewebp')) {
             throw new RuntimeException('el runner necesita GD con WebP para esta prueba');
         }
-        $dir = dirname(__DIR__) . '/public/cover';
+        $dir = getenv('COVER_DIR') ?: dirname(__DIR__) . '/public/cover';
         $f = $dir . '/1.webp';
         if (is_file($f)) {
-            throw new RuntimeException("$f ya existe: esta prueba no pisa portadas reales");
+            throw new RuntimeException("$f ya existe: esta prueba no pisa portadas reales (arranca servidor y pruebas con COVER_DIR=/tmp/ci-cover)");
         }
         // La ficha anuncia la tarjeta con una ruta versionada (?v=): si no
         // cambiara al cambiar la imagen, WhatsApp y los navegadores seguirían

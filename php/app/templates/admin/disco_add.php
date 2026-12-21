@@ -3,7 +3,7 @@
 $csrf = Auth::csrfToken($session);
 $proposalMode = $proposalMode ?? false;
 $val = static fn(string $k): string => V::e((string) ($disco[$k] ?? ''));
-$maxMb = (int) round(Media::PORTADA_MAX_BYTES / 1024 / 1024);
+$maxMb = Media::portadaMaxMb();
 ?>
 <div class="stack admin-form">
     <div class="admin-bar">

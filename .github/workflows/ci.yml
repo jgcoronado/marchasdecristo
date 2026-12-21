@@ -72,6 +72,11 @@ jobs:
       - name: Unit tests (propuestas de editores)
         run: php php/tools/ci_propuestas.php
 
+      # Portadas: recorte sin ampliar, URL versionada, que PRE no escriba en la
+      # carpeta de PRO y qué subiría scripts/sync_portadas.php.
+      - name: Unit tests (portadas)
+        run: php php/tools/ci_portadas.php
+
       # Duplicados de marcha: autor común o misma banda de estreno, y el panel
       # de ingesta no deja crear uno sin confirmarlo (docs/duplicados-2026-11-10.md).
       - name: Unit tests (detector de duplicados de marcha)
@@ -80,6 +85,7 @@ jobs:
       - name: Start built-in server
         env:
           DB_PATH: /tmp/ci-mdc.db
+          COVER_DIR: /tmp/ci-cover
         run: |
           php -S 127.0.0.1:8000 -t php/public php/public/index.php > /tmp/server.log 2>&1 &
           echo $! > /tmp/server.pid
@@ -95,6 +101,8 @@ jobs:
           exit 1
 
       - name: Smoke tests (entorno PRO)
+        env:
+          COVER_DIR: /tmp/ci-cover
         run: php php/tools/ci_smoke.php http://127.0.0.1:8000 pro
 
       - name: Stop server (PRO)
@@ -117,6 +125,7 @@ jobs:
       - name: Start built-in server (entorno local)
         env:
           DB_PATH: /tmp/ci-mdc.db
+          COVER_DIR: /tmp/ci-cover
         run: |
           php -S 127.0.0.1:8001 -t php/public php/public/index.php > /tmp/server-local.log 2>&1 &
           echo $! > /tmp/server-local.pid
@@ -132,6 +141,8 @@ jobs:
           exit 1
 
       - name: Smoke tests (entorno local)
+        env:
+          COVER_DIR: /tmp/ci-cover
         run: php php/tools/ci_smoke.php http://127.0.0.1:8001 local
 
       - name: Server logs (siempre, para depurar fallos)

@@ -260,6 +260,24 @@ $tests['404 correcto'] = static function () use ($base): void {
     }
 };
 
+// PRE enseña las portadas de PRO: en los dos hosts la ficha tiene que apuntar a
+// la misma URL, con su huella (?v=). En PRE, que falte la huella significa que
+// su env.php ('cover_dir') no llega a la carpeta de PRO.
+$tests['portadas: URL de PRO con huella, imagen en 200 y sin listado de la carpeta'] = static function () use ($base): void {
+    $img = null;
+    foreach (array_slice(preg_grep('~^/disco/.~', sitemapPaths($base)) ?: [], 0, 5) as $ruta) {
+        if (preg_match('~src="([^"]*/cover/\d+\.webp\?v=[0-9a-f]{8})"~', get200($ruta, $base)['body'], $m) === 1) { $img = $m[1]; break; }
+    }
+    if ($img === null) throw new RuntimeException('ninguna de las 5 primeras fichas de disco lleva portada versionada');
+    $url = str_starts_with($img, '/') ? $base . $img : $img;
+    if (!str_starts_with($url, 'https://marchasdecristo.com/cover/')) throw new RuntimeException("la portada no sale de PRO: $url");
+    if ((get200($url, '')['headers']['content-type'] ?? '') !== 'image/webp') throw new RuntimeException("$url → no es image/webp");
+    foreach (['/cover/', '/assets/'] as $carpeta) {
+        $s = httpGet($base . $carpeta)['status'];
+        if ($s !== 404) throw new RuntimeException("$carpeta → esperado 404, obtenido $s (¿listado de directorio?)");
+    }
+};
+
 // ── Runner ───────────────────────────────────────────────────────────────
 echo 'Smoke remoto contra ' . $base . ($esPre ? ' [PRE]' : ' [PROD]') . "\n";
 $failed = [];

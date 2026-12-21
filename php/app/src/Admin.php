@@ -3074,6 +3074,7 @@ final class Admin
         $fields = [];
         foreach (AdminRepo::EDITABLE_DISCO as $f) $fields[$f] = $_POST[$f] ?? '';
 
+        if (Media::postDesbordado()) { self::renderDiscoAdd($session, $fields, 'PORTADA_DEMASIADO_GRANDE'); return; }
         if (!Auth::checkCsrf($_POST['_csrf'] ?? null, $session)) { self::renderDiscoAdd($session, $fields, 'CSRF'); return; }
 
         $params = ['campos' => $fields];
@@ -3144,6 +3145,7 @@ final class Admin
     {
         $session = Auth::requireCap('disco.edit');
         $id = (int) $p['id'];
+        if (Media::postDesbordado()) Http::redirect("/dashboard/disco/$id?err=PORTADA_DEMASIADO_GRANDE", 302);
         if (!Auth::checkCsrf($_POST['_csrf'] ?? null, $session)) Http::redirect("/dashboard/disco/$id?err=CSRF", 302);
 
         $fields = [];

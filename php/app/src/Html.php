@@ -74,17 +74,26 @@ final class Html
     }
 
     // ── CoverImage ───────────────────────────────────────────────────────────
-    /** Los .webp de las portadas solo viven en el docroot de producción (ver 'cover_base_url'). */
+    /**
+     * URL de la portada, versionada con la huella de su contenido (?v=). Local
+     * y PRO sirven la suya; PRE enseña la de PRO (ver 'cover_base_url').
+     */
     public static function coverSrc(int $idDisco): string
     {
-        return (string) ($GLOBALS['config']['cover_base_url'] ?? '') . '/cover/' . $idDisco . '.webp';
+        $v = Media::portadaVersion($idDisco);
+        return (string) ($GLOBALS['config']['cover_base_url'] ?? '') . '/cover/' . $idDisco . '.webp' . ($v !== '' ? '?v=' . $v : '');
     }
 
-    public static function cover(string $src, string $alt, string $class = ''): string
+    /**
+     * width/height reservan el hueco (el tamaño real lo pone el CSS). $lazy se
+     * apaga en la ficha del disco, donde la portada se ve nada más entrar.
+     */
+    public static function cover(string $src, string $alt, string $class = '', int $lado = 200, bool $lazy = true): string
     {
         // JS mínimo: oculta la imagen si no existe y desactiva el menú contextual.
         return '<img class="' . self::e($class) . '" src="' . self::e($src) . '" alt="' . self::e($alt)
-            . '" oncontextmenu="return false" onerror="this.style.display=\'none\'">';
+            . '" width="' . $lado . '" height="' . $lado . '" decoding="async"' . ($lazy ? ' loading="lazy"' : '')
+            . ' oncontextmenu="return false" onerror="this.style.display=\'none\'">';
     }
 
     // ── Enlaces de streaming (ficha pública) ─────────────────────────────────
@@ -288,7 +297,7 @@ final class Html
         return '<ul class="cdlist">'
             . '<li class="cdlist-row">'
             . '<div class="cdlist-cover"><a href="' . self::e($discoPath) . '">'
-            . self::cover($coverSrc, "Portada del disco '" . $disco['NOMBRE_CD'] . "'", 'cover-thumb') . '</a></div>'
+            . self::cover($coverSrc, "Portada del disco '" . $disco['NOMBRE_CD'] . "'", 'cover-thumb', 51) . '</a></div>'
             . '<div class="cdlist-main"><a class="cdlist-title link" href="' . self::e($discoPath) . '">'
             . self::e($disco['NOMBRE_CD']) . '</a>'
             . '<div class="cdlist-sub">' . $sub . '</div></div>'

@@ -12,7 +12,7 @@ php/
 │   ├── index.php        front controller
 │   ├── .htaccess        mod_rewrite: todo → index.php (sirve estáticos reales tal cual)
 │   ├── assets/app.css   estilos mínimos (el diseño final llega en Fase 2)
-│   └── cover/           portadas *.png (subir aquí los PNG del VPS)
+│   └── cover/           portadas {ID}.webp (php scripts/sync_portadas.php --pull)
 ├── app/               → FUERA de public_html (p.ej. /home/USER/app)
 │   ├── bootstrap.php    autoload + config + dispatch
 │   ├── config.php       defaults (sin secretos)

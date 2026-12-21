@@ -50,12 +50,15 @@ declare(strict_types=1);
  *                                                         sin bajar en producción (úsalo solo si
  *                                                         ya sabes que no importan)
  *   php scripts/sync_db_to_prod.php --skip-indexnow     # no avisa a IndexNow tras sincronizar
+ *   php scripts/sync_db_to_prod.php --skip-portadas     # no sube las portadas nuevas o cambiadas
+ *                                                         (scripts/sync_portadas.php --push)
  */
 
 // ── args ─────────────────────────────────────────────────────────────────
 $args = [
     'dryRun' => false, 'maxDays' => 10, 'local' => __DIR__ . '/../php/data/mdc.db',
     'skipMove' => false, 'skipVerify' => false, 'force' => false, 'skipIndexNow' => false,
+    'skipPortadas' => false,
 ];
 for ($i = 1; $i < $argc; $i++) {
     $a = $argv[$i];
@@ -66,6 +69,7 @@ for ($i = 1; $i < $argc; $i++) {
     elseif ($a === '--skip-verify') $args['skipVerify'] = true;
     elseif ($a === '--force') $args['force'] = true;
     elseif ($a === '--skip-indexnow') $args['skipIndexNow'] = true;
+    elseif ($a === '--skip-portadas') $args['skipPortadas'] = true;
     else { fwrite(STDERR, "Argumento no reconocido: $a\n"); exit(2); }
 }
 echo "Entorno: PRODUCCIÓN (.env.ftp)\n";
@@ -344,6 +348,17 @@ if ($propuestas !== []) {
     echo '⚠ ' . count($propuestas) . " propuesta(s) pendiente(s) en producción — continuando por --force.\n";
 } else {
     echo "✓ Sin propuestas pendientes sin bajar.\n";
+}
+
+// ── 1b-bis. Portadas de disco ────────────────────────────────────────────
+// Antes que la BD: así un disco nuevo sale ya con su portada. Si fallan no se
+// para el .db: una portada que falta no rompe nada y se reintenta sola en el
+// siguiente sync.
+if (!$args['skipPortadas']) {
+    echo "\n── Portadas ──\n";
+    passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/sync_portadas.php') . ' --push' . ($args['dryRun'] ? ' --dry-run' : ''), $rc);
+    if ($rc !== 0) fwrite(STDERR, "⚠ Las portadas no han quedado al día (ver arriba). Se sigue con la BD.\n");
+    echo "── Base de datos ──\n";
 }
 
 if ($args['dryRun']) {

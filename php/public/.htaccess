@@ -12,9 +12,10 @@ Options -MultiViews -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Servir directamente ficheros y directorios reales (portadas /cover/, /assets/…).
-    RewriteCond %{REQUEST_FILENAME} -f [OR]
-    RewriteCond %{REQUEST_FILENAME} -d
+    # Servir directamente los ficheros reales (portadas /cover/, /assets/…).
+    # Los directorios NO: HelioHost no aplica el «-Indexes» de arriba y /cover/
+    # y /assets/ enseñaban su listado. Sin «-d» van al front controller → 404.
+    RewriteCond %{REQUEST_FILENAME} -f
     RewriteRule ^ - [L]
 
     # Todo lo demás → front controller.

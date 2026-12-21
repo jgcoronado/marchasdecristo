@@ -8,7 +8,7 @@ $tab = $tab ?? 'datos';
 $id = (int) $disco['ID_DISCO'];
 $val = static fn(string $k): string => V::e((string) ($disco[$k] ?? ''));
 $num = static fn($n): string => number_format((int) $n, 0, ',', '.');
-$maxMb = (int) round(Media::PORTADA_MAX_BYTES / 1024 / 1024);
+$maxMb = Media::portadaMaxMb();
 // El nº de volúmenes NO es un campo del disco: sale de la pista más alta
 // (AdminRepo::discoConPistas), igual que en la ficha pública.
 $volumenes = max(1, (int) ($disco['VOLUMENES'] ?? 1));
@@ -36,6 +36,7 @@ $erroresLegibles = [
     'PORTADA_WEBP_NO_SOPORTADO' => 'El PHP del servidor no tiene soporte WebP en GD; no se puede guardar la portada.',
     'PORTADA_DIR_NO_ESCRIBIBLE' => 'No se puede escribir en la carpeta de portadas del servidor.',
     'PORTADA_ESCRITURA_FALLIDA' => 'No se pudo guardar la portada en el servidor.',
+    'PORTADA_SOLO_LOCAL' => 'Las portadas solo se guardan en local; desde ahí se suben a producción.',
     'PORTADA_SUBIDA_FALLIDA' => 'La subida de la portada falló. Inténtalo de nuevo.',
     'CSRF' => 'La sesión ha caducado. Vuelve a intentarlo.',
 ];
@@ -123,7 +124,7 @@ $errorMsg = $error !== null ? ($erroresLegibles[$error] ?? ('Error: ' . $error))
             <label class="field-label" for="portada">Portada</label>
 <?php if ($portada): ?>
             <p class="muted small">Portada actual — sube otra imagen para reemplazarla.</p>
-            <img class="cover-thumb" src="<?= V::e(H::coverSrc($id)) ?>?v=<?= time() ?>" alt="Portada actual del disco" width="128" height="128">
+            <img class="cover-thumb" src="<?= V::e(H::coverSrc($id)) ?>" alt="Portada actual del disco" width="128" height="128">
 <?php else: ?>
             <p class="muted small">Este disco todavía no tiene portada.</p>
 <?php endif; ?>
@@ -142,7 +143,7 @@ $errorMsg = $error !== null ? ($erroresLegibles[$error] ?? ('Error: ' . $error))
             <div class="disco-head">
                 <figure class="disco-cover">
 <?php if ($portada): ?>
-                    <img class="cover-large" src="<?= V::e(H::coverSrc($id)) ?>?v=<?= time() ?>" alt="Portada del disco" width="256" height="256">
+                    <img class="cover-large" src="<?= V::e(H::coverSrc($id)) ?>" alt="Portada del disco" width="256" height="256">
 <?php else: ?>
                     <div class="cover-vacia">sin portada</div>
 <?php endif; ?>

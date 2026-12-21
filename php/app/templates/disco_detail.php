@@ -18,7 +18,7 @@ $detalles = $d['D_DETALLES'] ?? $d['d_DETALLES'] ?? null;
 <article class="record">
     <div class="disco-head">
         <figure class="disco-cover">
-            <?= H::cover($coverSrc, "Portada del disco '" . $d['NOMBRE_CD'] . "'", 'cover-large') ?>
+            <?= H::cover($coverSrc, "Portada del disco '" . $d['NOMBRE_CD'] . "'", 'cover-large', 240, false) ?>
         </figure>
         <div class="disco-meta">
             <span class="eyebrow">Disco<?php if ($anio > 1800): ?> · <?= $anio ?><?php endif; ?></span>
