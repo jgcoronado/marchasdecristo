@@ -143,10 +143,13 @@ footer.pie a, footer.pie a:hover { color: #fff; text-decoration: none; }
 /* ── Pestañas ───────────────────────────────────────────────────────────── */
 .pests { margin-top: 12px; border-image: linear-gradient(var(--borde), var(--borde)) 0 0 1 0 / 0 0 1px 0 / 0 100vmax; }
 .cab-lista + .pests { margin-top: 0; }
-.pests nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+/* Se reparten todo el ancho a partes iguales; la que no quepa en la suya crece
+   lo justo. Si ni así caben, la barra se desplaza y ninguna baja de 88px (que
+   «Datos» no quede en nada al lado de «Acompañamientos»). */
+.pests nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .pests nav::-webkit-scrollbar { display: none; }
 main a.pest {
-    flex: none; display: flex; align-items: center; min-height: 46px; padding: 0 10px; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center; min-width: 88px; min-height: 46px; padding: 0 10px; box-sizing: border-box;
     border: 1px solid var(--borde); border-bottom: 0; background: var(--pest); color: var(--rotulo);
     font: 700 17px/1.1 var(--cond); white-space: nowrap;
 }
