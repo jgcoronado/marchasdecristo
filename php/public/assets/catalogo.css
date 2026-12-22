@@ -119,6 +119,8 @@ footer.pie a, footer.pie a:hover { color: #fff; text-decoration: none; }
 .registros { font: 400 16px/1.2 var(--sans); color: var(--muted-c); }
 .prosa { max-width: 75ch; margin: 0 0 16px; font-size: 17px; line-height: 1.5; }
 
+.prosa-ancha { max-width: none; }
+
 .pub .h1-compartir { display: flex; align-items: flex-end; gap: 12px; }
 .pub .h1-compartir h1 { flex: 1; min-width: 0; overflow-wrap: break-word; }
 .pub .compartir {
@@ -333,7 +335,6 @@ dl.datos { margin: 0; }
     .con-dia .dia { grid-column: 1; grid-row: 1 / span 3; display: flex; align-items: center; padding: 8px; border-right: 1px solid var(--celda); }
     .con-dia th.dia { border-right-color: transparent; }
     .con-dia :is(.p, .s) { grid-column: 2; border-right: 0; }
-    .dato dt { hyphens: auto; }
 }
 
 /* ── Escritorio ─────────────────────────────────────────────────────────── */

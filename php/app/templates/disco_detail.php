@@ -25,14 +25,14 @@ $banda = $t($d['ID_BANDA'])
 
 <?php endif; ?>
 <?php if ($anio > 1800): ?>
-        <?= H::dato('Año grabación', (string) $anio) ?>
+        <?= H::dato('Año', (string) $anio) ?>
 
 <?php endif; ?>
 <?php if ($multi): ?>
         <?= H::dato('Volúmenes', (string) (int) $d['DISCOS']) ?>
 
 <?php endif; ?>
-        <?= H::dato('Número de pistas', $num($nP)) ?>
+        <?= H::dato('Pistas', $num($nP)) ?>
 
 <?php if (!empty($enlaces)): ?>
         <?= H::dato('Escuchar', H::streaming($enlaces)) ?>
@@ -43,13 +43,10 @@ $banda = $t($d['ID_BANDA'])
 
 <?php if ($t($detalles)): ?>
 <h2 id="notas">Notas</h2>
-<p class="prosa"><?= str_replace(['&lt;br&gt;', '&lt;br/&gt;', '&lt;br /&gt;'], '<br>', V::e($detalles)) ?></p>
+<p class="prosa prosa-ancha"><?= str_replace(['&lt;br&gt;', '&lt;br/&gt;', '&lt;br /&gt;'], '<br>', V::e($detalles)) ?></p>
 <?php endif; ?>
 
 <h2 id="contenido">Marchas incluidas</h2>
-<?php if ($nP >= 10): ?>
-<?= H::filtro('pistas-table', 'Filtrar marchas') ?>
-<?php endif; ?>
 <table class="tabla num-1 con-inicio" id="pistas-table" data-sortable>
     <thead><tr>
 <?php if ($multi): ?>

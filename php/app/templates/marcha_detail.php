@@ -2,7 +2,7 @@
 /** @var array<string,mixed> $m
  *  @var array{original: array<string,string>, actual: array<string,string>} $enlaces
  *  @var string|null $url  URL canónica absoluta (permalink)
- *  @var list<array<string,mixed>> $relacionadas  Repo::marchasRelacionadas, 8 como mucho */
+ *  @var list<array<string,mixed>> $relacionadas  Repo::marchasRelacionadas */
 
 // "truthy" al estilo JS: null, '', 0, 0.0 y false son falsos; '0' (string) es verdadero.
 $t = static fn($v): bool => !($v === null || $v === '' || $v === 0 || $v === 0.0 || $v === false);
@@ -44,12 +44,8 @@ $notas = $t($m['DETALLES_MARCHA'])
     ? str_replace(['&lt;br&gt;', '&lt;br/&gt;', '&lt;br /&gt;'], '<br>', V::e($m['DETALLES_MARCHA'])) : '';
 
 $nGrab = (int) $m['discosLength'];
-$destacadas = array_slice($relacionadas, 0, 5);
-$nRel = count($relacionadas);
 
 $pestanas = ['datos' => 'Datos', 'grabaciones' => 'Grabaciones (' . $num($nGrab) . ')'];
-// Con cinco o menos, la pestaña repetiría lo que ya enseña Datos.
-if ($nRel > 5) $pestanas['relacionadas'] = "Relacionadas ($nRel)";
 
 // "Véase también": listados del catálogo a los que pertenece la marcha. El
 // autor y la banda ya están enlazados en los datos.
@@ -126,12 +122,12 @@ $celdaBanda = static fn(array $r): string => (int) ($r['BANDA_ESTRENO'] ?? 0) > 
     </div>
 
     <div>
-<?php if ($destacadas !== []): ?>
+<?php if ($relacionadas !== []): ?>
     <h2>Marchas relacionadas</h2>
     <table class="tabla num-1" id="rel-table">
         <thead><tr><th scope="col" class="p">Marcha</th><th scope="col" class="n n1">Año</th></tr></thead>
         <tbody>
-<?php foreach ($destacadas as $r): ?>
+<?php foreach ($relacionadas as $r): ?>
             <tr><td class="p"><?= $enlace('marcha', $r['ID_MARCHA'], (string) $r['TITULO']) ?><span class="linea"><?= $celdaAutor($r) ?></span><span class="linea"><?= $celdaBanda($r) ?></span></td><td class="n n1"><?= H::anio($r['FECHA']) ?></td></tr>
 <?php endforeach; ?>
         </tbody>
@@ -185,30 +181,6 @@ $celdaBanda = static fn(array $r): string => (int) ($r['BANDA_ESTRENO'] ?? 0) > 
     </table>
 <?php endif; ?>
 </section>
-
-<?php if ($nRel > 5): ?>
-<section id="relacionadas" class="seccion" aria-label="Marchas relacionadas">
-    <h2 class="seccion-t">Más marchas relacionadas</h2>
-    <table class="tabla num-1" data-sortable>
-        <thead><tr>
-            <th scope="col" class="p">Marcha</th>
-            <th scope="col" class="s">Autor</th>
-            <th scope="col" class="s">Banda de estreno</th>
-            <th scope="col" class="n n1" data-type="num">Año</th>
-        </tr></thead>
-        <tbody>
-<?php foreach ($relacionadas as $r): ?>
-            <tr>
-                <td class="p"><?= $enlace('marcha', $r['ID_MARCHA'], (string) $r['TITULO']) ?></td>
-                <td class="s"><?= $celdaAutor($r) ?></td>
-                <td class="s"><?= $celdaBanda($r) ?></td>
-                <td class="n n1"><?= H::anio($r['FECHA']) ?></td>
-            </tr>
-<?php endforeach; ?>
-        </tbody>
-    </table>
-</section>
-<?php endif; ?>
 
 <?= H::permalink($url) ?>
 

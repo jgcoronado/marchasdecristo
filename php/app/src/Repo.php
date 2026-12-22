@@ -208,8 +208,7 @@ final class Repo
      *   4. misma localidad, otro autor y otra banda, años similares.
      * Se toma una de cada criterio por vuelta hasta llegar a $max, así que un
      * criterio con muchas marchas no desplaza a los demás. Dentro de cada uno
-     * van primero las de año más próximo. Las $destacadas primeras son las que
-     * enseña la pestaña Datos; el resto solo sale en «Relacionadas».
+     * van primero las de año más próximo.
      *
      * Un dato que no consta no cuenta como distinto: sin banda de estreno
      * conocida la marcha no entra en los criterios que comparan bandas, salvo
@@ -218,7 +217,7 @@ final class Repo
      * @param list<int> $autorIds
      * @return list<array<string,mixed>> ID_MARCHA, TITULO, FECHA, BANDA_ESTRENO, BANDA_BREVE, BANDA_LOC, AUTOR
      */
-    public static function marchasRelacionadas(int $id, array $autorIds, ?int $anio, ?string $localidad, ?int $bandaEstreno, int $max = 8, int $destacadas = 5): array
+    public static function marchasRelacionadas(int $id, array $autorIds, ?int $anio, ?string $localidad, ?int $bandaEstreno, int $max = 5): array
     {
         $banda = ($bandaEstreno ?? 0) > 0 ? (int) $bandaEstreno : null;
         $localidad = trim((string) $localidad);
@@ -269,12 +268,7 @@ final class Repo
         }
         if ($out === []) return [];
 
-        $porCriterio = static fn(array $x, array $y): int => $x['G'] <=> $y['G'];
-        $primeras = array_slice($out, 0, $destacadas);
-        $resto = array_slice($out, $destacadas);
-        usort($primeras, $porCriterio);
-        usort($resto, $porCriterio);
-        $out = [...$primeras, ...$resto];
+        usort($out, static fn(array $x, array $y): int => $x['G'] <=> $y['G']);
         foreach ($out as &$r) {
             unset($r['G']);
             self::normalizeFecha($r);

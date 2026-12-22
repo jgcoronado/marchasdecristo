@@ -199,17 +199,16 @@ final class Html
     }
 
     /**
-     * Celda «Audio» de una marcha: disco si está grabada, altavoz si se puede
-     * escuchar. Cada icono tiene su hueco fijo, el disco siempre a la izquierda.
+     * Celda «Audio» de una marcha: disco si está grabada y altavoz si se puede
+     * escuchar, en ese orden. Si solo hay uno, queda centrado en la celda.
      */
     public static function audio(mixed $grabaciones, mixed $seEscucha): string
     {
-        $grabada = (int) $grabaciones > 0;
-        if (!$grabada && empty($seEscucha)) return '';
-        return '<span class="audio">'
-            . ($grabada ? '<span title="Grabada en disco">' . self::icono('disco', 'Grabada en disco') . '</span>' : '<span></span>')
-            . (!empty($seEscucha) ? '<span title="Se puede escuchar">' . self::icono('altavoz', 'Se puede escuchar') . '</span>' : '<span></span>')
-            . '</span>';
+        $out = '';
+        foreach (['disco' => [(int) $grabaciones > 0, 'Grabada en disco'], 'altavoz' => [!empty($seEscucha), 'Se puede escuchar']] as $icono => [$hay, $texto]) {
+            if ($hay) $out .= '<span title="' . $texto . '">' . self::icono($icono, $texto) . '</span>';
+        }
+        return $out !== '' ? '<span class="audio">' . $out . '</span>' : '';
     }
 
     /** Qué significa cada icono de la columna «Audio»; va debajo de la tabla. */
