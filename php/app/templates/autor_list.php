@@ -25,11 +25,28 @@ $hayFiltroAvanzado = array_filter(
 $hayFiltro = $val('nombre') !== '' || $hayFiltroAvanzado;
 ?>
 <div class="stack list-page">
-<?php /* El nombre ya se busca desde la barra site-search; aquí solo queda
-         la búsqueda avanzada. */ ?>
+    <div class="toolbar">
+        <h1 class="rescount">Compositores<?php if ($result !== null): ?> — <b><?= $num($result['totalRows']) ?></b> registros<?php endif; ?></h1>
+<?php if ($hayFiltro): ?>
+        <a class="clearall" href="/autor">limpiar filtros ×</a>
+<?php endif; ?>
+    </div>
+
+    <form class="list-search" action="/autor" method="GET" role="search" aria-label="Buscar compositores">
+        <svg class="list-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" name="nombre" value="<?= $val('nombre') ?>" placeholder="Nombre del compositor…" aria-label="Buscar compositores">
+<?php foreach ($criteria as $ck => $cv): if ($ck === 'nombre' || $ck === 'page' || trim((string) $cv) === '') continue; ?>
+        <input type="hidden" name="<?= V::e($ck) ?>" value="<?= V::e((string) $cv) ?>">
+<?php endforeach; ?>
+        <button class="btn btn-neutral" type="submit">Buscar</button>
+    </form>
+
     <form class="buscar-form-adv" action="/autor" method="GET" role="search" aria-label="Búsqueda avanzada de compositores">
         <details class="adv"<?= $hayFiltroAvanzado ? ' open' : '' ?>>
-            <summary>Búsqueda avanzada</summary>
+            <summary>Más criterios</summary>
+<?php if ($val('nombre') !== ''): ?>
+            <input type="hidden" name="nombre" value="<?= $val('nombre') ?>">
+<?php endif; ?>
             <div class="adv-grid">
                 <div class="field">
                     <label class="field-label" for="nacDesde">Año de nacimiento — desde</label>
@@ -77,30 +94,26 @@ $hayFiltro = $val('nombre') !== '' || $hayFiltroAvanzado;
 <?php if ($total === 0): ?>
         <p class="bio-empty">No se han encontrado compositores con esos criterios.</p>
 <?php else: ?>
-        <div class="toolbar">
-            <h1 class="rescount">Compositores — <b><?= $num($total) ?></b> registros</h1>
+        <div class="toolbar toolbar-orden">
             <?= H::porPagina($limit, '/autor', $criteria) ?>
-<?php if ($hayFiltro): ?>
-            <a class="clearall" href="/autor">limpiar filtros ×</a>
-<?php endif; ?>
         </div>
 <?php endif; ?>
 <?php if ($total > 0): ?>
         <div class="scrollx tableList">
-            <table class="table table-zebra table-sm">
+            <table class="table table-zebra table-sm apila">
                 <thead><tr>
-                    <th>Nombre</th><th class="nums">Nacimiento</th><?php if ($hayDefuncion): ?><th class="mobile-hide">Defunción</th><?php endif; ?><th class="nums">Marchas</th><th class="mobile-hide">Mayoría de marchas</th>
+                    <th>Nombre</th><th class="nums">Nacimiento</th><?php if ($hayDefuncion): ?><th>Defunción</th><?php endif; ?><th class="nums">Marchas</th><th>Mayoría de marchas</th>
                 </tr></thead>
                 <tbody>
 <?php foreach ($result['data'] as $a): ?>
                     <tr>
-                        <td><a href="<?= V::e(S::buildDetailPath('autor', $a['ID_AUTOR'], (string) $a['NOMBRE_COMPLETO'])) ?>"><?= V::e($a['NOMBRE_COMPLETO']) ?></a></td>
-                        <td class="nums"><?= $anio($a['F_NAC']) ?></td>
+                        <td class="ap-t"><a href="<?= V::e(S::buildDetailPath('autor', $a['ID_AUTOR'], (string) $a['NOMBRE_COMPLETO'])) ?>"><?= V::e($a['NOMBRE_COMPLETO']) ?></a></td>
+                        <td class="nums ap-m<?= $anio($a['F_NAC']) === '—' ? ' ap-v' : '' ?>" data-l="Nacimiento"><?= $anio($a['F_NAC']) ?></td>
 <?php if ($hayDefuncion): ?>
-                        <td class="mobile-hide"><?= $defuncion($a['F_DEF']) ?></td>
+                        <td class="ap-m<?= $a['F_DEF'] === null ? ' ap-v' : '' ?>" data-l="Defunción"><?= $defuncion($a['F_DEF']) ?></td>
 <?php endif; ?>
-                        <td class="nums"><?= V::e($a['MARCHAS']) ?></td>
-                        <td class="mobile-hide"><?= V::e($mayoria($a['TOP_PROVINCIA_N'])) ?></td>
+                        <td class="nums ap-d" data-l="Marchas"><?= V::e($a['MARCHAS']) ?></td>
+                        <td class="ap-m<?= $mayoria($a['TOP_PROVINCIA_N']) === '—' ? ' ap-v' : '' ?>" data-l="Mayoría"><?= V::e($mayoria($a['TOP_PROVINCIA_N'])) ?></td>
                     </tr>
 <?php endforeach; ?>
                 </tbody>

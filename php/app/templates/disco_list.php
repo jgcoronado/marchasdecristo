@@ -26,29 +26,19 @@ $hayFiltro = array_filter($criteria, static fn($x) => trim((string) $x) !== '') 
 <div class="stack list-page">
     <div class="toolbar">
         <h1 class="rescount">Discos — <b><?= $num($total) ?></b> registros</h1>
-        <?= H::porPagina($limit, '/disco', $criteria) ?>
 <?php if ($hayFiltro): ?>
         <a class="clearall" href="/disco">limpiar filtros ×</a>
 <?php endif; ?>
     </div>
 
-    <details class="adv"<?= $val('nombre') !== '' ? ' open' : '' ?>>
-        <summary>Búsqueda avanzada</summary>
-        <form class="adv-form" action="/disco" method="GET">
-            <div class="adv-grid">
-                <div class="field">
-                    <label class="field-label" for="nombre">Nombre del disco</label>
-                    <input id="nombre" class="input" type="text" name="nombre" value="<?= $val('nombre') ?>" placeholder="Fons Vitae…">
-                </div>
-            </div>
-            <div class="adv-actions">
-                <button class="btn btn-sm btn-neutral" type="submit">Buscar</button>
-<?php if ($hayFiltro): ?>
-                <a href="/disco">limpiar</a>
-<?php endif; ?>
-            </div>
-        </form>
-    </details>
+    <form class="list-search" action="/disco" method="GET" role="search" aria-label="Buscar discos">
+        <svg class="list-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" name="nombre" value="<?= $val('nombre') ?>" placeholder="Nombre del disco…" aria-label="Buscar discos">
+<?php foreach ($criteria as $ck => $cv): if ($ck === 'nombre' || $ck === 'page' || trim((string) $cv) === '') continue; ?>
+        <input type="hidden" name="<?= V::e($ck) ?>" value="<?= V::e((string) $cv) ?>">
+<?php endforeach; ?>
+        <button class="btn btn-neutral" type="submit">Buscar</button>
+    </form>
 
     <details class="facet-rail-toggle" open>
         <summary class="rail-title">Refinar por</summary>
@@ -66,12 +56,16 @@ $hayFiltro = array_filter($criteria, static fn($x) => trim((string) $x) !== '') 
         </div>
     </details>
 
+    <div class="toolbar toolbar-orden">
+        <?= H::porPagina($limit, '/disco', $criteria) ?>
+    </div>
+
     <section>
 <?php if ($total === 0): ?>
             <p class="bio-empty">No se han encontrado discos con esos criterios.</p>
 <?php else: ?>
             <div class="scrollx tableList">
-            <table class="reg">
+            <table class="reg apila">
                 <thead><tr>
                     <th aria-sort="<?= $ariaSort('nombre') ?>"><a rel="nofollow" class="sortcol" href="<?= V::e($sortHref('nombre')) ?>">Nombre <span class="ar"><?= $arrow('nombre') ?></span></a></th>
                     <th aria-sort="<?= $ariaSort('banda') ?>"><a rel="nofollow" class="sortcol" href="<?= V::e($sortHref('banda')) ?>">Banda <span class="ar"><?= $arrow('banda') ?></span></a></th>
@@ -81,16 +75,16 @@ $hayFiltro = array_filter($criteria, static fn($x) => trim((string) $x) !== '') 
                 <tbody>
 <?php foreach ($result['data'] as $d): ?>
                     <tr>
-                        <td><a href="<?= V::e(S::buildDetailPath('disco', $d['ID_DISCO'], (string) $d['NOMBRE_CD'])) ?>"><?= V::e($d['NOMBRE_CD']) ?></a></td>
-                        <td>
+                        <td class="ap-t"><a href="<?= V::e(S::buildDetailPath('disco', $d['ID_DISCO'], (string) $d['NOMBRE_CD'])) ?>"><?= V::e($d['NOMBRE_CD']) ?></a></td>
+                        <td class="ap-l">
 <?php if (!empty($d['ID_BANDA'])): ?>
                             <a href="<?= V::e(S::buildDetailPath('banda', $d['ID_BANDA'], (string) $d['BANDA'])) ?>"><?= V::e($d['BANDA']) ?></a>
 <?php else: ?>
                             <span class="muted">—</span>
 <?php endif; ?>
                         </td>
-                        <td><?= !empty($d['FECHA_CD']) ? V::e($d['FECHA_CD']) : '—' ?></td>
-                        <td class="col-escucha">
+                        <td class="ap-d"><?= !empty($d['FECHA_CD']) ? V::e($d['FECHA_CD']) : '—' ?></td>
+                        <td class="col-escucha ap-m<?= empty($d['TIENE_STREAMING']) ? ' ap-v' : '' ?>" data-l="Escuchar">
 <?php if (!empty($d['TIENE_STREAMING'])): ?>
                             <span class="ico-escucha" role="img" aria-label="Disponible en streaming" title="Disponible en streaming">
                                 <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">

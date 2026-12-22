@@ -37,26 +37,26 @@ $total = (int) $result['totalRows'];
 
     <section>
         <div class="scrollx tableList">
-        <table class="reg">
+        <table class="reg apila">
             <thead><tr>
                 <th>Marcha</th>
                 <th>Año</th>
                 <th>Compositor</th>
-                <th class="mobile-hide">Prov.</th>
-                <th class="num mobile-hide">Grab.</th>
+                <th>Prov.</th>
+                <th class="num">Grab.</th>
             </tr></thead>
             <tbody>
 <?php foreach ($result['data'] as $m): ?>
                 <tr>
-                    <td><a href="<?= V::e(S::buildDetailPath('marcha', $m['ID_MARCHA'], (string) $m['TITULO'])) ?>"><?= V::e($m['TITULO']) ?></a></td>
-                    <td><?= !empty($m['FECHA']) ? V::e($m['FECHA']) : '—' ?></td>
-                    <td>
+                    <td class="ap-t"><a href="<?= V::e(S::buildDetailPath('marcha', $m['ID_MARCHA'], (string) $m['TITULO'])) ?>"><?= V::e($m['TITULO']) ?></a></td>
+                    <td class="ap-d"><?= !empty($m['FECHA']) ? V::e($m['FECHA']) : '—' ?></td>
+                    <td class="ap-l">
 <?php foreach ($m['AUTOR'] as $a): ?>
                         <div><a href="<?= V::e(S::buildDetailPath('autor', $a['autorId'], (string) $a['nombre'])) ?>"><?= V::e($a['nombre']) ?></a></div>
 <?php endforeach; ?>
                     </td>
-                    <td class="mobile-hide"><?= !empty($m['PROVINCIA']) ? V::e($m['PROVINCIA']) : '<span class="muted">—</span>' ?></td>
-                    <td class="num mobile-hide"><?= (int) $m['N_GRAB'] ?></td>
+                    <td class="ap-m<?= empty($m['PROVINCIA']) ? ' ap-v' : '' ?>"><?= !empty($m['PROVINCIA']) ? V::e($m['PROVINCIA']) : '<span class="muted">—</span>' ?></td>
+                    <td class="num ap-m<?= (int) $m['N_GRAB'] > 0 ? '' : ' ap-v' ?>" data-l="Grabaciones"><?= (int) $m['N_GRAB'] ?></td>
                 </tr>
 <?php endforeach; ?>
             </tbody>

@@ -22,10 +22,6 @@ $advAbierto = $val('titulo') !== '' || $val('dedicatoria') !== '' || $val('local
 <div class="stack list-page">
     <div class="toolbar">
         <h1 class="rescount">Marchas — <b><?= $num($total) ?></b> registros</h1>
-        <?php /* Control segmentado: la etiqueta es una celda más (.lbl) y los
-                 separadores "·" desaparecen — el filete entre celdas ya separa. */ ?>
-        <span class="sortby"><span class="lbl">orden</span><a rel="nofollow" href="<?= V::e($href(['orden' => ''])) ?>"<?= $orden === '' ? ' class="on"' : '' ?>>título</a><a rel="nofollow" href="<?= V::e($href(['orden' => 'fecha'])) ?>"<?= $orden === 'fecha' ? ' class="on"' : '' ?>>año</a><a rel="nofollow" href="<?= V::e($href(['orden' => 'grabaciones'])) ?>"<?= $orden === 'grabaciones' ? ' class="on"' : '' ?>>grabaciones</a></span>
-        <?= H::porPagina($limit, '/marcha', $criteria) ?>
 <?php if ($hayFiltro): ?>
         <a class="clearall" href="/marcha">limpiar filtros ×</a>
 <?php endif; ?>
@@ -157,12 +153,19 @@ if ($fd !== '' || $fh !== '') {
         </div>
     </details>
 
+    <div class="toolbar toolbar-orden">
+        <?php /* Control segmentado: la etiqueta es una celda más (.lbl) y los
+                 separadores "·" desaparecen — el filete entre celdas ya separa. */ ?>
+        <span class="sortby"><span class="lbl">orden</span><a rel="nofollow" href="<?= V::e($href(['orden' => ''])) ?>"<?= $orden === '' ? ' class="on"' : '' ?>>título</a><a rel="nofollow" href="<?= V::e($href(['orden' => 'fecha'])) ?>"<?= $orden === 'fecha' ? ' class="on"' : '' ?>>año</a><a rel="nofollow" href="<?= V::e($href(['orden' => 'grabaciones'])) ?>"<?= $orden === 'grabaciones' ? ' class="on"' : '' ?>>grabaciones</a></span>
+        <?= H::porPagina($limit, '/marcha', $criteria) ?>
+    </div>
+
     <section>
 <?php if ($total === 0): ?>
             <p class="bio-empty">No se han encontrado marchas con esos criterios.</p>
 <?php else: ?>
             <div class="scrollx tableList">
-            <table class="reg">
+            <table class="reg apila">
                 <colgroup>
                     <col style="width:30%">
                     <col style="width:20%">
@@ -184,23 +187,23 @@ if ($fd !== '' || $fh !== '') {
                 <tbody>
 <?php foreach ($result['data'] as $m): ?>
                     <tr>
-                        <td><a href="<?= V::e(S::buildDetailPath('marcha', $m['ID_MARCHA'], (string) $m['TITULO'])) ?>"><?= V::e($m['TITULO']) ?></a></td>
-                        <td class="c2">
+                        <td class="ap-t"><a href="<?= V::e(S::buildDetailPath('marcha', $m['ID_MARCHA'], (string) $m['TITULO'])) ?>"><?= V::e($m['TITULO']) ?></a></td>
+                        <td class="c2 ap-l">
 <?php foreach ($m['AUTOR'] as $a): ?>
                             <div><a href="<?= V::e(S::buildDetailPath('autor', $a['autorId'], (string) $a['nombre'])) ?>"><?= V::e($a['nombre']) ?></a></div>
 <?php endforeach; ?>
                         </td>
-                        <td><?= !empty($m['FECHA']) ? V::e($m['FECHA']) : '—' ?></td>
-                        <td class="c2 mobile-hide"><?= !empty($m['DEDICATORIA']) ? V::e($m['DEDICATORIA']) : '<span class="muted">—</span>' ?></td>
-                        <td class="c2 mobile-hide"><?= !empty($m['LOCALIDAD']) ? V::e($m['LOCALIDAD']) : '<span class="muted">—</span>' ?></td>
-                        <td class="ico-col mobile-hide">
+                        <td class="ap-d"><?= !empty($m['FECHA']) ? V::e($m['FECHA']) : '—' ?></td>
+                        <td class="c2 ap-m<?= empty($m['DEDICATORIA']) ? ' ap-v' : '' ?>"><?= !empty($m['DEDICATORIA']) ? V::e($m['DEDICATORIA']) : '<span class="muted">—</span>' ?></td>
+                        <td class="c2 ap-m<?= empty($m['LOCALIDAD']) ? ' ap-v' : '' ?>"><?= !empty($m['LOCALIDAD']) ? V::e($m['LOCALIDAD']) : '<span class="muted">—</span>' ?></td>
+                        <td class="ico-col ap-m<?= empty($m['TIENE_RRSS']) ? ' ap-v' : '' ?>" data-l="RRSS">
 <?php if (!empty($m['TIENE_RRSS'])): ?>
                             <span class="ico-dato" role="img" aria-label="Tiene enlace de RRSS" title="Tiene enlace de RRSS"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>
 <?php else: ?>
                             <span class="muted" aria-label="Sin enlace de RRSS" title="Sin enlace de RRSS">—</span>
 <?php endif; ?>
                         </td>
-                        <td class="ico-col mobile-hide">
+                        <td class="ico-col ap-m<?= (int) $m['N_GRAB'] > 0 ? '' : ' ap-v' ?>" data-l="Grabaciones">
 <?php if ((int) $m['N_GRAB'] > 0): ?>
                             <span class="ico-dato" role="img" aria-label="Grabada en <?= (int) $m['N_GRAB'] ?> disco(s)" title="Grabada en <?= (int) $m['N_GRAB'] ?> disco(s)"><?= (int) $m['N_GRAB'] ?><svg class="ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></span>
 <?php else: ?>

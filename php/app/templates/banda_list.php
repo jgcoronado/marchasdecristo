@@ -41,7 +41,6 @@ $hayFiltro = array_filter($criteria, static fn($x) => trim((string) $x) !== '') 
 <div class="stack list-page">
     <div class="toolbar">
         <h1 class="rescount">Bandas — <b><?= $num($total) ?></b> registros</h1>
-        <?= H::porPagina($limit, '/banda', $criteria) ?>
 <?php if ($hayFiltro): ?>
         <a class="clearall" href="/banda">limpiar filtros ×</a>
 <?php endif; ?>
@@ -96,12 +95,16 @@ $hayFiltro = array_filter($criteria, static fn($x) => trim((string) $x) !== '') 
         </div>
     </details>
 
+    <div class="toolbar toolbar-orden">
+        <?= H::porPagina($limit, '/banda', $criteria) ?>
+    </div>
+
     <section>
 <?php if ($total === 0): ?>
             <p class="bio-empty">No se han encontrado bandas con esos criterios.</p>
 <?php else: ?>
             <div class="scrollx tableList">
-            <table class="reg">
+            <table class="reg apila">
                 <thead><tr>
                     <th aria-sort="<?= $ariaSort('nombre') ?>"><a rel="nofollow" class="sortcol" href="<?= V::e($sortHref('nombre')) ?>">Nombre <span class="ar"><?= $arrow('nombre') ?></span></a></th>
                     <th aria-sort="<?= $ariaSort('localidad') ?>"><a rel="nofollow" class="sortcol" href="<?= V::e($sortHref('localidad')) ?>">Localidad <span class="ar"><?= $arrow('localidad') ?></span></a></th>
@@ -110,9 +113,9 @@ $hayFiltro = array_filter($criteria, static fn($x) => trim((string) $x) !== '') 
                 <tbody>
 <?php foreach ($result['data'] as $b): ?>
                     <tr>
-                        <td><a href="<?= V::e(S::buildDetailPath('banda', $b['ID_BANDA'], (string) $b['NOMBRE_COMPLETO'])) ?>"><?= V::e($b['NOMBRE_COMPLETO']) ?></a></td>
-                        <td><?= V::e($showLocalidad($b['LOCALIDAD'], $b['PROVINCIA'])) ?></td>
-                        <td><?= V::e($showDate($b['FECHA_FUND'], $b['FECHA_EXT'])) ?></td>
+                        <td class="ap-t"><a href="<?= V::e(S::buildDetailPath('banda', $b['ID_BANDA'], (string) $b['NOMBRE_COMPLETO'])) ?>"><?= V::e($b['NOMBRE_COMPLETO']) ?></a></td>
+                        <td class="ap-l"><?= V::e($showLocalidad($b['LOCALIDAD'], $b['PROVINCIA'])) ?></td>
+                        <td class="ap-d"><?= V::e($showDate($b['FECHA_FUND'], $b['FECHA_EXT'])) ?></td>
                     </tr>
 <?php endforeach; ?>
                 </tbody>

@@ -535,4 +535,35 @@ footer .inner a:hover { color: var(--enlace); text-decoration: none; }
 }
 @media (max-width: 380px) { dl.desc { grid-template-columns: 1fr; } }
 
+/* Tablas en móvil (2026-12-22): ninguna columna se oculta; cada fila se apila.
+   .ap-n número delante · .ap-t título · .ap-d dato a la derecha · .ap-l línea
+   propia · .ap-m dato menor, en línea · .ap-v vacío, no se pinta. La cabecera
+   queda como barra de orden donde la tabla se puede ordenar. */
+@media (max-width: 639px) {
+    table.apila, table.apila > thead, table.apila > tbody { display: block; width: 100%; }
+    table.apila > colgroup { display: none; }
+    table.apila > thead > tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; padding: 0 0.6rem; background: var(--fila-alterna, transparent); }
+    table.apila > thead > tr::before { content: "Ordenar:"; font-size: 0.8rem; font-style: italic; color: var(--muted-c); }
+    :is(.scrollx, .tableList) > table.apila > thead > tr > th { display: none; position: static; padding: 0.5rem 0; border: 0; background: none; box-shadow: none; }
+    :is(.scrollx, .tableList) > table.apila[data-sortable] > thead > tr > th, :is(.scrollx, .tableList) > table.apila > thead > tr > th:has(.sortcol) { display: block; }
+    table.apila > thead > tr > th .ar { display: inline; }
+    table.apila:not([data-sortable]) > thead:not(:has(.sortcol)) { display: none; }
+
+    table.apila > tbody > tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.7rem; padding: 0.65rem 0.6rem; border-bottom: 1px solid var(--sep); }
+    /* Corte tras el título y lo de la derecha, haya o no línea propia debajo. */
+    table.apila > tbody > tr::after { content: ""; order: 2; flex: 0 0 100%; height: 0; margin-top: -0.15rem; }
+    table.apila > tbody > tr.hidden, table.apila > tbody > tr.dec-off { display: none; }
+    table.apila > tbody > tr:last-child { border-bottom: 0; }
+    table.apila > tbody > tr > td:nth-child(n) { display: block; order: 4; min-width: 0; width: auto; padding: 0; border: 0; background: none; text-align: left; font-size: 0.84rem; }
+    table.apila > tbody > tr > td.ap-n { order: 0; min-width: 1.4rem; font-size: 0.92rem; color: var(--muted-c); }
+    table.apila > tbody > tr > td.ap-t { order: 1; flex: 1 1 0; font-size: 0.98rem; }
+    table.apila > tbody > tr > td.ap-d { order: 2; margin-left: auto; font-size: 0.9rem; }
+    table.apila > tbody > tr > td.ap-l { order: 3; flex: 1 0 100%; font-size: 0.9rem; }
+    table.apila > tbody > tr > td.ap-v { display: none; }
+    table.apila > tbody > tr > td[data-l]::before { content: attr(data-l) ": "; font-style: italic; color: var(--muted-c); }
+
+    /* «Acompañamientos» cabe a 384 px sin pisar el botón de compartir. */
+    .acs-cab h1 { font-size: min(2.4rem, 8.4vw); overflow-wrap: break-word; }
+}
+
 } /* @media screen */

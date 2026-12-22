@@ -282,24 +282,24 @@ $maxAut = $topAutores !== [] ? reset($topAutores)['n'] : 0;
     <input class="filter est-filter" type="text" placeholder="filtrar…" aria-label="Filtrar marchas estrenadas" data-filter="est-table" data-count="est-count" data-total="<?= $nMarchas ?>">
 <?php endif; ?>
     <div class="scrollx">
-    <table class="reg" id="est-table" data-sortable>
+    <table class="reg apila" id="est-table" data-sortable>
         <thead><tr>
             <th>Marcha <span class="ar">↕</span></th>
             <th data-type="num">Año <span class="ar">↕</span></th>
             <th>Compositor <span class="ar">↕</span></th>
-            <th class="num mobile-hide" data-type="num">Grab. <span class="ar">↕</span></th>
+            <th class="num" data-type="num">Grab. <span class="ar">↕</span></th>
         </tr></thead>
         <tbody>
 <?php foreach ($b['marchas'] as $m): ?>
             <tr data-dec="<?= $t($m['FECHA']) ? intdiv((int) $m['FECHA'], 10) * 10 : '' ?>">
-                <td><a href="<?= V::e(S::buildDetailPath('marcha', $m['ID_MARCHA'], (string) $m['TITULO'])) ?>"><?= V::e($m['TITULO']) ?></a></td>
-                <td><?= $t($m['FECHA']) ? (int) $m['FECHA'] : '—' ?></td>
-                <td class="c2">
+                <td class="ap-t"><a href="<?= V::e(S::buildDetailPath('marcha', $m['ID_MARCHA'], (string) $m['TITULO'])) ?>"><?= V::e($m['TITULO']) ?></a></td>
+                <td class="ap-d"><?= $t($m['FECHA']) ? (int) $m['FECHA'] : '—' ?></td>
+                <td class="c2 ap-l">
 <?php foreach ($m['AUTOR'] as $a): ?>
                     <div><a href="<?= V::e(S::buildDetailPath('autor', $a['autorId'], (string) $a['nombre'])) ?>"><?= V::e($a['nombre']) ?></a></div>
 <?php endforeach; ?>
                 </td>
-                <td class="num mobile-hide"><?= (int) $m['N_GRAB'] ?></td>
+                <td class="num ap-m<?= (int) $m['N_GRAB'] > 0 ? '' : ' ap-v' ?>" data-l="Grabaciones"><?= (int) $m['N_GRAB'] ?></td>
             </tr>
 <?php endforeach; ?>
         </tbody>
