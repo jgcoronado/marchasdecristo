@@ -22,13 +22,19 @@
             return parseFloat(s) || 0;
         }
 
+        // data-v manda cuando lo que se ve no se ordena solo (iconos, minutos).
+        function valor(td) {
+            if (!td) return '';
+            return td.hasAttribute('data-v') ? td.getAttribute('data-v') : td.textContent.trim();
+        }
+
         function sortByCol(th, i) {
             var type = th.getAttribute('data-type');
             var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
             dir[i] = !dir[i];
             rows.sort(function (a, b) {
-                var x = (a.children[i] ? a.children[i].textContent : '').trim();
-                var y = (b.children[i] ? b.children[i].textContent : '').trim();
+                var x = valor(a.children[i]);
+                var y = valor(b.children[i]);
                 if (type === 'num') {
                     x = numDeCelda(x); y = numDeCelda(y);
                     return dir[i] ? x - y : y - x;
@@ -62,7 +68,7 @@
         var tbody = table.querySelector('tbody');
         var count = document.getElementById(input.getAttribute('data-count') || '');
         var initial = count ? count.textContent : '';
-        var total = parseInt(input.getAttribute('data-total') || '0', 10);
+        var total = parseInt(input.getAttribute('data-total') || '0', 10) || tbody.rows.length;
         input.addEventListener('input', function () {
             var q = input.value.trim().toLowerCase();
             var vis = 0;
@@ -71,7 +77,7 @@
                 r.classList.toggle('hidden', !hit);
                 if (hit) vis++;
             });
-            if (count) count.textContent = q === '' ? initial : vis + ' de ' + (total || vis);
+            if (count) count.textContent = q === '' ? initial : vis + ' de ' + total;
         });
     }
 
@@ -150,7 +156,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.scrollx, .tableList'), initEnvoltorio);
 
     // Gráfico de décadas (ficha de banda): cada barra filtra la tabla de
-    // estrenos por su década. <div data-decadas="id-tabla" data-count="id-contador">
+    // estrenos por su década y la abre. <div data-decadas="id-tabla" data-count="id-contador">
     function initDecadas(box) {
         var table = document.getElementById(box.getAttribute('data-decadas'));
         if (!table) return;
@@ -170,42 +176,140 @@
                     r.classList.toggle('dec-off', !hit);
                     if (hit) vis++;
                 });
-                if (count) count.textContent = on ? vis + ' de ' + rows.length + ' · años ' + dec.slice(2) : initial;
-                var det = table.closest('details');
-                if (det && on) det.open = true;
+                if (!count) return;
+                count.textContent = on ? 'Años ' + dec + ' a ' + (parseInt(dec, 10) + 9) + ': ' + vis + ' de ' + rows.length + '. ' : initial;
+                if (!on) return;
+                var todas = document.createElement('button');
+                todas.type = 'button';
+                todas.className = 'ver-todas';
+                todas.textContent = 'Ver todas';
+                todas.addEventListener('click', function () { btn.click(); });
+                count.appendChild(todas);
+                // Las marchas están en otra pestaña: se abre.
+                var panel = table.closest('.seccion');
+                if (panel) document.dispatchEvent(new CustomEvent('mdc:abrir', { detail: panel.id }));
             });
         });
     }
     Array.prototype.forEach.call(document.querySelectorAll('[data-decadas]'), initDecadas);
 
-    // Filtros («Refinar por»). En móvil arrancan plegados, salvo que ya haya uno
-    // activo; y un grupo con muchas opciones enseña las más frecuentes y un
-    // «ver todas» (las activas se ven siempre).
-    function initFacetas(det) {
-        var movil = window.matchMedia && window.matchMedia('(max-width: 639px)').matches;
-        if (movil && !det.querySelector('a.fopt.on')) det.removeAttribute('open');
+    // Filtros de un listado: una fila con muchas opciones enseña las más
+    // frecuentes y un «Ver las N» (la activa se ve siempre).
+    function initFaceta(ops) {
         var MAX = 8;
-        Array.prototype.forEach.call(det.querySelectorAll('.fgroup'), function (g) {
-            var opts = g.querySelectorAll('a.fopt');
-            if (opts.length <= MAX + 2) return;
-            var extra = [];
-            Array.prototype.forEach.call(opts, function (a, i) {
-                if (i >= MAX && !a.classList.contains('on')) { a.hidden = true; extra.push(a); }
-            });
-            if (!extra.length) return;
-            var b = document.createElement('button');
-            b.type = 'button'; b.className = 'fmas'; b.setAttribute('aria-expanded', 'false');
-            b.textContent = 'ver todas (' + opts.length + ')';
-            b.addEventListener('click', function () {
-                var abrir = b.getAttribute('aria-expanded') !== 'true';
-                extra.forEach(function (a) { a.hidden = !abrir; });
-                b.setAttribute('aria-expanded', abrir ? 'true' : 'false');
-                b.textContent = abrir ? 'ver menos' : 'ver todas (' + opts.length + ')';
-            });
-            g.appendChild(b);
+        var todas = ops.querySelectorAll('a');
+        if (todas.length <= MAX) return;
+        var extra = Array.prototype.filter.call(todas, function (a, i) {
+            return i >= MAX && !a.classList.contains('activa');
         });
+        if (!extra.length) return;
+        extra.forEach(function (a) { a.hidden = true; });
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ver-todas';
+        b.textContent = 'Ver las ' + todas.length;
+        b.addEventListener('click', function () {
+            extra.forEach(function (a) { a.hidden = false; });
+            extra[0].focus();
+            b.remove();
+        });
+        ops.appendChild(b);
     }
-    Array.prototype.forEach.call(document.querySelectorAll('.facet-rail-toggle'), initFacetas);
+    Array.prototype.forEach.call(document.querySelectorAll('.faceta-ops'), initFaceta);
+
+    // Pestañas: <nav data-pestanas> con enlaces a las secciones .seccion de la
+    // página, que vienen todas en el HTML. Se enseña una cada vez. Un ancla que
+    // caiga dentro de una sección (la de la URL o la de cualquier enlace de la
+    // página) abre la suya.
+    function initPestanas(nav) {
+        var tabs = Array.prototype.slice.call(nav.querySelectorAll('a'));
+        var paneles = tabs.map(function (a) { return document.getElementById(a.hash.slice(1)); });
+        nav.setAttribute('role', 'tablist');
+        tabs.forEach(function (a, i) {
+            a.id = 'pest-' + a.hash.slice(1);
+            a.setAttribute('role', 'tab');
+            a.setAttribute('aria-controls', a.hash.slice(1));
+            paneles[i].setAttribute('role', 'tabpanel');
+            paneles[i].setAttribute('aria-labelledby', a.id);
+        });
+
+        function abrir(n) {
+            tabs.forEach(function (a, i) {
+                var si = i === n;
+                a.classList.toggle('activa', si);
+                a.setAttribute('aria-selected', si ? 'true' : 'false');
+                a.tabIndex = si ? 0 : -1;
+                paneles[i].classList.toggle('activa', si);
+            });
+            // Que la pestaña elegida se vea entera en la barra, sin mover la página.
+            var a = tabs[n];
+            if (a.offsetLeft < nav.scrollLeft + nav.offsetLeft) nav.scrollLeft = a.offsetLeft - nav.offsetLeft;
+            else if (a.offsetLeft + a.offsetWidth > nav.offsetLeft + nav.scrollLeft + nav.clientWidth) nav.scrollLeft = a.offsetLeft + a.offsetWidth - nav.offsetLeft - nav.clientWidth;
+        }
+
+        function cualContiene(id) {
+            var el = id && document.getElementById(id);
+            for (var i = 0; el && i < paneles.length; i++) if (paneles[i].contains(el)) return i;
+            return -1;
+        }
+
+        function irA(id, desplazar) {
+            var n = cualContiene(id);
+            if (n < 0) return false;
+            abrir(n);
+            // Una sección entera se abre con las pestañas a la vista; un punto
+            // de dentro, en el propio punto.
+            if (desplazar) (paneles[n].id === id ? nav : document.getElementById(id)).scrollIntoView();
+            return true;
+        }
+
+        nav.addEventListener('click', function (e) {
+            var n = tabs.indexOf(e.target.closest('a'));
+            if (n < 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+            e.preventDefault();
+            abrir(n);
+            history.replaceState(null, '', tabs[n].hash);
+        });
+        nav.addEventListener('keydown', function (e) {
+            var n = tabs.indexOf(document.activeElement);
+            var visibles = tabs.filter(function (a) { return a.offsetParent; });
+            var v = visibles.indexOf(tabs[n]);
+            var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+            if (v < 0 || !d) return;
+            e.preventDefault();
+            var sig = visibles[(v + d + visibles.length) % visibles.length];
+            abrir(tabs.indexOf(sig));
+            sig.focus();
+        });
+        document.addEventListener('click', function (e) {
+            var a = e.target.closest && e.target.closest('a[href^="#"]');
+            if (!a || nav.contains(a)) return;
+            if (irA(a.hash.slice(1), true)) { e.preventDefault(); history.replaceState(null, '', a.hash); }
+        });
+        window.addEventListener('hashchange', function () { irA(location.hash.slice(1), true); });
+        document.addEventListener('mdc:abrir', function (e) { irA(e.detail, true); });
+
+        abrir(Math.max(0, tabs.findIndex(function (a) { return a.classList.contains('activa'); })));
+        if (location.hash) irA(location.hash.slice(1), true);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pestanas]'), initPestanas);
+
+    // Lupa de la cabecera (móvil): despliega el buscador del sitio. En la portada
+    // lleva al suyo.
+    Array.prototype.forEach.call(document.querySelectorAll('[data-abre-buscador]'), function (a) {
+        a.addEventListener('click', function (e) {
+            var campo = document.getElementById('site-q');
+            if (!campo) return;
+            e.preventDefault();
+            var caja = document.getElementById('cab-buscar');
+            if (caja) {
+                var abierta = caja.classList.toggle('abierto');
+                a.setAttribute('aria-expanded', abierta ? 'true' : 'false');
+                if (!abierta) return;
+            }
+            campo.focus();
+        });
+    });
 
     Array.prototype.forEach.call(document.querySelectorAll('table[data-sortable]'), initSort);
     Array.prototype.forEach.call(document.querySelectorAll('input[data-filter]'), initFilter);

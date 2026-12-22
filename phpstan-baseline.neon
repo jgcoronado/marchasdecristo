@@ -274,12 +274,6 @@ parameters:
 			path: php/app/templates/layout.php
 
 		-
-			message: '#^Variable \$enlaces on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.variable
-			count: 1
-			path: php/app/templates/marcha_detail.php
-
-		-
 			message: '#^Undefined variable\: \$idExt»$#'
 			identifier: variable.undefined
 			count: 1
@@ -368,4 +362,3 @@ parameters:
 			identifier: offsetAccess.notFound
 			count: 3
 			path: php/tools/smoke_remote.php
-

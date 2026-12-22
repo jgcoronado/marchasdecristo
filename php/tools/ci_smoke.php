@@ -517,31 +517,46 @@ $tests = [
     },
     // Sin año de composición no hay "época" que distinguir: botonera única.
     // Enlaces de ficha a ficha para que el rastreo no dependa solo de los
-    // exploradores. Consuelo Gitano comparte compositor con La Madrugá (1
-    // grabación) y Reina de San Román (ninguna): la más grabada va primero.
-    'marcha: relacionadas por compositor, más grabadas primero' => static function () use ($base): void {
-        $body = assertStatus('/marcha/consuelo-gitano-1', 200, $base)['body'];
-        $ini = strpos($body, '<h2>Marchas relacionadas</h2>');
-        if ($ini === false) {
-            throw new RuntimeException('/marcha/consuelo-gitano-1 → falta el bloque «Marchas relacionadas»');
-        }
-        $bloque = substr($body, $ini, (int) strpos($body, '</ul>', $ini) - $ini);
-        $a = strpos($bloque, 'href="/marcha/la-madruga-2"');
-        $b = strpos($bloque, 'href="/marcha/reina-de-san-roman-5"');
-        if ($a === false || $b === false) {
-            throw new RuntimeException('/marcha/consuelo-gitano-1 → faltan las marchas del mismo compositor en el bloque');
-        }
-        if ($a > $b) {
-            throw new RuntimeException('/marcha/consuelo-gitano-1 → la marcha más grabada debería ir primero');
-        }
-        if (str_contains($bloque, 'href="/marcha/consuelo-gitano-1"')) {
-            throw new RuntimeException('/marcha/consuelo-gitano-1 → el bloque no debe enlazar a la propia marcha');
+    // exploradores. Costalero Bueno y Cristo de la Sangre comparten compositor y
+    // banda de estreno y son de años distintos (primer criterio de
+    // Repo::marchasRelacionadas), así que cada una sale en la ficha de la otra.
+    'marcha: relacionadas por autor y banda en otro año' => static function () use ($base): void {
+        foreach (['/marcha/costalero-bueno-3' => 'cristo-de-la-sangre-4', '/marcha/cristo-de-la-sangre-4' => 'costalero-bueno-3'] as $ruta => $otra) {
+            $body = assertStatus($ruta, 200, $base)['body'];
+            $ini = strpos($body, '<h2>Marchas relacionadas</h2>');
+            if ($ini === false) {
+                throw new RuntimeException("$ruta → falta el bloque «Marchas relacionadas»");
+            }
+            $bloque = substr($body, $ini, (int) strpos($body, '</table>', $ini) - $ini);
+            if (!str_contains($bloque, 'href="/marcha/' . $otra . '"')) {
+                throw new RuntimeException("$ruta → «Marchas relacionadas» no enlaza a $otra");
+            }
+            if (str_contains($bloque, 'href="' . $ruta . '"')) {
+                throw new RuntimeException("$ruta → el bloque no debe enlazar a la propia marcha");
+            }
         }
     },
-    // Sin coincidencias exactas no se inventa afinidad: no hay bloque.
+    // Sin coincidencias no se inventa afinidad: no hay bloque.
     'marcha sin coincidencias: sin bloque de relacionadas' => static function () use ($base): void {
         if (str_contains(assertStatus('/marcha/saeta-sola-6', 200, $base)['body'], 'Marchas relacionadas')) {
             throw new RuntimeException('/marcha/saeta-sola-6 → no debería mostrar «Marchas relacionadas»');
+        }
+    },
+    // Las pestañas solo esconden con JS: el contenido de todas va en el HTML,
+    // que es lo que leen los buscadores.
+    'fichas: las pestañas llevan su contenido en el HTML' => static function () use ($base): void {
+        foreach ([
+            '/marcha/consuelo-gitano-1' => ['href="#grabaciones"', 'id="grabaciones"', 'href="/disco/sevilla-cofrade-vol-1-1"'],
+            '/autor/jose-garcia-perez-1' => ['href="#obra"', 'id="obra"', 'href="/marcha/la-madruga-2"', 'id="destino"'],
+            '/banda/banda-de-cctt-ntra-sra-de-la-victoria-las-cigarreras-1' => ['id="discografia"', 'id="estrenos"', 'href="/marcha/consuelo-gitano-1"'],
+        ] as $ruta => $agujas) {
+            foreach ($agujas as $aguja) assertContains($ruta, $aguja, $base);
+        }
+    },
+    'marchas: criterio de autor, en cualquier orden y sin tildes' => static function () use ($base): void {
+        $body = assertStatus('/marcha?autor=' . rawurlencode('lopez manuel'), 200, $base)['body'];
+        if (!str_contains($body, 'href="/marcha/costalero-bueno-3"') || str_contains($body, 'href="/marcha/consuelo-gitano-1"')) {
+            throw new RuntimeException('/marcha?autor=lopez manuel → no filtra por compositor');
         }
     },
     'marcha sin año no separa versiones' => static function () use ($base): void {

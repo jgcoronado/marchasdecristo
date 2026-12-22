@@ -1,4 +1,4 @@
-<?php use App\View as V; use App\Slug as S;
+<?php use App\View as V; use App\Slug as S; use App\Html as H;
 /** @var array<string,mixed> $a @var string $fullName @var string|null $url @var int|null $pm */
 $t = static fn($v): bool => !($v === null || $v === '' || $v === 0 || $v === 0.0 || $v === false);
 $num = static fn($n): string => number_format((int) $n, 0, ',', '.');
@@ -8,92 +8,99 @@ $ap = trim((string) ($a['APELLIDOS'] ?? ''));
 $nac = (int) ($a['F_NAC'] ?? 0);
 $def = (int) ($a['F_DEF'] ?? 0);
 $letra = $ap !== '' ? mb_strtoupper(mb_substr($ap, 0, 1)) : '';
-
 $nM = (int) $a['marchasLength'];
 $nG = (int) $a['N_GRAB_TOTAL'];
 $ppal = $a['BANDA_PPAL'] ?? null;
-?>
-<div class="crumbs">
-    <span><a href="/">Inicio</a> › <a href="/autor">Compositores</a><?php if ($letra !== ''): ?> › <?= V::e($letra) ?><?php endif; ?> › A-<?= $aid ?></span>
-</div>
+$destino = $a['DESTINO'];
+$nD = count($destino);
 
-<article class="record">
-    <h1><?= V::e($fullName) ?></h1>
+$pestanas = ['datos' => 'Datos', 'obra' => 'Marchas (' . $num($nM) . ')'];
+if ($nD > 0) $pestanas['destino'] = "Destino ($nD)";
 
-    <dl class="desc" id="datos">
-<?php if ($t($a['NOMBRE_ART'])): ?>
-        <div class="f"><dt>Nombre artístico</dt><dd><?= V::e($a['NOMBRE_ART']) ?></dd></div>
-<?php endif; ?>
-<?php if ($nac > 1000 || $t($a['LUGAR_NAC'])): ?>
-        <div class="f"><dt>Nacimiento</dt><dd><?= V::e(trim(($a['LUGAR_NAC'] ?? '') . ($nac > 1000 ? ($t($a['LUGAR_NAC']) ? ', ' : '') . $nac : ''))) ?></dd></div>
-<?php endif; ?>
-<?php if ($def > 1000): ?>
-        <div class="f"><dt>Fallecimiento</dt><dd><?= $def ?></dd></div>
-<?php endif; ?>
-<?php if ((int) $a['ACT_DESDE'] > 0): ?>
-        <div class="f"><dt>Actividad</dt><dd><?= $a['ACT_DESDE'] === $a['ACT_HASTA'] ? $a['ACT_DESDE'] : $a['ACT_DESDE'] . '–' . $a['ACT_HASTA'] ?></dd></div>
-<?php endif; ?>
-        <div class="f"><dt>Marchas</dt><dd><?= $num($nM) ?></dd></div>
-<?php if ($nG > 0): ?>
-        <div class="f"><dt>Grabaciones de su obra</dt><dd><?= $num($nG) ?></dd></div>
-<?php endif; ?>
-<?php if ($ppal && (int) $ppal['N'] > 1): ?>
-        <div class="f"><dt>Vinculación ppal.</dt><dd><a href="<?= V::e(S::buildDetailPath('banda', $ppal['ID_BANDA'], (string) $ppal['NOMBRE_BREVE'])) ?>"><?= V::e($ppal['NOMBRE_BREVE']) ?></a><?php if ($t($ppal['LOCALIDAD'])): ?> (<?= V::e($ppal['LOCALIDAD']) ?>)<?php endif; ?> <span class="cnt">(<?= $num($ppal['N']) ?> estrenos)</span></dd></div>
-<?php endif; ?>
-    </dl>
-
-<?php if ($t($a['BIO'])): ?>
-    <div class="shead" id="bio"><h2>Biografía</h2></div>
-    <p class="notas"><?= str_replace(['&lt;br&gt;', '&lt;br/&gt;', '&lt;br /&gt;'], '<br>', V::e($a['BIO'])) ?></p>
-<?php endif; ?>
-
-<?php if (!empty($pm)): ?>
-    <aside class="pm-banner">
-        <p>También puedes consultar las marchas procesionales de <span><?= V::e($fullName) ?></span> para banda de música.</p>
-        <a class="btn btn-neutral" href="https://www.patrimoniomusical.com/bd-autor-<?= (int) $pm ?>" target="_blank" rel="noopener">Ver ficha en Patrimonio Musical</a>
-    </aside>
-<?php endif; ?>
-
-    <div class="shead" id="obra">
-        <h2>Obra</h2>
-        <span class="n" id="obra-count"><?= $num($nM) ?> marchas</span>
-<?php if ($nM >= 8): ?>
-        <input class="filter" type="text" placeholder="filtrar…" aria-label="Filtrar marchas del compositor" data-filter="obra-table" data-count="obra-count" data-total="<?= $nM ?>">
-<?php endif; ?>
-    </div>
-    <div class="scrollx">
-    <table class="reg apila" id="obra-table" data-sortable>
-        <thead><tr>
-            <th>Marcha <span class="ar">↕</span></th>
-            <th data-type="num">Año <span class="ar">↕</span></th>
-            <th>Banda de estreno <span class="ar">↕</span></th>
-            <th>Dedicatoria <span class="ar">↕</span></th>
-            <th class="num" data-type="num">Grab. <span class="ar">↕</span></th>
-        </tr></thead>
+/** @param list<array{LOCALIDAD:string,PROVINCIA:string,N:int}> $filas */
+$tablaDestino = static function (array $filas, bool $ordena) use ($num): void { ?>
+    <table class="tabla num-1"<?= $ordena ? ' data-sortable' : '' ?>>
+        <thead><tr><th scope="col" class="p">Municipio</th><th scope="col" class="s">Provincia</th><th scope="col" class="n n1" data-type="num">Marchas</th></tr></thead>
         <tbody>
-<?php foreach ($a['marchas'] as $m): ?>
-            <tr>
-                <td class="ap-t"><a href="<?= V::e(S::buildDetailPath('marcha', $m['ID_MARCHA'], (string) $m['TITULO'])) ?>"><?= V::e($m['TITULO']) ?></a></td>
-                <td class="ap-d"><?= $t($m['FECHA']) ? V::e($m['FECHA']) : '—' ?></td>
-                <td class="ap-l<?= $t($m['BANDA_ESTRENO']) ? '' : ' ap-v' ?>" data-l="Estreno"><?php if ($t($m['BANDA_ESTRENO'])): ?><a href="<?= V::e(S::buildDetailPath('banda', $m['BANDA_ESTRENO'], (string) $m['BANDA_BREVE'])) ?>"><?= V::e($m['BANDA_BREVE']) ?></a><?php if ($t($m['BANDA_LOC'])): ?> (<?= V::e($m['BANDA_LOC']) ?>)<?php endif; ?><?php else: ?><span class="muted">—</span><?php endif; ?></td>
-                <td class="ap-m<?= $t($m['DEDICATORIA']) ? '' : ' ap-v' ?>"><?php if ($t($m['DEDICATORIA'])): ?><?= V::e($m['DEDICATORIA']) ?><?php if ($t($m['LOCALIDAD'])): ?> (<?= V::e($m['LOCALIDAD']) ?>)<?php endif; ?><?php else: ?><span class="muted">—</span><?php endif; ?></td>
-                <td class="num ap-m<?= (int) $m['N_GRAB'] > 0 ? '' : ' ap-v' ?>" data-l="Grabaciones"><?= (int) $m['N_GRAB'] ?></td>
-            </tr>
+<?php foreach ($filas as $f): ?>
+            <tr><td class="p"><?= V::e($f['LOCALIDAD']) ?></td><td class="s"><?= V::e($f['PROVINCIA']) ?></td><td class="n n1"><?= $num($f['N']) ?></td></tr>
 <?php endforeach; ?>
         </tbody>
     </table>
-    </div>
+<?php };
+?>
+<article class="ficha">
+<?= V::capture('_ficha_cab', [
+    'ruta' => [['Inicio', '/'], ['Compositores', '/autor'], ...($letra !== '' ? [[$letra, null]] : []), ["A-$aid", null]],
+    'titulo' => $fullName, 'pestanas' => $pestanas,
+]) ?>
 
+<section id="datos" class="seccion activa<?= $nD > 0 ? ' dos' : '' ?>" aria-label="Datos">
+    <div>
+    <dl class="datos">
+<?php if ($t($a['NOMBRE_ART'])): ?>
+        <?= H::dato('Nombre artístico', V::e($a['NOMBRE_ART'])) ?>
+
+<?php endif; ?>
+<?php if ($nac > 1000 || $t($a['LUGAR_NAC'])): ?>
+        <?= H::dato('Nacimiento', V::e(implode(', ', array_filter([trim((string) ($a['LUGAR_NAC'] ?? '')), $nac > 1000 ? (string) $nac : ''])))) ?>
+
+<?php endif; ?>
+<?php if ($def > 1000): ?>
+        <?= H::dato('Fallecimiento', (string) $def) ?>
+
+<?php endif; ?>
+<?php if ((int) $a['ACT_DESDE'] > 0): ?>
+        <?= H::dato('Actividad', $a['ACT_DESDE'] === $a['ACT_HASTA'] ? (string) $a['ACT_DESDE'] : $a['ACT_DESDE'] . ' - ' . $a['ACT_HASTA']) ?>
+
+<?php endif; ?>
+        <?= H::dato('Marchas', $num($nM)) ?>
+
+<?php if ($nG > 0): ?>
+        <?= H::dato('Grabaciones de su obra', $num($nG)) ?>
+
+<?php endif; ?>
 <?php if ($ppal && (int) $ppal['N'] > 1): ?>
-    <div class="shead"><h2>Véase también</h2></div>
-    <ul class="vease">
-        <li><a href="<?= V::e(S::buildDetailPath('banda', $ppal['ID_BANDA'], (string) $ppal['NOMBRE_BREVE'])) ?>"><?= V::e($ppal['NOMBRE_BREVE']) ?></a> — banda que estrenó <?= $num($ppal['N']) ?> de sus marchas <span class="cnt">B-<?= (int) $ppal['ID_BANDA'] ?></span></li>
-    </ul>
-<?php endif; ?>
+        <?= H::dato('Banda principal', '<a href="' . V::e(S::buildDetailPath('banda', $ppal['ID_BANDA'], (string) $ppal['NOMBRE_BREVE'])) . '">' . V::e($ppal['NOMBRE_BREVE']) . '</a>'
+            . ($t($ppal['LOCALIDAD']) ? ', ' . V::e($ppal['LOCALIDAD']) : ''), $num($ppal['N']) . ' estrenos') ?>
 
-    <div class="ids">
-<?php if (!empty($url)): ?>
-        <span>permalink: <?= V::e(preg_replace('#^https?://#', '', (string) $url)) ?></span>
+<?php endif; ?>
+<?php if (!empty($pm)): ?>
+        <?= H::dato('Para banda de música', '<a href="https://www.patrimoniomusical.com/bd-autor-' . (int) $pm . '" target="_blank" rel="noopener">Ver ficha en Patrimonio Musical</a>') ?>
+
+<?php endif; ?>
+    </dl>
+<?php if ($t($a['BIO'])): ?>
+    <h2 id="bio">Biografía</h2>
+    <p class="prosa"><?= str_replace(['&lt;br&gt;', '&lt;br/&gt;', '&lt;br /&gt;'], '<br>', V::e($a['BIO'])) ?></p>
 <?php endif; ?>
     </div>
+<?php if ($nD > 0): ?>
+    <div class="pc">
+    <h2>Destino de sus marchas</h2>
+<?php $tablaDestino(array_slice($destino, 0, 8), false); ?>
+<?php if ($nD > 8): ?>
+    <p class="mas"><a href="#destino">Ver los <?= $nD ?> municipios</a></p>
+<?php endif; ?>
+    </div>
+<?php endif; ?>
+</section>
+
+<section id="obra" class="seccion" aria-label="Marchas">
+    <h2 class="seccion-t">Marchas</h2>
+<?php if ($nM >= 10): ?>
+    <?= H::filtro('obra-table', 'Filtrar marchas') ?>
+<?php endif; ?>
+    <?= V::capture('_tabla_marchas', ['filas' => $a['marchas'], 'columnas' => ['dedicatoria', 'banda', 'anio'], 'id' => 'obra-table', 'ordenaJs' => true]) ?>
+</section>
+
+<?php if ($nD > 0): ?>
+<section id="destino" class="seccion" aria-label="Destino">
+    <h2 class="seccion-t">Destino de sus marchas</h2>
+<?php $tablaDestino($destino, true); ?>
+</section>
+<?php endif; ?>
+
+<?= H::permalink($url) ?>
+
 </article>

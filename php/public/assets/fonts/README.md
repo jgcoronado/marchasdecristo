@@ -35,3 +35,18 @@ Dos letras con remates, ninguna sin ellos (ver `redesign.css`):
 
 Inter sigue declarada en `app.css` pero ya no se descarga en pantalla.
 Licencias SIL OFL 1.1: `OFL-IbarraRealNova.txt` y `OFL-SourceSerif4.txt`.
+
+## Diseño del catálogo 2026-12-c
+
+Las letras que se usan hoy (ver `catalogo.css`, que las declara):
+
+- **Ibarra Real Nova** 700: marca y títulos. La misma de arriba.
+- **PT Sans** 400 y 700 (`pt-sans-{peso}.woff2`): texto y tablas. Subconjunto
+  latino de `@fontsource/pt-sans`, sin cambios. Licencia: `OFL-PTSans.txt`.
+- **Open Sans condensada** 400 y 700 (`open-sans-condensed-{peso}.woff2`):
+  pestañas, enlaces de tabla, menú y botones. Son instancias estáticas a
+  anchura 75 de la Open Sans variable de Google Fonts, recortadas al alfabeto
+  latino con fonttools. Licencia: `OFL-OpenSans.txt`.
+
+Source Serif 4 e Inter siguen declaradas en las hojas anteriores, pero ninguna
+página las pide ya.

@@ -103,108 +103,201 @@ final class Html
     ];
 
     /**
-     * Botonera "Escuchar en …" a partir de [servicio => url] (ver EnlaceRepo::publicadosDe).
-     * Devuelve '' si no hay enlaces, para poder incrustarlo sin comprobaciones extra.
+     * Botonera de escucha: un botón por servicio, solo con su icono, todos del
+     * mismo ancho y repartidos por la celda. El nombre va en aria-label y title.
+     * Devuelve '' si no hay enlaces.
      *
-     * @param array<string,string> $enlaces
+     * Un servicio desconocido (un marcha.AUDIO que no es de ninguno de los
+     * seis) lleva el altavoz genérico y la etiqueta «Escuchar».
+     *
+     * @param array<string,string> $enlaces [servicio => url]
      */
     public static function streaming(array $enlaces): string
     {
         if ($enlaces === []) return '';
-        return self::botonesEscucha($enlaces);
+        /** @var array<string,string>|null $iconos */
+        static $iconos = null;
+        $iconos ??= require APP_DIR . '/data/iconos_escucha.php';
+
+        // Orden canónico de servicios (el de las etiquetas) y, detrás, el resto.
+        $ordenado = array_intersect_key(array_replace(array_fill_keys(array_keys(self::STREAMING_LABELS), null), $enlaces), $enlaces);
+        $out = '';
+        foreach ($ordenado as $servicio => $url) {
+            $label = self::STREAMING_LABELS[$servicio] ?? null;
+            $texto = $label !== null ? 'Escuchar en ' . $label : 'Escuchar';
+            $svg = isset($iconos[$servicio])
+                ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' . $iconos[$servicio] . '"/></svg>'
+                : self::icono('altavoz');
+            $out .= '<a class="stream-' . self::e($servicio) . '" href="' . self::e($url) . '" aria-label="' . self::e($texto)
+                . '" title="' . self::e($label ?? 'Escuchar') . '" target="_blank" rel="noopener noreferrer nofollow">' . $svg . '</a>';
+        }
+        return '<div class="servicios' . (count($ordenado) > 4 ? ' servicios-muchos' : '') . '">' . $out . '</div>';
     }
 
     /**
-     * Sección "Escuchar" de la ficha de marcha.
+     * Filas «Escuchar» de la ficha de marcha: [etiqueta => botonera]. Vacío si
+     * no hay dónde oírla.
      *
-     * Todas las escuchas se pintan como el MISMO botón, venga el enlace de
-     * `marcha.AUDIO` o de `enlace_streaming`: antes el vídeo de YouTube salía
-     * como miniatura grande y el resto como botoncitos, lo que sugería una
-     * jerarquía entre servicios que no existe — solo reflejaba de qué columna
-     * de la BD había salido cada uno.
-     *
-     * Cuando la marcha tiene ya sus años ($conVersiones), los enlaces se
-     * reparten en dos pestañas: una marcha de 1950 no se toca hoy como se tocó
-     * al estrenarse, y mezclar ambas grabaciones en una lista plana engaña
-     * sobre lo que se va a oír. Las pestañas son radios + CSS, sin JS.
+     * Con la marcha ya antigua ($conVersiones) y grabaciones de las dos épocas
+     * salen dos filas: una marcha de 1950 no se toca hoy como se estrenó, y
+     * mezclarlas engaña sobre lo que se va a oír. Una versión sin enlaces no
+     * lleva fila.
      *
      * @param array{original: array<string,string>, actual: array<string,string>} $porVersion
-     * @param string|null $audio  marcha.AUDIO — su servicio se detecta; sin año
-     *                            conocido cae siempre en la versión actual.
+     * @param string|null $audio  marcha.AUDIO — su servicio se detecta. No lleva
+     *                            año de grabación, así que cuenta como versión
+     *                            actual, y gana al enlace curado del mismo
+     *                            servicio: lo puso una persona en la ficha.
+     * @return array<string,string>
      */
-    public static function escuchar(array $porVersion, ?string $audio, bool $conVersiones, int $idMarcha): string
+    public static function filasEscuchar(array $porVersion, ?string $audio, bool $conVersiones): array
     {
         $original = $porVersion['original'] ?? [];
         $actual = $porVersion['actual'] ?? [];
-
-        // marcha.AUDIO no lleva año de grabación, así que se le asigna la
-        // versión actual. Si ya hay un enlace curado del mismo servicio, gana
-        // AUDIO: es el que un humano puso a mano en la ficha.
         $audio = trim((string) $audio);
         if ($audio !== '' && preg_match('~^https?://~i', $audio) === 1) {
-            // Servicio no reconocido: se enseña igual, con etiqueta neutra.
             $svc = Media::embedDeUrl($audio)['servicio'] ?? 'otro';
             $actual = [$svc => $audio] + $actual;
         }
-
-        if ($original === [] && $actual === []) return '';
-
-        // Sin antigüedad suficiente no hay pestañas: serían dos, una vacía,
-        // para no decir nada.
-        if (!$conVersiones) {
-            // La actual gana cuando el mismo servicio está en las dos.
-            return '<div class="listen">' . self::botonesEscucha($actual + $original) . '</div>';
+        if ($original === [] && $actual === []) return [];
+        if (!$conVersiones || $original === []) {
+            return ['Escuchar' => self::streaming($actual + $original)];
         }
-
-        $n = 'ver-m' . $idMarcha;
-        // Se abre en "actual" cuando no hay ninguna grabación de época: abrir en
-        // una pestaña vacía sería enseñar un hueco como primera impresión.
-        $abreOriginal = $original !== [];
-
-        return '<div class="listen"><div class="vtabs">'
-            . '<input class="vtab-in vtab-in-o" type="radio" name="' . self::e($n) . '" id="' . self::e($n) . '-o"'
-                . ($abreOriginal ? ' checked' : '') . '>'
-            . '<input class="vtab-in vtab-in-a" type="radio" name="' . self::e($n) . '" id="' . self::e($n) . '-a"'
-                . ($abreOriginal ? '' : ' checked') . '>'
-            . '<div class="vtab-bar">'
-            . '<label class="vtab vtab-o" for="' . self::e($n) . '-o">Versión original</label>'
-            . '<label class="vtab vtab-a" for="' . self::e($n) . '-a">Versión actual</label>'
-            . '</div>'
-            . '<div class="vtab-panel vtab-panel-o">'
-            . ($original !== []
-                ? self::botonesEscucha($original)
-                : '<p class="vtab-vacio">Sin grabaciones de la época documentadas.</p>')
-            . '</div>'
-            . '<div class="vtab-panel vtab-panel-a">'
-            . ($actual !== []
-                ? self::botonesEscucha($actual)
-                : '<p class="vtab-vacio">Sin grabaciones actuales documentadas.</p>')
-            . '</div>'
-            . '</div></div>';
+        $filas = ['Versión original' => self::streaming($original)];
+        if ($actual !== []) $filas['Versión actual'] = self::streaming($actual);
+        return $filas;
     }
 
-    /** @param array<string,string> $enlaces [servicio => url] */
-    private static function botonesEscucha(array $enlaces): string
-    {
-        // Orden canónico de servicios (el de las etiquetas), con los no
-        // reconocidos al final. Así las dos pestañas presentan los mismos
-        // servicios en la misma posición.
-        $ordenado = [];
-        foreach (array_keys(self::STREAMING_LABELS) as $s) {
-            if (isset($enlaces[$s])) $ordenado[$s] = $enlaces[$s];
-        }
-        foreach ($enlaces as $s => $url) {
-            if (!isset($ordenado[$s])) $ordenado[$s] = $url;
-        }
+    // ── Piezas del catálogo (rediseño 2026-12-c, ver catalogo.css) ───────────
+    private const ICONOS = [
+        'disco' => '<circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="3"/>',
+        'altavoz' => '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
+        'tambor' => '<ellipse cx="12" cy="8" rx="8" ry="3.2"/><path d="M4 8v8c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2V8M4 9l5 9.6M20 9l-5 9.6M12 11.2v8"/>',
+        'lupa' => '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+        'menu' => '<path d="M3 6h18M3 12h18M3 18h18"/>',
+    ];
 
-        $btns = '';
-        foreach ($ordenado as $servicio => $url) {
-            $label = self::STREAMING_LABELS[$servicio]
-                ?? ($servicio === 'otro' ? 'Escuchar' : ucfirst((string) $servicio));
-            $btns .= '<a class="stream-btn stream-' . self::e($servicio) . '" href="' . self::e($url)
-                . '" target="_blank" rel="noopener noreferrer nofollow">' . self::e($label) . '</a>';
+    /** Icono de trazo. Con $texto lo lee un lector de pantalla; sin él, es decorativo. */
+    public static function icono(string $nombre, string $texto = ''): string
+    {
+        return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" '
+            . ($texto !== '' ? 'role="img" aria-label="' . self::e($texto) . '">' : 'aria-hidden="true">')
+            . self::ICONOS[$nombre] . '</svg>';
+    }
+
+    /** Año de cuatro cifras o cadena vacía: lo que no consta se deja en blanco. */
+    public static function anio(mixed $v): string
+    {
+        return preg_match('/^\d{4}$/', (string) $v) === 1 ? (string) $v : '';
+    }
+
+    /** 297 → "4' 57''" */
+    public static function duracion(mixed $segundos): string
+    {
+        $s = (int) $segundos;
+        return $s > 0 ? intdiv($s, 60) . "' " . str_pad((string) ($s % 60), 2, '0', STR_PAD_LEFT) . "''" : '';
+    }
+
+    /**
+     * Celda «Audio» de una marcha: disco si está grabada, altavoz si se puede
+     * escuchar. Cada icono tiene su hueco fijo, el disco siempre a la izquierda.
+     */
+    public static function audio(mixed $grabaciones, mixed $seEscucha): string
+    {
+        $grabada = (int) $grabaciones > 0;
+        if (!$grabada && empty($seEscucha)) return '';
+        return '<span class="audio">'
+            . ($grabada ? '<span title="Grabada en disco">' . self::icono('disco', 'Grabada en disco') . '</span>' : '<span></span>')
+            . (!empty($seEscucha) ? '<span title="Se puede escuchar">' . self::icono('altavoz', 'Se puede escuchar') . '</span>' : '<span></span>')
+            . '</span>';
+    }
+
+    /** Qué significa cada icono de la columna «Audio»; va debajo de la tabla. */
+    public static function leyendaAudio(): string
+    {
+        return '<p class="leyenda"><span>' . self::icono('disco') . ' Grabada en disco</span><span>'
+            . self::icono('altavoz') . ' Se puede escuchar</span></p>';
+    }
+
+    /** Fila etiqueta / valor de una <dl class="datos">. $valor y $nota ya van escapados. */
+    public static function dato(string $etiqueta, string $valor, string $nota = '', string $id = ''): string
+    {
+        return '<div class="dato"' . ($id !== '' ? ' id="' . self::e($id) . '"' : '') . '><dt>' . self::e($etiqueta) . '</dt><dd><div>' . $valor
+            . ($nota !== '' ? '<span class="nota">' . $nota . '</span>' : '') . '</div></dd></div>';
+    }
+
+    /**
+     * Barra de pestañas: enlaces a las secciones de la propia página. Todo el
+     * contenido va en el HTML; catalog.js enseña una sección cada vez y, sin
+     * JS, la página se lee entera y la barra hace de índice.
+     *
+     * @param array<string,string> $pestanas [id de la sección => rótulo]
+     */
+    public static function pestanas(array $pestanas, string $activa, string $nombre = 'Secciones de la ficha'): string
+    {
+        $out = '';
+        foreach ($pestanas as $id => $rotulo) {
+            $out .= '<a href="#' . self::e($id) . '" class="pest pest-' . self::e($id) . ($id === $activa ? ' activa' : '') . '">' . self::e($rotulo) . '</a>';
         }
-        return '<div class="streaming"><span class="streaming-lbl">Escuchar en</span>' . $btns . '</div>';
+        return '<div class="pests"><nav data-pestanas aria-label="' . self::e($nombre) . '">' . $out . '</nav></div>';
+    }
+
+    /** Enlace permanente al pie de una ficha. */
+    public static function permalink(?string $url): string
+    {
+        if ($url === null || $url === '') return '';
+        return '<p class="permalink">Enlace permanente: <a href="' . self::e($url) . '">' . self::e((string) preg_replace('#^https?://#', '', $url)) . '</a></p>';
+    }
+
+    /** Enlace de una cabecera de tabla que ordena en el servidor. Sin flechas: el sentido lo dice aria-sort. */
+    public static function orden(string $texto, string $href): string
+    {
+        return '<a rel="nofollow" class="ordena" href="' . self::e($href) . '">' . self::e($texto) . '</a>';
+    }
+
+    /** @param string $dato id de la tabla que filtra */
+    public static function filtro(string $dato, string $rotulo): string
+    {
+        return '<div class="filtro"><input type="search" class="filter" placeholder="' . self::e($rotulo) . '" aria-label="' . self::e($rotulo)
+            . '" data-filter="' . self::e($dato) . '" data-count="' . self::e($dato) . '-n"><span id="' . self::e($dato) . '-n" role="status"></span></div>';
+    }
+
+    /**
+     * Paginador de un listado con el selector de resultados por página.
+     *
+     * @param array<string,string> $criteria criterios activos ('limit' y 'page' no viajan aquí)
+     * @param list<int> $opciones tamaños de página; [] si es fijo (los hubs)
+     */
+    public static function paginador(int $pagina, int $total, int $limit, string $ruta, array $criteria, array $opciones = [10, 20, 50]): string
+    {
+        $limpios = array_filter($criteria, static fn($v): bool => trim((string) $v) !== '');
+        $n = max(1, (int) ceil($total / $limit));
+        $url = static function (int $p, int $lim) use ($ruta, $limpios, $opciones): string {
+            // La página limpia (sin filtros, tamaño por defecto) es la única
+            // indexable: su URL solo lleva ?page (ver Pages::listadoMeta).
+            $q = $limpios + ($p > 1 ? ['page' => $p] : []) + ($opciones !== [] && $lim !== 20 ? ['limit' => $lim] : []);
+            return $ruta . ($q !== [] ? '?' . http_build_query($q) : '');
+        };
+        $out = '<nav class="paginador" aria-label="Paginación">';
+        if ($n > 1) {
+            $out .= '<span class="pag-paginas">';
+            $out .= $pagina > 1 ? '<a class="pag-flecha" rel="prev" aria-label="Página anterior" href="' . self::e($url($pagina - 1, $limit)) . '">‹</a>' : '<span class="pag-flecha" aria-hidden="true"></span>';
+            foreach (self::pageList($pagina, $n) as $p) {
+                if ($p === '…') $out .= '<span>…</span>';
+                elseif ($p === $pagina) $out .= '<strong aria-current="page">' . $p . '</strong>';
+                else $out .= '<a href="' . self::e($url((int) $p, $limit)) . '">' . $p . '</a>';
+            }
+            if ($pagina < $n) $out .= '<a class="pag-flecha" rel="next" aria-label="Página siguiente" href="' . self::e($url($pagina + 1, $limit)) . '">›</a>';
+            $out .= '</span>';
+        }
+        if ($opciones !== [] && $total > min($opciones)) {
+            $out .= '<span class="pag-tam">Por página ';
+            foreach ($opciones as $o) {
+                $out .= $o === $limit ? '<strong>' . $o . '</strong>' : '<a rel="nofollow" href="' . self::e($url(1, $o)) . '">' . $o . '</a>';
+            }
+            $out .= '</span>';
+        }
+        return $out . '</nav>';
     }
 
     // ── Pagination ───────────────────────────────────────────────────────────
@@ -241,29 +334,6 @@ final class Html
             $out .= '<a class="btn btn-sm btn-ghost" href="' . self::e($url($currentPage + 1)) . '">Siguiente ›</a>';
         }
         return $out . '</nav>';
-    }
-
-    /**
-     * Selector de resultados por página, como enlaces en la barra de la lista.
-     * Antes era un <select> dentro del formulario de búsqueda avanzada: cambiar
-     * cuántos resultados ver obligaba a desplegar el panel y enviar el
-     * formulario, cuando no es un criterio de búsqueda sino una preferencia de
-     * visualización. Va al lado de "orden", que es de la misma naturaleza.
-     *
-     * @param array<string,string> $criteria criterios activos ('limit' y 'page' NO viajan aquí)
-     */
-    public static function porPagina(int $limit, string $basePath, array $criteria, array $opciones = [10, 20, 50]): string
-    {
-        // Control segmentado (ver .toolbar .sortby en app.css): la etiqueta es
-        // una celda propia y el filete entre celdas sustituye al separador "·".
-        $out = '<span class="sortby"><span class="lbl">por página</span>';
-        foreach ($opciones as $opt) {
-            $params = array_merge(array_filter($criteria, static fn($v) => (string) $v !== ''), ['limit' => (string) $opt]);
-            $href = $basePath . '?' . http_build_query($params);
-            $cls = $opt === $limit ? ' class="on"' : '';
-            $out .= '<a rel="nofollow" href="' . self::e($href) . '"' . $cls . '>' . (int) $opt . '</a>';
-        }
-        return $out . '</span>';
     }
 
     /** @return list<int|string> */

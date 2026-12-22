@@ -1,4 +1,4 @@
-<?php use App\View as V; use App\Slug as S; use App\Pages as P;
+<?php use App\View as V; use App\Pages as P;
 /** Marchas que cumplen aniversario redondo en un año (N-09).
  *  @var string $h1  @var string $anio
  *  @var list<array{ANIOS:int,ANIO_COMPUESTO:int,result:array}> $tramos
@@ -25,30 +25,7 @@ $num = static fn($n): string => number_format((int) $n, 0, ',', '.');
         <details class="collapse" open>
             <summary class="collapse-title"><?php if ($centenario): ?>🎉 <?php endif; ?><?= $t['ANIOS'] ?> años — compuestas en <?= $t['ANIO_COMPUESTO'] ?><?php if ($centenario): ?> (centenario)<?php endif; ?></summary>
             <div class="collapse-content">
-                <div class="scrollx tableList">
-                <table class="reg apila">
-                    <thead><tr>
-                        <th>Marcha</th>
-                        <th>Compositor</th>
-                        <th>Prov.</th>
-                        <th class="num">Grab.</th>
-                    </tr></thead>
-                    <tbody>
-<?php foreach ($result['data'] as $m): ?>
-                        <tr>
-                            <td class="ap-t"><a href="<?= V::e(S::buildDetailPath('marcha', $m['ID_MARCHA'], (string) $m['TITULO'])) ?>"><?= V::e($m['TITULO']) ?></a></td>
-                            <td class="ap-l">
-<?php foreach ($m['AUTOR'] as $a): ?>
-                                <div><a href="<?= V::e(S::buildDetailPath('autor', $a['autorId'], (string) $a['nombre'])) ?>"><?= V::e($a['nombre']) ?></a></div>
-<?php endforeach; ?>
-                            </td>
-                            <td class="ap-m<?= empty($m['PROVINCIA']) ? ' ap-v' : '' ?>"><?= !empty($m['PROVINCIA']) ? V::e($m['PROVINCIA']) : '<span class="muted">—</span>' ?></td>
-                            <td class="num ap-m<?= (int) $m['N_GRAB'] > 0 ? '' : ' ap-v' ?>" data-l="Grabaciones"><?= (int) $m['N_GRAB'] ?></td>
-                        </tr>
-<?php endforeach; ?>
-                    </tbody>
-                </table>
-                </div>
+                <?= V::capture('_tabla_marchas', ['filas' => $result['data'], 'columnas' => ['autor', 'dedicatoria', 'localidad']]) ?>
 <?php if ($total > (int) $result['rowsReturned']): ?>
                 <p class="muted">Mostrando <?= $num($result['rowsReturned']) ?> de <?= $num($total) ?> —
                     <a href="<?= V::e(P::anioHubPath($t['ANIO_COMPUESTO'])) ?>">ver el catálogo completo de <?= $t['ANIO_COMPUESTO'] ?></a>.</p>

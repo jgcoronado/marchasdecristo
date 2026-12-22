@@ -652,7 +652,8 @@ final class Pages
         $relacionadas = Repo::marchasRelacionadas(
             (int) $m['ID_MARCHA'],
             array_map(static fn(array $a): int => (int) $a['ID_AUTOR'], $m['AUTORES_FICHA'] ?? []),
-            isset($m['DEDICATORIA']) ? (string) $m['DEDICATORIA'] : null,
+            preg_match('/^\d{4}$/', (string) $m['FECHA']) === 1 ? (int) $m['FECHA'] : null,
+            isset($m['LOCALIDAD']) ? (string) $m['LOCALIDAD'] : null,
             !empty($m['BANDA_ESTRENO']) ? (int) $m['BANDA_ESTRENO'] : null
         );
 

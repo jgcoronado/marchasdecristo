@@ -1,126 +1,76 @@
 <?php use App\View as V; use App\Slug as S; use App\Html as H; use App\Mapa;
-/** @var array<string,string> $criteria @var array|null $result @var int $page @var int $limit */
+/** @var array<string,string> $criteria @var array $result @var int $page @var int $limit */
 $val = static fn(string $k): string => V::e($criteria[$k] ?? '');
-$num = static fn($n): string => number_format((int) $n, 0, ',', '.');
-
-// Los sentinelas heredados de la era MySQL llegan como 0 o "0" (ver banda_list).
-$anio = static function ($a): string {
-    $n = (int) $a;
-    return $n > 0 ? (string) $n : '—';
+$c = static fn(string $k): string => trim((string) ($criteria[$k] ?? ''));
+$total = (int) $result['totalRows'];
+$href = static function (array $over) use ($criteria): string {
+    $q = array_filter(array_merge($criteria, $over), static fn($x) => $x !== '' && $x !== null);
+    unset($q['page']);
+    return '/autor' . ($q !== [] ? '?' . http_build_query($q) : '');
 };
-$defuncion = static function ($d): string {
-    return $d === null ? '—' : (string) $d;
-};
-/** "PROVINCIA|N" del subselect → "Sevilla (12)", sin la etiqueta "mayoría de marchas para:". */
-$mayoria = static function (?string $topProvinciaN): string {
-    if ($topProvinciaN === null || $topProvinciaN === '') return '—';
-    [$prov, $n] = explode('|', $topProvinciaN, 2);
+/** "PROVINCIA|N" del subselect → "Sevilla (12)". */
+$masDedicadas = static function (?string $v): string {
+    if ($v === null || $v === '') return '';
+    [$prov, $n] = explode('|', $v, 2);
     return $prov . ' (' . $n . ')';
 };
+$orden = static function (array $a): string {
+    $ap = trim((string) ($a['APELLIDOS'] ?? '')); $no = trim((string) ($a['NOMBRE'] ?? ''));
+    return $ap !== '' && $no !== '' ? $ap . ', ' . $no : $ap . $no;
+};
 
-$hayFiltroAvanzado = array_filter(
-    array_intersect_key($criteria, array_flip(['nacDesde', 'nacHasta', 'fallecido', 'minMarchas', 'provincia'])),
-    static fn($x) => trim((string) $x) !== ''
-) !== [];
-$hayFiltro = $val('nombre') !== '' || $hayFiltroAvanzado;
-?>
-<div class="stack list-page">
-    <div class="toolbar">
-        <h1 class="rescount">Compositores<?php if ($result !== null): ?> — <b><?= $num($result['totalRows']) ?></b> registros<?php endif; ?></h1>
-<?php if ($hayFiltro): ?>
-        <a class="clearall" href="/autor">limpiar filtros ×</a>
-<?php endif; ?>
-    </div>
+$activos = [];
+if ($c('nombre') !== '') $activos[] = ['Nombre', $c('nombre'), $href(['nombre' => ''])];
+if ($c('nacDesde') !== '' || $c('nacHasta') !== '') {
+    $rango = $c('nacDesde') === '' ? 'hasta ' . $c('nacHasta') : ($c('nacHasta') === '' ? 'desde ' . $c('nacDesde') : $c('nacDesde') . ' a ' . $c('nacHasta'));
+    $activos[] = ['Año de nacimiento', $rango, $href(['nacDesde' => '', 'nacHasta' => ''])];
+}
+if ($c('minMarchas') !== '') $activos[] = ['Marchas', 'más de ' . $c('minMarchas'), $href(['minMarchas' => ''])];
+if ($c('provincia') !== '') $activos[] = ['Provincia con más marchas', $c('provincia'), $href(['provincia' => ''])];
+if ($c('fallecido') !== '') $activos[] = ['Solo', 'fallecidos', $href(['fallecido' => ''])];
+$enCriterios = array_filter(['nacDesde', 'nacHasta', 'minMarchas', 'provincia', 'fallecido'], static fn(string $k): bool => $c($k) !== '') !== [];
 
-    <form class="list-search" action="/autor" method="GET" role="search" aria-label="Buscar compositores">
-        <svg class="list-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" name="nombre" value="<?= $val('nombre') ?>" placeholder="Nombre del compositor…" aria-label="Buscar compositores">
-<?php foreach ($criteria as $ck => $cv): if ($ck === 'nombre' || $ck === 'page' || trim((string) $cv) === '') continue; ?>
-        <input type="hidden" name="<?= V::e($ck) ?>" value="<?= V::e((string) $cv) ?>">
-<?php endforeach; ?>
-        <button class="btn btn-neutral" type="submit">Buscar</button>
-    </form>
-
-    <form class="buscar-form-adv" action="/autor" method="GET" role="search" aria-label="Búsqueda avanzada de compositores">
-        <details class="adv"<?= $hayFiltroAvanzado ? ' open' : '' ?>>
-            <summary>Más criterios</summary>
-<?php if ($val('nombre') !== ''): ?>
-            <input type="hidden" name="nombre" value="<?= $val('nombre') ?>">
-<?php endif; ?>
-            <div class="adv-grid">
-                <div class="field">
-                    <label class="field-label" for="nacDesde">Año de nacimiento — desde</label>
-                    <input id="nacDesde" class="input" type="text" inputmode="numeric" name="nacDesde"
-                           value="<?= $val('nacDesde') ?>" placeholder="1950 o 50" maxlength="4">
-                </div>
-                <div class="field">
-                    <label class="field-label" for="nacHasta">Año de nacimiento — hasta</label>
-                    <input id="nacHasta" class="input" type="text" inputmode="numeric" name="nacHasta"
-                           value="<?= $val('nacHasta') ?>" placeholder="1975 o 75" maxlength="4">
-                </div>
-                <div class="field">
-                    <label class="field-label" for="minMarchas">Más de X marchas compuestas</label>
-                    <input id="minMarchas" class="input" type="number" name="minMarchas" min="1"
-                           value="<?= $val('minMarchas') ?>" placeholder="10">
-                </div>
-                <div class="field">
-                    <label class="field-label" for="provincia">Provincia con más marchas dedicadas</label>
-                    <select id="provincia" class="input" name="provincia">
-                        <option value="">— Cualquiera —</option>
-<?php foreach (Mapa::provinciasOrdenExplorador() as $p): $sel = ($criteria['provincia'] ?? '') === $p; ?>
-                        <option value="<?= V::e($p) ?>"<?= $sel ? ' selected' : '' ?>><?= V::e($p) ?></option>
-<?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="field field-check">
-                    <label class="field-label" for="fallecido">
-                        <input id="fallecido" type="checkbox" name="fallecido" value="1"<?= $val('fallecido') !== '' ? ' checked' : '' ?>>
-                        Solo compositores fallecidos
-                    </label>
-                </div>
-            </div>
-            <div class="adv-actions">
-                <button class="btn btn-sm btn-neutral" type="submit">Buscar</button>
-<?php if ($hayFiltro): ?>
-                <a href="/autor">limpiar</a>
-<?php endif; ?>
-            </div>
-        </details>
-    </form>
-
-<?php if ($result !== null): $total = (int) $result['totalRows'];
-    $hayDefuncion = array_reduce($result['data'] ?? [], static fn(bool $c, array $a): bool => $c || $a['F_DEF'] !== null, false); ?>
-    <section>
+// Defunción: solo cuando alguna fila la tiene, para no dejar una columna vacía.
+$hayDef = array_filter($result['data'], static fn(array $a): bool => (int) ($a['F_DEF'] ?? 0) > 1000) !== [];
+ob_start(); ?>
+                <label class="criterio"><span>Nombre</span><input class="campo" type="text" name="nombre" value="<?= $val('nombre') ?>"></label>
+                <div class="criterio" role="group" aria-labelledby="cr-nac"><span id="cr-nac">Año de nacimiento</span><span class="rango"><input class="campo" type="text" inputmode="numeric" maxlength="4" name="nacDesde" value="<?= $val('nacDesde') ?>" aria-label="Nacido desde"> a <input class="campo" type="text" inputmode="numeric" maxlength="4" name="nacHasta" value="<?= $val('nacHasta') ?>" aria-label="Nacido hasta"></span></div>
+                <label class="criterio"><span>Más de X marchas</span><input class="campo" type="number" min="1" name="minMarchas" value="<?= $val('minMarchas') ?>"></label>
+                <label class="criterio"><span>Provincia con más marchas</span><select class="campo" name="provincia"><option value="">Cualquiera</option><?php foreach (Mapa::provinciasOrdenExplorador() as $p): ?><option<?= $c('provincia') === $p ? ' selected' : '' ?>><?= V::e($p) ?></option><?php endforeach; ?></select></label>
+                <label class="criterio"><span>Solo fallecidos</span><input type="checkbox" name="fallecido" value="1"<?= $c('fallecido') !== '' ? ' checked' : '' ?>></label>
+<?php $criterios = (string) ob_get_clean(); ?>
+<?= V::capture('_buscador', [
+    'titulo' => 'Compositores', 'total' => $total, 'ruta' => '/autor', 'campo' => 'nombre', 'rotulo' => 'Nombre del compositor',
+    'criteria' => $criteria, 'criterios' => $criterios, 'enCriterios' => $enCriterios, 'facetas' => '', 'activos' => $activos,
+]) ?>
+<section class="resultados" aria-label="Resultados">
 <?php if ($total === 0): ?>
-        <p class="bio-empty">No se han encontrado compositores con esos criterios.</p>
+    <p>No se han encontrado compositores con esos criterios.</p>
 <?php else: ?>
-        <div class="toolbar toolbar-orden">
-            <?= H::porPagina($limit, '/autor', $criteria) ?>
-        </div>
+    <table class="tabla num-2">
+        <thead><tr>
+            <th scope="col" class="p">Nombre</th>
+            <th scope="col" class="n n1"><span class="mov">Nac.</span><span class="pc">Nacimiento</span></th>
+<?php if ($hayDef): ?>
+            <th scope="col" class="n pc">Fallecimiento</th>
 <?php endif; ?>
-<?php if ($total > 0): ?>
-        <div class="scrollx tableList">
-            <table class="table table-zebra table-sm apila">
-                <thead><tr>
-                    <th>Nombre</th><th class="nums">Nacimiento</th><?php if ($hayDefuncion): ?><th>Defunción</th><?php endif; ?><th class="nums">Marchas</th><th>Mayoría de marchas</th>
-                </tr></thead>
-                <tbody>
-<?php foreach ($result['data'] as $a): ?>
-                    <tr>
-                        <td class="ap-t"><a href="<?= V::e(S::buildDetailPath('autor', $a['ID_AUTOR'], (string) $a['NOMBRE_COMPLETO'])) ?>"><?= V::e($a['NOMBRE_COMPLETO']) ?></a></td>
-                        <td class="nums ap-m<?= $anio($a['F_NAC']) === '—' ? ' ap-v' : '' ?>" data-l="Nacimiento"><?= $anio($a['F_NAC']) ?></td>
-<?php if ($hayDefuncion): ?>
-                        <td class="ap-m<?= $a['F_DEF'] === null ? ' ap-v' : '' ?>" data-l="Defunción"><?= $defuncion($a['F_DEF']) ?></td>
+            <th scope="col" class="n n2">Marchas</th>
+            <th scope="col" class="s">Provincia con más marchas dedicadas</th>
+        </tr></thead>
+        <tbody>
+<?php foreach ($result['data'] as $a): $mas = $masDedicadas($a['TOP_PROVINCIA_N']); $def = (int) ($a['F_DEF'] ?? 0); ?>
+            <tr>
+                <td class="p"><a href="<?= V::e(S::buildDetailPath('autor', $a['ID_AUTOR'], (string) $a['NOMBRE_COMPLETO'])) ?>"><?= V::e($orden($a)) ?></a></td>
+                <td class="n n1"><?= H::anio($a['F_NAC']) ?></td>
+<?php if ($hayDef): ?>
+                <td class="n pc"><?= $def > 1000 ? $def : '' ?></td>
 <?php endif; ?>
-                        <td class="nums ap-d" data-l="Marchas"><?= V::e($a['MARCHAS']) ?></td>
-                        <td class="ap-m<?= $mayoria($a['TOP_PROVINCIA_N']) === '—' ? ' ap-v' : '' ?>" data-l="Mayoría"><?= V::e($mayoria($a['TOP_PROVINCIA_N'])) ?></td>
-                    </tr>
+                <td class="n n2"><?= (int) $a['MARCHAS'] ?></td>
+                <td class="s"><?php if ($mas !== ''): ?><span class="mov">Más dedicadas: </span><?= V::e($mas) ?><?php endif; ?></td>
+            </tr>
 <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-        <?= H::pagination($page, $result['totalRows'], $limit, '/autor', $criteria) ?>
+        </tbody>
+    </table>
+    <?= H::paginador($page, $total, $limit, '/autor', $criteria) ?>
 <?php endif; ?>
-    </section>
-<?php endif; ?>
-</div>
+</section>

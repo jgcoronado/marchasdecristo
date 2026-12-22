@@ -123,7 +123,6 @@
     --mz-sep: 7%;      /* --sep: separador entre filas, más tenue que --line */
 }
 
-
 /* ── BLOQUE 3 · Tonos derivados — no editar, se calculan solos ───────────── */
 :root {
     /* Superficies y filetes: la tinta tiñe la tarjeta (ver --mz-s2 y compañía
@@ -328,49 +327,7 @@ body > header {
     background: var(--card);
     border-bottom: 1px solid var(--line);
 }
-/* La cabecera llevaba tres piezas en dos filas mal repartidas: marca y menú
-   juntos arriba y, debajo, el buscador centrado con un ancho propio (34rem)
-   que no coincidía con ninguna columna de la página. Ahora el reparto sigue a
-   las piezas: arriba la identidad y la herramienta (marca a la izquierda,
-   buscador a la derecha, que es donde se busca en todas partes) y debajo la
-   navegación, alineada con el contenido. El buscador gana presencia sin robarle
-   sitio al menú, que era lo que pasaba al meterlo todo en una línea.
-   .header-inner comparte ancho con <main> (ver body.p-catalogo), así que la
-   marca y el menú caen siempre sobre el borde de la primera tarjeta. */
-.header-inner { max-width: var(--wrap); margin: 0 auto; }
-.header-top {
-    display: flex; align-items: center; gap: 0.75rem 1rem;
-    padding: 1rem 1rem 0.6rem;
-}
-.header-top .brand { margin-right: auto; }
 body > header nav { margin: 0; padding: 0 1rem; }
-.brand { font-family: var(--serif); font-weight: 600; font-size: 1.4rem; letter-spacing: -0.01em; text-decoration: none; color: var(--ink); white-space: nowrap; }
-.brand .brand-sub { display: block; font-family: var(--sans); font-size: 0.8rem; letter-spacing: 0; color: var(--muted-c); font-weight: 400; margin-top: 0.1rem; }
-/* Nueve secciones a 0.92rem con 0.55rem de padding pedían 871px dentro de una
-   columna de 832: el <ul> se salía por la derecha del contenido (se veía:
-   "Acompañamientos" rebasaba el borde de la primera tarjeta). Se aprieta el
-   padding y se baja un punto el cuerpo —siguen por encima del suelo de 0.8rem—
-   para que quepan de verdad, y se deja flex-wrap con row-gap como red: cuando
-   se publique una sección más, la fila se parte limpia en vez de desbordar. */
-/* Rediseño 2026-12: alineado a la izquierda con el contenido, más aire entre
-   opciones y un indicador inferior fino para la sección activa. */
-.nav-links { list-style: none; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 0.1rem; margin: 0 0 0 -0.45rem; padding: 0; font-size: 0.9rem; }
-.nav-links a { text-decoration: none; color: var(--muted-c); padding: 0.75rem 0.45rem 0.7rem; border-bottom: 2px solid transparent; display: inline-block; }
-.nav-links a:hover { color: var(--ink); }
-/* La sección activa se marca con tinta plena y filete, NO con negrita: la
-   negrita ensancha esa única etiqueta y, con nueve secciones en 832px, basta
-   para que "Acompañamientos" se caiga a una segunda fila en su propia página y
-   no en las demás. El menú tiene que medir lo mismo en todas. */
-.nav-links a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--acc); }
-
-.site-search-row { margin: 0; padding: 0; display: flex; flex: 1 1 18rem; min-width: 0; justify-content: flex-end; }
-.site-search { position: relative; display: flex; align-items: center; gap: 0.6rem; border: 1px solid var(--line-ctrl); border-radius: var(--radius-sm); background: var(--card); padding: 0 0.6rem 0 0.75rem; min-height: 2.5rem; width: 100%; max-width: 24rem; color: var(--muted-c); }
-.site-search input { border: 0; background: none; font: inherit; font-size: 0.9rem; color: var(--ink); width: 100%; padding: 0; outline: none; }
-
-
-.site-search:focus-within { outline: 2px solid var(--acc); outline-offset: 1px; border-radius: var(--radius-sm); }
-.site-search input::placeholder { color: var(--faint); }
-.site-search .kbd { font-size: 0.72rem; color: var(--muted-c); border: 1px solid var(--line); border-radius: 4px; padding: 0 0.35rem; flex: none; }
 
 /* Autocompletado global (M3): desplegable bajo la caja de búsqueda. */
 .ac-panel { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 40; max-height: 22rem; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--sombra-panel); padding: 0.25rem; }
@@ -388,20 +345,6 @@ body > header nav { margin: 0; padding: 0 1rem; }
 .buscar-lista li { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.4rem 0; border-bottom: 1px solid var(--line); }
 .buscar-lista li:last-child { border-bottom: 0; }
 .buscar-sub { font-size: 0.84rem; color: var(--muted-c); margin-left: auto; text-align: right; }
-
-/* Menú móvil (sin JS, con <details>) */
-.nav-mobile { position: relative; display: none; }
-.nav-mobile > summary { list-style: none; cursor: pointer; padding: 0.35rem; border-radius: var(--radius-sm); display: inline-flex; color: var(--ink); }
-.nav-mobile > summary::-webkit-details-marker { display: none; }
-.nav-mobile > summary svg { width: 1.4rem; height: 1.4rem; }
-.nav-mobile ul {
-    position: absolute; right: 0; top: 100%; margin-top: 0.25rem;
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-    box-shadow: var(--sombra-media); width: 12rem; padding: 0.4rem; list-style: none;
-    display: flex; flex-direction: column; gap: 0.1rem; z-index: 30;
-}
-.nav-mobile ul a { display: block; padding: 0.5rem 0.6rem; border-radius: var(--radius-sm); text-decoration: none; color: var(--ink); font-size: 0.9rem; }
-.nav-mobile ul a:hover { background: var(--s2); }
 /* Botón de tema claro/oscuro: en la fila de arriba, detrás del buscador en
    escritorio y junto al menú en móvil (el buscador baja a su propia línea).
    Enseña la luna en claro y el sol en oscuro, el tema al que lleva; dark.css
@@ -444,16 +387,10 @@ main { flex: 1; width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 2r
    se ensanchara <main>, la marca y el menú dejarían de caer sobre el borde de
    la primera tarjeta. */
 body.p-catalogo main,
-body.p-catalogo .header-inner,
 body.p-catalogo footer .inner { max-width: var(--wrap-ancho); }
 /* Pantallas-tabla del panel: ver .main-ancho. */
 body.p-ancho main,
-body.p-ancho .header-inner,
-body.p-ancho footer .inner { max-width: min(90vw, 90rem); }
-/* Pantallas del panel que son tabla de trabajo (revisión de la importación de
-   pistas): el ancho de lectura les recorta columnas. Se les da el 90% de la
-   ventana, con un tope para que en un monitor muy ancho no se estire sin fin. */
-main.main-ancho { max-width: min(90vw, 90rem); }  /* legado: hoy lo pone body.p-ancho */
+body.p-ancho footer .inner { max-width: min(90vw, 90rem); }  /* legado: hoy lo pone body.p-ancho */
 main a { color: var(--enlace); text-decoration: none; }
 main a:not(.btn):hover { color: var(--acc); text-decoration: underline; }
 
@@ -512,8 +449,6 @@ h1 { font-family: var(--serif); font-size: clamp(1.8rem, 4.6vw, 2.5rem); font-we
    que cada bloque fuera una caja dentro de otra. */
 .record { background: none; padding: 0; }
 .record h1 { font-size: clamp(2.1rem, 6vw, 3.25rem); letter-spacing: -0.025em; margin: 0 0 0.3rem; line-height: 1.05; }
-/* Antetítulo de las fichas: qué es y su dato más identificativo. */
-.eyebrow { display: block; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-c); margin: 0 0 0.6rem; }
 /* Frase descriptiva bajo el título de las páginas de sección (mapa, búsqueda,
    datos…). En las fichas de entidad NO se usa: ahí repetía lo que la propia
    rejilla de datos dice dos líneas más abajo. */
@@ -539,14 +474,6 @@ dl.desc dd .cnt { display: block; margin-top: 0.1rem; }
    adorno sino contenido ("5.024 registros", "58 marchas compuestas"). */
 .cnt { font-size: 0.82rem; color: var(--faint); }
 
-/* Anclas de la ficha (Datos / Escuchar / Grabaciones): enlaces #ancla
-   normales, sin JS. Solo se pintan cuando la página es larga de verdad (ver
-   las plantillas): en una ficha que cabe en pantalla no llevan a ninguna
-   parte y solo añaden ruido. */
-.rectabs { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 1.5rem 0 0; font-size: 0.9rem; border-bottom: 1px solid var(--line); }
-.rectabs a { text-decoration: none; color: var(--muted-c); display: inline-block; padding: 0.35rem 0 0.7rem; margin-bottom: -1px; border-bottom: 2px solid transparent; }  /* área táctil ≥ 24px (WCAG 2.5.8) */
-.rectabs a:hover { color: var(--ink); border-bottom-color: var(--line-ctrl); }
-
 /* Cabecera de sección */
 /* Rediseño 2026-12: el encabezado de sección se separa por tamaño y espacio,
    sin filete debajo. */
@@ -565,34 +492,11 @@ dl.desc dd .cnt { display: block; margin-top: 0.1rem; }
 .shead-ciudad h2 { font-size: 1.35rem; }
 .filter { font: inherit; font-size: 0.88rem; border: 1px solid var(--line-ctrl); border-radius: var(--radius-sm); padding: 0 0.75rem; min-height: 2.25rem; background: var(--card); color: var(--ink); min-width: 11rem; }
 .filter::placeholder { color: var(--faint); }
-
-/* Escuchar: bloque abierto, no plegado. Es lo que la mayoría de visitantes
-   viene a hacer; esconderlo tras un clic era el peor intercambio de la ficha. */
-.listen { margin: 0.9rem 0 0; }
 .todo { font-size: 0.76rem; color: var(--rec); background: var(--rec-bg); border-radius: 3px; padding: 0.12rem 0.45rem; font-weight: 600; }
 .svcs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .svc { font-size: 0.88rem; color: var(--acc); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.32rem 0.7rem; text-decoration: none; }
 a.svc:hover { border-color: var(--acc); }
 .svc.off { color: var(--faint); }
-
-/* Versión original / versión actual (ficha de marcha, ver Html::escuchar).
-   Una marcha con muchos años no se toca hoy como el día que se estrenó, así
-   que a partir de cierta antigüedad sus escuchas se separan en dos pestañas.
-   Radios + selector de hermano: funciona sin JS y las flechas del teclado
-   cambian de pestaña sin código nuestro. */
-.vtabs { position: relative; }
-.vtab-in { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; }
-.vtab-bar { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); margin-bottom: 0.9rem; }
-.vtab { font-size: 0.86rem; color: var(--muted-c); cursor: pointer; padding: 0.35rem 0.8rem; border-radius: 6px; }
-.vtab:hover { color: var(--ink); background: var(--s3); }
-.vtab-in-o:checked ~ .vtab-bar .vtab-o,
-.vtab-in-a:checked ~ .vtab-bar .vtab-a { color: var(--ink); background: var(--s3); font-weight: 500; }
-.vtab-in-o:focus-visible ~ .vtab-bar .vtab-o,
-.vtab-in-a:focus-visible ~ .vtab-bar .vtab-a { outline: 2px solid var(--acc); outline-offset: 2px; }
-.vtab-panel { display: none; }
-.vtab-in-o:checked ~ .vtab-panel-o,
-.vtab-in-a:checked ~ .vtab-panel-a { display: block; }
-.vtab-vacio { font-size: 0.9rem; color: var(--faint); margin: 0.7rem 0 0.2rem; }
 
 /* Vídeo embebido: fachada sin cookies (no carga YouTube hasta pulsar).
    max-width limita la altura en pantallas anchas (16:9 a ancho completo del
@@ -612,10 +516,6 @@ a.svc:hover { border-color: var(--acc); }
 /* Notas del registro */
 .notas { font-size: 1rem; line-height: 1.7; margin: 0.8rem 0 0; text-wrap: pretty; }
 .bio-empty { color: var(--faint); font-size: 0.95rem; margin: 0.7rem 0 0.2rem; }
-/* Enlace a la ficha del autor en PatrimonioMusical.com (web afín) */
-.pm-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; margin: 1.2rem 0 0.4rem; padding: 0.8rem 2.5rem; background: var(--s2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
-.pm-banner p { margin: 0; flex: 1 1 22rem; font-size: 0.95rem; }
-.pm-banner p span { white-space: nowrap; }
 
 /* Tabla de grabaciones / obra — ordenable, con fila alterna en vez de filete */
 /* Rediseño 2026-12: la tabla va en su propia superficie (la ficha ya no es
@@ -700,11 +600,6 @@ table.reg, table.reg th, table.reg td,
 table.reg thead th { text-align: left; font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted-c); font-weight: 500; border-bottom: 1px solid var(--line); padding: 0.8rem 1rem; white-space: nowrap; }
 table.reg[data-sortable] thead th { cursor: pointer; user-select: none; }
 table.reg thead th .ar { color: var(--faint); font-size: 0.78rem; }
-/* Cabecera ordenable en servidor (banda/disco): la <th> es un enlace que
-   alterna asc/desc; ocupa toda la celda para que el área de clic sea amplia. */
-a.sortcol { display: inline-flex; align-items: baseline; gap: 0.3rem; color: inherit; text-decoration: none; white-space: nowrap; }
-a.sortcol:hover { color: var(--acc); }
-a.sortcol:hover .ar { color: var(--acc); }
 /* middle, no baseline: cuando la celda de autor apila varios <div> (marcha
    con varios compositores), "baseline" alinea por la primera línea y el
    título de la marcha -una sola línea- queda pegado arriba de una fila más
@@ -722,7 +617,6 @@ table.reg tbody td a { color: var(--ink); font-weight: 500; }
 table.reg tbody td.c2, table.reg tbody td.c2 a { color: var(--muted-c); font-weight: 400; }
 table.reg tbody td a:hover { color: var(--acc-hover); }
 table.reg td.num, table.reg th.num { text-align: right; }
-.badge-1a { font-size: 0.76rem; font-weight: 600; color: var(--est); background: var(--est-bg); border-radius: 3px; padding: 0.08rem 0.42rem; white-space: nowrap; margin-left: 0.45rem; }
 /* Grabación que abre con intro de percusión: la duración mostrada es la real,
    el icono explica por qué esa toma es ~40 s más larga que las demás.
    2026-10-06: vuelve el icono de tambor (el 2026-09-15 se había cambiado por
@@ -914,52 +808,25 @@ ol.acs-serie .b.vig a { font-weight: 600; }
 .toolbar .rescount b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .toolbar .h1-compartir { margin: 0 auto 0 0; flex: 1 0 100%; }
 .toolbar .h1-compartir .rescount { margin: 0; flex: 1 1 auto; }
-/* Rediseño 2026-12: segmentado de pastilla. La etiqueta queda fuera de la
-   caja, en gris; las opciones dentro, la activa con el fondo de selección. */
-.toolbar .sortby {
-    font-size: 0.85rem;
-    display: inline-flex; align-items: center; gap: 2px;
-}
-/* La etiqueta ("orden:", "por página:") deja de ser texto suelto y pasa a ser
-   la primera celda del control, con su propio fondo. */
-.toolbar .sortby .lbl {
-    color: var(--muted-c); padding: 0 0.6rem 0 0; font-size: 0.8rem;
-    display: inline-flex; align-items: center; white-space: nowrap;
-}
-.toolbar .sortby .lbl::first-letter { text-transform: uppercase; }
-.toolbar .sortby a {
-    color: var(--muted-c); text-decoration: none;
-    padding: 0.4rem 0.75rem; border-radius: 6px;
-    display: inline-flex; align-items: center; white-space: nowrap;
-    background: var(--card); border: 1px solid var(--line);
-}
-.toolbar .sortby a + a { margin-left: -1px; }
-.toolbar .sortby a:hover { color: var(--ink); background: var(--s3); text-decoration: none; }
-.toolbar .sortby a.on { color: var(--ink); font-weight: 500; background: var(--s3); border-color: var(--line-ctrl); position: relative; }
-.toolbar .clearall { margin-left: auto; font-size: 0.86rem; color: var(--muted-c); text-decoration: none; }
-.toolbar .clearall:hover { color: var(--ink); text-decoration: none; }
 /* Búsqueda avanzada: desplegable en línea, sin tarjeta. Complementa a las
    facetas de la izquierda (que solo cubren tipo, estilo, provincia y década);
    aquí van los criterios de texto libre que aquéllas no pueden ofrecer. */
 /* Rediseño 2026-12: «Búsqueda avanzada» y «Refinar por» se presentan como
    botones secundarios, no como texto con flecha suelto. */
-details.adv > summary, .facet-rail-toggle > summary {
+details.adv > summary{
     cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 0.45rem;
     min-height: 2.4rem; padding: 0 0.9rem; border: 1px solid var(--line); border-radius: var(--radius-sm);
     background: var(--card); color: var(--ink); font-family: var(--sans); font-size: 0.86rem; font-weight: 400;
 }
 details.adv > summary::-webkit-details-marker { display: none; }
-details.adv > summary:hover, .facet-rail-toggle > summary:hover { background: var(--s3); color: var(--ink); }
-details.adv[open] > summary, .facet-rail-toggle[open] > summary { background: var(--s3); border-color: var(--line-ctrl); }
+details.adv > summary:hover{ background: var(--s3); color: var(--ink); }
+details.adv[open] > summary{ background: var(--s3); border-color: var(--line-ctrl); }
 details.adv > summary::before { content: "▸"; font-size: 0.7em; color: var(--faint); }
 details.adv[open] > summary::before { content: "▾"; }
 .adv-form { margin-top: 0.8rem; }
 .adv-grid { display: grid; grid-template-columns: 1fr; gap: 0.7rem 1.1rem; }
 @media (min-width: 640px) { .adv-grid { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 900px) { .adv-grid { grid-template-columns: 1fr 1fr 1fr; } }
-.adv-rango { display: flex; align-items: center; gap: 0.4rem; }
-.adv-rango .input { width: 100%; min-width: 0; }
-.adv-rango span { color: var(--faint); }
 .adv-actions { display: flex; align-items: center; gap: 1rem; margin-top: 0.9rem; }
 .adv-actions a { font-size: 0.88rem; color: var(--muted-c); }
 /* 2026-09-26: fuera los topes de ancho de la prosa (.asiento, .notas,
@@ -974,27 +841,6 @@ details.adv[open] > summary::before { content: "▾"; }
    grupos de .facet-groups quedan bastante más estrechos y el texto ya parte
    solo dentro de su línea, así que el recuento se queda arriba a la derecha,
    que es donde se compara mejor. */
-@media (max-width: 719px) { a.fopt { flex-wrap: wrap; } }
-.rail-title { margin: 0; }
-/* Panel de facetas colapsable y cerrado por defecto, fuera de cualquier grid:
-   la tabla de abajo usa el ancho entero de la página en vez de dejar una
-   columna en blanco a su izquierda. Mismo comportamiento en /marcha, /banda
-   y /disco. */
-.facet-rail-toggle { margin: 0; }
-.facet-rail-toggle > summary::-webkit-details-marker { display: none; }
-.facet-rail-toggle > summary::before { content: "▸"; font-size: 0.7em; color: var(--faint); margin-right: 0.35rem; }
-.facet-rail-toggle[open] > summary::before { content: "▾"; }
-/* Abierto, los grupos van en fila (como columnas de una barra), no apilados a
-   todo el ancho: un solo grupo ("Refinar por" > Tipo) no tiene sentido a 60rem. */
-.facet-groups { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-5); margin-top: 0.75rem; padding: 1rem 1.1rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
-.facet-groups .fgroup { flex: 1 1 12rem; min-width: 10rem; }
-.fgroup .ftitle { font-size: 0.88rem; font-weight: 600; color: var(--muted-c); margin-bottom: 0.3rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--line); }
-a.fopt { display: flex; align-items: baseline; gap: 0.5rem; font-size: 0.92rem; padding: 0.22rem 0; color: var(--ink); text-decoration: none; }
-a.fopt:hover { color: var(--acc-hover); text-decoration: none; }
-a.fopt.on { color: var(--acc); font-weight: 500; }
-a.fopt .x { color: var(--faint); font-size: 0.84rem; }
-a.fopt .fcount { margin-left: auto; font-size: 0.84rem; color: var(--faint); font-variant-numeric: tabular-nums; }
-.ico-col { width: 3.2rem; text-align: center; }
 
 /* ── Tablas (listados generales) ────────────────────────────────────────── */
 .tableList { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); width: 100%; margin: 0 auto; }
@@ -1052,8 +898,6 @@ main a.btn { color: var(--ink); }
 .form-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
 .field { display: flex; flex-direction: column; gap: 0.25rem; }
 .field-label { font-size: 0.8rem; font-weight: 600; color: var(--muted-c); }
-.field-check { flex-direction: row; align-items: center; gap: 0.5rem; }
-.field-check .field-label { display: flex; align-items: center; gap: 0.4rem; font-weight: 400; font-size: 0.9rem; color: var(--ink); cursor: pointer; }
 .input, .select {
     width: 100%; min-height: 2.4rem; padding: 0.4rem 0.75rem; font: inherit; font-size: 0.9rem;
     border: 1px solid var(--line-ctrl); border-radius: var(--radius-sm); background: var(--card); color: var(--ink);
@@ -1072,19 +916,6 @@ main a.btn { color: var(--ink); }
 .pagination .btn-neutral:hover, main .pagination a.btn-neutral:hover { background: var(--acc-sutil); color: var(--acc-hover); }
 .pagination .ellipsis { padding: 0 0.25rem; color: var(--faint); }
 
-/* ── Home: marcha del día + descubrimiento en dos columnas ──────────────── */
-/* align-items: stretch (por defecto) para que "Explorar el catálogo" ocupe
-   toda la altura de la fila cuando el vídeo de la marcha del día la hace
-   más alta; .explora-col reparte sus enlaces en esa altura en vez de
-   dejarlos apilados arriba con hueco en blanco debajo. */
-.home-top { display: grid; grid-template-columns: 1fr; gap: 1.5rem; align-items: start; }
-@media (min-width: 720px) { .home-top { grid-template-columns: 1.6fr 1fr; } }
-.explora-col { display: flex; flex-direction: column; }
-/* Los enlaces de exploración se separan con filete, no con viñeta: son una
-   lista de destinos, no una enumeración dentro de un texto. */
-.explora-col ul.vease li { display: flex; flex-direction: column; padding: 0.65rem 1rem; }
-.explora-col ul.vease li .cnt { font-size: 0.78rem; color: var(--muted-c); }
-
 /* ── Home: últimas incorporaciones ──────────────────────────────────────── */
 /* Cabecera de portada: el título en el cuerpo de display, la entradilla debajo
    y las cuatro cifras separadas por un filete. Sin tarjeta: es la primera cosa
@@ -1102,52 +933,8 @@ main a.btn { color: var(--ink); }
 /* 404: misma cabecera que la portada, con la cifra encima en el serif de display. */
 .stack.error-page .welcome-text { text-align: center; }
 .error-code { font-family: var(--serif); font-size: clamp(3.5rem, 12vw, 5.5rem); font-weight: 600; line-height: 1; color: var(--faint); text-align: center; margin: 0 0 0.4rem; }
-/* Las cuatro cifras del catálogo eran una línea de 0.88rem atenuada debajo del
-   párrafo de bienvenida, repetida además en el pie. Son el activo del sitio:
-   pasan a fila de cifras, con el número en serif al tamaño de un titular y la
-   etiqueta debajo. Sigue siendo el mismo bloque .welcome-counts; los números
-   van en <b> y la etiqueta en <span> (ver home.php). */
-.welcome-counts {
-    margin-top: 2rem;
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem;
-    font-variant-numeric: tabular-nums;
-}
-/* Quinta cifra (acompañamientos): en móvil ocupa la fila entera; en ancho van las cinco en fila */
-.welcome-counts .cifra:nth-child(5) { grid-column: 1 / -1; }
-@media (min-width: 560px) { .welcome-counts { grid-template-columns: repeat(4, 1fr); } }
-@media (min-width: 720px) { .welcome-counts { grid-template-columns: repeat(5, 1fr); } .welcome-counts .cifra:nth-child(5) { grid-column: auto; } }
-.welcome-counts .cifra { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.9rem 1.1rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
-.welcome-counts .cifra b { font-family: var(--serif); font-size: 1.9rem; font-weight: 600; line-height: 1.1; color: var(--ink); letter-spacing: -0.02em; }
-.welcome-counts .cifra span { font-size: 0.84rem; color: var(--muted-c); }
 .section-title { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); margin: 0 0 0.9rem; }
 .ultimas { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--card); }
-/* Tres columnas puramente organizativas (título / autor+banda / fecha), sin
-   nada que las delate como tales: mismo fondo, sin filetes entre ellas. Solo
-   alinean cada dato bajo el mismo del resto de filas, como en una tabla mental. */
-.ultima-row {
-    display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr) auto;
-    align-items: center; gap: 0.25rem 1rem; padding: 0.85rem 1.1rem;
-    text-decoration: none; color: inherit;
-}
-.ultimas .ultima-row + .ultima-row { border-top: 1px solid var(--sep); }
-/* Solo dentro de la lista: la "Marcha del día" usa .ultima-row suelta y no
-   debe salir teñida. */
-.ultima-row:hover { background: var(--s3); text-decoration: none; }
-.ultima-row:hover .ultima-title { color: var(--acc-hover); }
-.ultima-title { min-width: 0; font-weight: 500; font-size: 0.98rem; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ultima-meta { min-width: 0; display: flex; flex-direction: column; }
-.ultima-authors { display: block; font-size: 0.9rem; color: var(--muted-c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ultima-banda { display: block; font-size: 0.86rem; color: var(--muted-c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ultima-date { font-size: 0.88rem; color: var(--muted-c); flex-shrink: 0; font-variant-numeric: tabular-nums; text-align: right; }
-/* Marcha del día: una sola fila con media columna de ancho; el título no se
-   recorta. Ocupa su propia línea y autor/banda + fecha bajan a la siguiente. */
-.marcha-dia { display: flex; flex-direction: column; gap: 0.9rem; }
-.marcha-dia .shead { margin: 0; }
-.marcha-dia .shead h2 { font-family: var(--sans); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-c); }
-.marcha-dia .ultima-row { grid-template-columns: minmax(0, 1fr) auto; padding: 0; }
-.marcha-dia .ultima-row:hover { background: none; }
-.marcha-dia .ultima-title { grid-column: 1 / -1; white-space: normal; text-wrap: balance; font-family: var(--serif); font-size: 1.9rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
-.marcha-dia .ultima-authors, .marcha-dia .ultima-banda { white-space: normal; }
 .firma { font-size: 0.84rem; color: var(--apoyo); text-align: right; margin: 0; }
 .firma a { color: var(--enlace-apoyo); }
 
@@ -1170,34 +957,10 @@ main a.btn { color: var(--ink); }
 .tl-date { font-size: 0.86rem; color: var(--muted-c); }
 .tl-dot { width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--ink); flex-shrink: 0; }
 .tl-box { background: var(--s2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.2rem 0.55rem; font-size: 0.85rem; }
-
-/* ── Línea de sucesión (linaje de banda, §09-B del dossier) ─────────────── */
-ul.lnB { list-style: none; margin: 0.3rem 0 0; padding: 0; }
-ul.lnB > li { position: relative; padding: 0.36rem 0 0.36rem 1.5rem; display: flex; align-items: baseline; gap: 0.55rem; }
-ul.lnB > li::before { content: ""; position: absolute; left: 0.4rem; top: 0; bottom: 0; border-left: 1.5px solid var(--muted-c); }
-ul.lnB > li:first-child::before { top: 50%; }
-ul.lnB > li.last::before { bottom: 50%; }
-ul.lnB > li::after { content: ""; position: absolute; left: 0.4rem; top: 50%; width: 0.48rem; height: 0.48rem; transform: translate(-50%, -50%); border-radius: 50%; background: var(--card); border: 1.5px solid var(--muted-c); }
-ul.lnB > li.focus::after { background: var(--ink); border-color: var(--ink); }
-ul.lnB .nm { font-size: 0.95rem; color: var(--acc); text-decoration: none; min-width: 0; }
-ul.lnB a.nm:hover { text-decoration: underline; }
-ul.lnB li.focus .nm { color: var(--ink); font-weight: 700; }
-ul.lnB .cnt2 { font-size: 0.82rem; color: var(--faint); }
-ul.lnB .lead { flex: 1; border-bottom: 1px solid var(--line); min-width: 1rem; }
-ul.lnB .yr { font-size: 0.86rem; color: var(--muted-c); font-variant-numeric: tabular-nums; white-space: nowrap; }
-/* Hueco entre dos etapas de la misma banda (banda_etapa): carril punteado, sin nodo. */
-ul.lnB > li.gap::before { border-left-style: dashed; }
-ul.lnB > li.gap::after { display: none; }
-ul.lnB li.gap .nm, ul.lnB li.gap .yr { color: var(--faint); font-style: italic; font-size: 0.82rem; }
-ul.lnB > li.juv { padding-left: 2.9rem; }
-ul.lnB > li.juv::before { left: 0.4rem; top: 0; bottom: 50%; width: 1.15rem; border-left: 1.5px dashed var(--muted-c); border-bottom: 1.5px dashed var(--muted-c); border-bottom-left-radius: 9px; }
-ul.lnB > li.juv::after { left: 1.8rem; border-style: dashed; }
 /* fusión / división: carriles que convergen o se abren */
 .lnB-merge { margin: 0.3rem 0 0; }
 .lnB-merge .mrow { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
 .lnB-merge .mnode { border: 1px solid var(--line); border-radius: 2px; background: var(--card); padding: 0.34rem 0.6rem; font-size: 0.8rem; text-align: center; }
-.lnB-merge .mnode .nm { color: var(--acc); font-weight: 600; }
-.lnB-merge .mnode .yr { font-size: 0.82rem; color: var(--faint); display: block; font-variant-numeric: tabular-nums; }
 .lnB-merge .mjoin { display: grid; grid-template-columns: 1fr 1fr; height: 0.85rem; }
 .lnB-merge .jl { border-left: 1.5px solid var(--muted-c); border-bottom: 1.5px solid var(--muted-c); border-bottom-left-radius: 9px; margin-left: calc(50% - 1px); }
 .lnB-merge .jr { border-right: 1.5px solid var(--muted-c); border-bottom: 1.5px solid var(--muted-c); border-bottom-right-radius: 9px; margin-right: calc(50% - 1px); }
@@ -1250,12 +1013,8 @@ a.ln-name:hover { text-decoration: underline; }
 .collapse-title::after { content: "▾"; color: var(--faint); transition: transform 0.15s; }
 .collapse[open] .collapse-title::after { transform: rotate(180deg); }
 .collapse-content { padding: 0; font-size: 0.95rem; }
-.collapse-content > .est-filter { margin: 0.85rem 1rem; }
 /* El overflow:clip recortaría los desplegables .suggest (formulario de acompañamientos). */
 .collapse:has(.suggest:not([hidden])) { overflow: visible; }
-/* Ficha de banda: una barra por año (30+ en las bandas veteranas), más juntas que el .stack general. */
-.acomp-anios { gap: 0.5rem; margin-top: 0.9rem; }
-.est-filter { margin: 0.75rem 0 0.5rem; }
 
 /* ── Detalle de disco ───────────────────────────────────────────────────── */
 .disco-detail { display: flex; flex-direction: column; align-items: center; }
@@ -1347,10 +1106,6 @@ ul.azgrid { list-style: none; margin: 0.3rem 0 0; padding: 0; display: grid; gri
     .disco-head { flex-direction: row; align-items: flex-start; }
 }
 @media (max-width: 639px) {
-    .nav-links { display: none; }
-    .nav-mobile { display: block; }
-    .header-top { flex-wrap: wrap; gap: 0.6rem 0.5rem; padding-bottom: 0.9rem; }
-    .site-search-row { flex: 1 1 100%; order: 3; }
     /* La barra de orden/página no cabe al lado del recuento: pasa a línea
        propia y el recuento deja de reservarle el hueco con margin-right. */
     .toolbar .rescount { margin-right: 0; flex: 1 0 100%; }
@@ -1390,7 +1145,6 @@ ul.azgrid { list-style: none; margin: 0.3rem 0 0; padding: 0; display: grid; gri
        se parte con guion (la página va en lang="es"). */
     table.reg thead th, .table thead :is(th, td) { hyphens: auto; }
     table.reg thead th .ar { display: none; }
-    a.sortcol { white-space: normal; }
     .mobile-hide { display: none; }
     .ingesta-table { table-layout: auto; }
     .ingesta-titulo { font-size: 0.92rem; }
@@ -1404,41 +1158,12 @@ ul.azgrid { list-style: none; margin: 0.3rem 0 0; padding: 0; display: grid; gri
    icono de reproducir) y el resto, secundarios en pastilla neutra. El color de
    marca de cada servicio aparece solo al pasar por encima. */
 .streaming { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 1.5rem 0 0; }
-.streaming-lbl { font-size: 0.86rem; color: var(--muted-c); margin-right: 0.25rem; }
-.stream-btn {
-    display: inline-flex; align-items: center; gap: 0.45rem;
-    min-height: 2.3rem; font-size: 0.86rem; line-height: 1; text-decoration: none;
-    padding: 0 0.95rem; border-radius: 999px;
-    border: 1px solid var(--line); color: var(--ink); background: var(--card);
-    transition: border-color 0.15s, color 0.15s, background 0.15s;
-}
-main a.stream-btn { color: var(--ink); }
-.stream-btn:hover, main a.stream-btn:hover { border-color: currentColor; background: var(--s3); text-decoration: none; }
 .stream-spotify:hover { color: var(--marca-spotify); }
 .stream-apple:hover   { color: var(--marca-apple); }
 .stream-deezer:hover  { color: var(--marca-deezer); }
 .stream-youtube:hover { color: var(--marca-youtube); }
 .stream-tidal:hover   { color: var(--marca-tidal); }
 .stream-amazon:hover  { color: var(--marca-amazon); }
-.stream-btn::before { content: "▸"; font-size: 0.7em; color: var(--muted-c); }
-.stream-btn:hover::before { color: currentColor; }
-.streaming .stream-btn:first-of-type, main .streaming a.stream-btn:first-of-type {
-    position: relative; min-height: 2.6rem; padding: 0 1.1rem 0 0.4rem; gap: 0.6rem;
-    background: var(--acc); border-color: var(--acc); color: var(--acc-fg); font-weight: 600; font-size: 0.9rem;
-}
-.streaming .stream-btn:first-of-type::before { content: ""; flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--acc-fg); }
-.streaming .stream-btn:first-of-type::after {
-    content: ""; position: absolute; left: calc(0.4rem + 0.7rem); top: 50%; transform: translateY(-50%);
-    border-style: solid; border-width: 0.36rem 0 0.36rem 0.58rem; border-color: transparent transparent transparent var(--acc);
-}
-.streaming .stream-btn:first-of-type:hover, main .streaming a.stream-btn:first-of-type:hover { background: var(--acc-hover); border-color: var(--acc-hover); color: var(--acc-fg); }
-.streaming .stream-btn:first-of-type:hover::before { background: var(--acc-fg); }
-.streaming .stream-btn:first-of-type:hover::after { border-left-color: var(--acc-hover); }
-
-/* Columna "Escuchar" del listado de discos: marca de un vistazo qué discos
-   tienen algún enlace en enlace_streaming. Ancho fijo para que no baile. */
-.col-escucha { width: 1%; text-align: center; white-space: nowrap; }
-.ico-escucha { display: inline-flex; color: var(--muted-c); vertical-align: middle; }
 
 /* aria-sort: resalta la columna activa en tablas con orden de servidor */
 table.reg thead th[aria-sort="ascending"] .ar,
@@ -1467,9 +1192,7 @@ table.reg thead th[aria-sort="descending"] .ar { color: var(--acc); }
 
 /* ── Impresión (ficha de marcha y demás fichas de catálogo) ──────────────── */
 @media print {
-    .skip-link, .pre-ribbon, .danger-ribbon, .nav-links, .nav-mobile, .tema-toggle, .compartir, .compartir-aviso,
-    .site-search-row, footer, .crumbs, .rectabs,
-    .listen, .svcs, .ids, .filter, .pagination { display: none !important; }
+    .skip-link, .pre-ribbon, .danger-ribbon, .tema-toggle, .compartir, .compartir-aviso, footer, .crumbs, .svcs, .ids, .filter, .pagination { display: none !important; }
 
     body { background: var(--pr-papel); color: var(--pr-tinta); font-size: 11pt; line-height: 1.5; }
     main { max-width: 100%; padding: 0.4rem 0 0; }
@@ -1552,25 +1275,7 @@ tr.acomp-alta, tr.acomp-alta:nth-child(even) { background: transparent; }
 /* Filtros activos del explorador (marcha_list.php): pastilla con fondo de
    acento sutil, etiqueta del criterio en gris y aspa discreta. */
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.chips-lbl { font-size: 0.8rem; color: var(--muted-c); margin-right: 0.15rem; }
 main a.chip { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2rem; padding: 0 0.6rem 0 0.8rem; border-radius: 999px; font-size: 0.85rem; color: var(--ink); background: var(--card); border: 1px solid var(--line); text-decoration: none; }
 main a.chip.on { background: var(--acc-sutil); border-color: var(--acc-sutil-borde); }
 main a.chip:hover { border-color: var(--acc); color: var(--ink); text-decoration: none; }
-.chip-k { color: var(--muted-c); }
 .chip .x { color: var(--acc-hover); font-size: 1rem; line-height: 1; }
-
-/* Iconos de dato en tabla (RRSS, grabada): trazo en gris, con la cifra al
-   lado cuando la hay. */
-.ico-dato { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--muted-c); font-variant-numeric: tabular-nums; }
-.ico-dato .ico { flex: none; }
-
-/* Discografía propia de la ficha de banda: rejilla de portadas. */
-ul.disco-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0.75rem; }
-main a.disco-card { display: flex; flex-direction: column; gap: 0.3rem; height: 100%; padding: 0.75rem; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
-main a.disco-card:hover { background: var(--s3); color: var(--ink); text-decoration: none; }
-.disco-card-cover { position: relative; display: block; aspect-ratio: 1 / 1; margin-bottom: 0.35rem; border-radius: var(--radius-sm); overflow: hidden; background: var(--s2); }
-.disco-card-cover::before { content: ""; position: absolute; inset: 0; margin: auto; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1.5px solid var(--faint); box-shadow: inset 0 0 0 0.8rem var(--s2), inset 0 0 0 0.95rem var(--faint); }
-.disco-card-cover img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
-.disco-card-t { font-weight: 500; line-height: 1.3; }
-.disco-card-m { font-size: 0.8rem; color: var(--muted-c); font-variant-numeric: tabular-nums; }
-@media (max-width: 639px) { ul.disco-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

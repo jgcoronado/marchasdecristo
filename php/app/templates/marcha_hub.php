@@ -7,70 +7,44 @@
 $num = static fn($n): string => number_format((int) $n, 0, ',', '.');
 $total = (int) $result['totalRows'];
 ?>
-<div class="stack list-page">
-    <div class="crumbs">
-        <span><a href="/">Inicio</a> › <a href="/marcha">Marchas</a> › <?= V::e($h1) ?></span>
-    </div>
-
-    <div class="toolbar">
-        <h1 class="rescount"><?= V::e($h1) ?> — <b><?= $num($total) ?></b> registros</h1>
-    </div>
-
-    <p class="welcome-text"><?= V::e($intro) ?></p>
+<div class="cab-lista">
+    <nav class="ruta" aria-label="Ruta"><a href="/">Inicio</a> › <a href="/marcha">Marchas</a> › <?= V::e($h1) ?></nav>
+    <h1><?= V::e($h1) ?> <span class="registros"><?= $num($total) ?> <?= $total === 1 ? 'registro' : 'registros' ?></span></h1>
+</div>
+<p class="prosa"><?= V::e($intro) ?></p>
 
 <?php if (!empty($anuario)): ?>
-    <div class="panel">
-        <h2 class="section-title">Resumen del año</h2>
-        <ul class="vease">
+<h2>Resumen del año</h2>
+<dl class="datos">
 <?php if ($anuario['autor']): $a = $anuario['autor']; ?>
-            <li>Compositor con más marchas: <a href="<?= V::e(S::buildDetailPath('autor', $a['ID_AUTOR'], (string) $a['AUTOR'])) ?>"><?= V::e($a['AUTOR']) ?></a> <span class="cnt"><?= $num($a['MARCHAS']) ?></span></li>
+    <?= H::dato('Compositor con más marchas', '<a href="' . V::e(S::buildDetailPath('autor', $a['ID_AUTOR'], (string) $a['AUTOR'])) . '">' . V::e($a['AUTOR']) . '</a>', $num($a['MARCHAS']) . ' marchas') ?>
+
 <?php endif; ?>
 <?php if ($anuario['estreno']): $e = $anuario['estreno']; ?>
-            <li>Banda con más estrenos: <a href="<?= V::e(S::buildDetailPath('banda', $e['ID_BANDA'], (string) $e['BANDA'])) ?>"><?= V::e($e['BANDA']) ?></a> <span class="cnt"><?= $num($e['MARCHAS']) ?></span></li>
+    <?= H::dato('Banda con más estrenos', '<a href="' . V::e(S::buildDetailPath('banda', $e['ID_BANDA'], (string) $e['BANDA'])) . '">' . V::e($e['BANDA']) . '</a>', $num($e['MARCHAS']) . ((int) $e['MARCHAS'] === 1 ? ' estreno' : ' estrenos')) ?>
+
 <?php endif; ?>
 <?php if ($anuario['grabada']): $g = $anuario['grabada']; ?>
-            <li>Marcha más grabada: <a href="<?= V::e(S::buildDetailPath('marcha', $g['ID_MARCHA'], (string) $g['TITULO'])) ?>"><?= V::e($g['TITULO']) ?></a> <span class="cnt"><?= $num($g['GRABACIONES']) ?> <?= (int) $g['GRABACIONES'] === 1 ? 'grabación' : 'grabaciones' ?></span></li>
+    <?= H::dato('Marcha más grabada', '<a href="' . V::e(S::buildDetailPath('marcha', $g['ID_MARCHA'], (string) $g['TITULO'])) . '">' . V::e($g['TITULO']) . '</a>', $num($g['GRABACIONES']) . ((int) $g['GRABACIONES'] === 1 ? ' grabación' : ' grabaciones')) ?>
+
 <?php endif; ?>
-        </ul>
-    </div>
+</dl>
+<h2>Marchas</h2>
 <?php endif; ?>
 
-    <section>
-        <div class="scrollx tableList">
-        <table class="reg apila">
-            <thead><tr>
-                <th>Marcha</th>
-                <th>Año</th>
-                <th>Compositor</th>
-                <th>Prov.</th>
-                <th class="num">Grab.</th>
-            </tr></thead>
-            <tbody>
-<?php foreach ($result['data'] as $m): ?>
-                <tr>
-                    <td class="ap-t"><a href="<?= V::e(S::buildDetailPath('marcha', $m['ID_MARCHA'], (string) $m['TITULO'])) ?>"><?= V::e($m['TITULO']) ?></a></td>
-                    <td class="ap-d"><?= !empty($m['FECHA']) ? V::e($m['FECHA']) : '—' ?></td>
-                    <td class="ap-l">
-<?php foreach ($m['AUTOR'] as $a): ?>
-                        <div><a href="<?= V::e(S::buildDetailPath('autor', $a['autorId'], (string) $a['nombre'])) ?>"><?= V::e($a['nombre']) ?></a></div>
-<?php endforeach; ?>
-                    </td>
-                    <td class="ap-m<?= empty($m['PROVINCIA']) ? ' ap-v' : '' ?>"><?= !empty($m['PROVINCIA']) ? V::e($m['PROVINCIA']) : '<span class="muted">—</span>' ?></td>
-                    <td class="num ap-m<?= (int) $m['N_GRAB'] > 0 ? '' : ' ap-v' ?>" data-l="Grabaciones"><?= (int) $m['N_GRAB'] ?></td>
-                </tr>
-<?php endforeach; ?>
-            </tbody>
-        </table>
-        </div>
-        <?= H::pagination($page, $total, Repo::HUB_PAGE_SIZE, $basePath, [], false) ?>
-    </section>
+<section class="resultados" aria-label="Marchas">
+    <?= V::capture('_tabla_marchas', ['filas' => $result['data'], 'columnas' => ['autor', 'anio', 'dedicatoria', 'localidad']]) ?>
+    <?= H::paginador($page, $total, Repo::HUB_PAGE_SIZE, $basePath, [], []) ?>
+</section>
 
 <?php if ($vease !== []): ?>
-    <div class="shead"><h2>Véase también</h2></div>
-    <ul class="vease">
+<h2>Véase también</h2>
+<table class="tabla num-1">
+    <thead><tr><th scope="col" class="p">Listado</th><th scope="col" class="n n1">Marchas</th></tr></thead>
+    <tbody>
 <?php foreach ($vease as $vs): ?>
-        <li><a href="<?= V::e($vs['href']) ?>"><?= V::e($vs['label']) ?></a><?php if ($vs['cnt'] !== null): ?> <span class="cnt"><?= $num($vs['cnt']) ?> registros</span><?php endif; ?></li>
+        <tr><td class="p"><a href="<?= V::e($vs['href']) ?>"><?= V::e($vs['label']) ?></a></td><td class="n n1"><?= $vs['cnt'] !== null ? $num($vs['cnt']) : '' ?></td></tr>
 <?php endforeach; ?>
-    </ul>
+    </tbody>
+</table>
 <?php endif; ?>
-</div>

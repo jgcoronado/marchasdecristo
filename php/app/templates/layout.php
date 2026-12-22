@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Auth;
 use App\Db;
 use App\Entorno;
+use App\Html;
 use App\Roles;
 use App\Secciones;
 use App\Seo;
@@ -121,49 +122,13 @@ $searchValue = $current === '/buscar' ? (string) ($_GET['q'] ?? '') : '';
 $compartir = ($meta['compartir'] ?? true) !== false
     && $showSearch && $reqPath !== '/' && $current !== '/buscar';
 
-// Ancho de la página. Dos anchos, no uno (ver --wrap / --wrap-ancho en
-// app.css): las pantallas de catálogo son tabla + facetas y a 54rem se
-// recortan, mientras que las fichas y la prosa se leen mejor estrechas. La
-// cabecera y el pie van siempre a --wrap-ancho, así que el menú no cambia de
-// sitio al pasar de un listado a una ficha. $meta['ancho'] (panel) manda sobre
-// esto.
-//
-// Un mismo primer segmento sirve a las dos cosas: /marcha es el explorador
-// (ancho) y /marcha/{slug-id} es la ficha (estrecho). Los hubs de tres
-// segmentos (/marcha/ano/2024, /marcha/estilo/…, /marcha/provincia/…) vuelven
-// a ser listados, así que solo se exceptuan las fichas de entidad, que son
-// exactamente las de dos segmentos.
-// /autor y /rankings salieron de esta lista el 15-09-2026: no son exploradores
-// de facetas sino listas de dos columnas. A 76rem la tabla de /rankings medía
-// 1.093px y el número quedaba a más de 800 del nombre al que pertenece; a
-// --wrap la tabla llena el panel y el dato vuelve al lado de su fila.
-// /acompanamientos salió el 26-09-2026 (índice y localidades): son listas de
-// una columna (hermandad + paso) y a 76rem dejaban franjas en blanco a los
-// lados de cada fila; a --wrap la fila llena la tarjeta.
-$rutasCatalogo = ['marcha', 'banda', 'disco', 'dedicatorias', 'aniversarios', 'buscar', 'estado-catalogo'];
-$fichasEntidad = ['marcha', 'autor', 'banda', 'disco'];
-$segs = array_values(array_filter(explode('/', trim($reqPath, '/')), static fn(string $x): bool => $x !== ''));
-$esCatalogo = $segs !== []
-    && in_array($segs[0], $rutasCatalogo, true)
-    && !(count($segs) === 2 && in_array($segs[0], $fichasEntidad, true));
-// La ficha de autor va a ancho de catálogo (05-10-2026): su tabla de obra lleva
-// cinco columnas (marcha, año, banda y dedicatoria con localidad, grabaciones)
-// y a --wrap se partían en varias líneas. Las demás fichas siguen estrechas.
-$esCatalogo = $esCatalogo || (count($segs) === 2 && $segs[0] === 'autor');
-
-// La clase va en <body>, no en <main>: la cabecera y el pie tienen que
-// estrecharse y ensancharse con el contenido, o la marca y el menú dejan de
-// caer sobre el borde de la primera tarjeta y se nota a simple vista.
-$bodyClass = '';
-if (!empty($meta['ancho'])) {
-    $bodyClass = ' class="p-ancho"';
-} elseif ($esCatalogo) {
-    $bodyClass = ' class="p-catalogo"';
-} elseif ($esPortada) {
-    $bodyClass = ' class="p-portada"';
-}
+// Ancho de la página. Las públicas van todas al 90 % de la ventana (html.pub,
+// ver catalogo.css); el panel conserva el suyo: --wrap, o el ancho completo de
+// trabajo si la pantalla lo pide con $meta['ancho'].
+$esPanel = !$showSearch;
+$bodyClass = !empty($meta['ancho']) ? ' class="p-ancho"' : '';
 ?><!doctype html>
-<html lang="es">
+<html lang="es"<?= $esPanel ? '' : ' class="pub"' ?>>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -214,12 +179,15 @@ if (!empty($meta['ancho'])) {
              (titular y texto) se piden ya, sin esperar a leer el CSS. Evita el
              salto de letra al cargar (CLS) y adelanta el LCP. Ver docs/seo-mejoras-2026-12.md. */ ?>
     <link rel="preload" href="/assets/fonts/ibarra-real-nova-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/assets/fonts/source-serif-4-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/pt-sans-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="<?= $e($assetVer('/assets/app.css')) ?>">
     <?php /* Capa del rediseño 2026-12-b (tipografía, color y separación de
              bloques). Va entre app.css y dark.css: gana a la hoja base y deja
              que el tema oscuro siga mandando sobre los colores. */ ?>
     <link rel="stylesheet" href="<?= $e($assetVer('/assets/redesign.css')) ?>">
+    <?php /* Diseño del catálogo (2026-12-c): cabecera, pie, tablas, fichas y
+             pestañas. */ ?>
+    <link rel="stylesheet" href="<?= $e($assetVer('/assets/catalogo.css')) ?>">
     <?php /* Tema oscuro: una hoja aparte que se enciende o apaga con su
              atributo media (ver la cabecera de dark.css). Por defecto sigue al
              sistema; el script siguiente la fuerza si el visitante eligió un
@@ -245,6 +213,8 @@ if (!empty($meta['ancho'])) {
         var SISTEMA = 'screen and (prefers-color-scheme: dark)';
         var COLOR = { claro: '#8f1527', oscuro: '#6b111e' };
         var raiz = document.documentElement;
+        // Las pestañas solo esconden contenido si hay JS que lo enseñe.
+        raiz.classList.add('js');
         var hoja = document.getElementById('css-oscuro');
         var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
         function guardado() {
@@ -291,55 +261,47 @@ if (!empty($meta['ancho'])) {
 <?php if ($soloLectura): ?>
     <div class="danger-ribbon" role="alert">SOLO LECTURA: en este entorno el panel no modifica nada. Los cambios se hacen en local.</div>
 <?php endif; ?>
-    <header>
-        <div class="header-inner">
-        <div class="header-top">
-            <a class="brand" href="/" aria-label="<?= $siteName ?> — inicio"><span class="brand-txt">Marchas de Cristo</span><span class="brand-sub">Base de datos de música procesional</span></a>
+    <header class="cabecera">
+        <div class="cab-fila">
+            <a class="marca" href="/" aria-label="<?= $siteName ?> — inicio"><span class="marca-txt">Marchas de Cristo</span><span class="marca-sub">Base de datos de música procesional</span></a>
 <?php if ($searchEnCabecera): ?>
-            <div class="site-search-row">
-                <form class="site-search" action="/buscar" method="get" role="search" aria-label="Buscar en todo el sitio" autocomplete="off">
-                    <span aria-hidden="true">⌕</span>
-                    <input id="site-q" type="search" name="q" value="<?= $e($searchValue) ?>"
-                           placeholder="Buscar en el catálogo…"
-                           aria-label="Buscar en el catálogo"
-                           role="combobox" aria-expanded="false" aria-controls="site-ac"
-                           aria-autocomplete="list" autocomplete="off">
-                    <span class="kbd">/</span>
-                    <div id="site-ac" class="ac-panel" role="listbox" aria-label="Sugerencias" hidden></div>
-                </form>
-            </div>
+            <form class="cab-buscar site-buscar" id="cab-buscar" action="/buscar" method="get" role="search" aria-label="Buscar en todo el sitio" autocomplete="off">
+                <label for="site-q">Buscar</label>
+                <input id="site-q" type="search" name="q" value="<?= $e($searchValue) ?>"
+                       role="combobox" aria-expanded="false" aria-controls="site-ac"
+                       aria-autocomplete="list" autocomplete="off">
+                <div id="site-ac" class="ac-panel" role="listbox" aria-label="Sugerencias" hidden></div>
+            </form>
 <?php endif; ?>
-            <button type="button" class="tema-toggle" aria-pressed="false" aria-label="Modo oscuro" title="Cambiar entre modo claro y oscuro">
-                <svg class="tema-luna" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-                <svg class="tema-sol" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-            </button>
-            <details class="nav-mobile">
-                <summary aria-label="Menú">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                </summary>
-                <ul>
-                    <li><a href="/">Inicio</a></li>
+            <div class="cab-botones">
+<?php if ($showSearch): ?>
+                <?php /* Móvil: abre la caja de arriba (catalog.js). Sin JS lleva a /buscar. */ ?>
+                <a class="cab-boton cab-lupa" href="/buscar" data-abre-buscador aria-label="Buscar en el catálogo"><?= Html::icono('lupa') ?></a>
+<?php endif; ?>
+                <button type="button" class="cab-boton tema-toggle" aria-pressed="false" aria-label="Modo oscuro" title="Cambiar entre modo claro y oscuro">
+                    <svg class="tema-luna" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    <svg class="tema-sol" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                </button>
+                <details class="cab-menu">
+                    <summary class="cab-boton" aria-label="Menú"><?= Html::icono('menu') ?></summary>
+                    <ul>
+                        <li><a href="/">Inicio</a></li>
 <?php foreach ($nav as $href => $label): ?>
-                    <li><a href="<?= $href ?>"><?= $label ?></a></li>
+                        <li><a href="<?= $href ?>"<?= $current === $href ? ' aria-current="page"' : '' ?>><?= $label ?></a></li>
 <?php endforeach; ?>
-                </ul>
-            </details>
+                    </ul>
+                </details>
+            </div>
         </div>
-        <nav aria-label="Secciones del sitio">
-            <ul class="nav-links">
+        <nav class="cab-nav" aria-label="Secciones del sitio">
+            <ul>
 <?php foreach ($nav as $href => $label): ?>
                 <li><a href="<?= $href ?>"<?= $current === $href ? ' aria-current="page"' : '' ?>><?= $label ?></a></li>
 <?php endforeach; ?>
             </ul>
         </nav>
-        </div>
     </header>
 
-    <?php /* $meta['ancho'] ensancha el contenido para las pantallas del panel
-             que son tablas de trabajo, no lectura: con el ancho de lectura
-             (--wrap, 54rem) sus columnas se recortan. Ver .main-ancho.
-             .main-catalogo hace lo propio, más contenido, con los listados
-             públicos: ver RUTAS_CATALOGO arriba. */ ?>
     <main id="main-content"<?= $compartir ? ' data-compartir' : '' ?><?= $soloLectura ? ' data-solo-lectura' : '' ?>><?php if ($pendientesAqui > 0): ?>
         <div class="alert alert-info" role="status" style="margin-bottom:1rem"><?= $pendientesAqui === 1
                 ? 'Tienes 1 propuesta pendiente sobre esta pantalla: hasta que se acepte no verás aquí ese cambio, no hace falta repetirlo.'
@@ -362,23 +324,20 @@ if (!empty($meta['ancho'])) {
     </script>
 <?php endif; ?>
 
-    <footer>
-        <div class="inner foot-grid">
-            <div class="foot-brand">
-                <a class="brand brand-foot" href="/" aria-label="<?= $siteName ?> — inicio"><span class="brand-txt">Marchas de Cristo</span></a>
-                <p class="foot-lema">Base de datos de música procesional</p>
+    <footer class="pie">
+        <div class="pie-in">
+            <a class="pie-marca" href="/" aria-label="<?= $siteName ?> — inicio">Marchas de Cristo</a>
 <?php if ($counts !== null): ?>
-                <p class="foot-cifras"><?= number_format((int) $counts['MARCHAS'], 0, ',', '.') ?> marchas · <?= number_format((int) $counts['AUTORES'], 0, ',', '.') ?> compositores · <?= number_format((int) $counts['BANDAS'], 0, ',', '.') ?> bandas · <?= number_format((int) $counts['DISCOS'], 0, ',', '.') ?> discos</p>
+            <p><?= number_format((int) $counts['MARCHAS'], 0, ',', '.') ?> marchas, <?= number_format((int) $counts['AUTORES'], 0, ',', '.') ?> compositores, <?= number_format((int) $counts['BANDAS'], 0, ',', '.') ?> bandas, <?= number_format((int) $counts['DISCOS'], 0, ',', '.') ?> discos</p>
 <?php endif; ?>
-                <p class="foot-licencia"><a href="/datos">Datos abiertos · licencia CC BY 4.0</a></p>
-            </div>
-            <nav class="foot-nav" aria-label="Secciones (pie)">
+            <nav aria-label="Secciones (pie)">
                 <ul>
 <?php foreach ($nav as $href => $label): ?>
                     <li><a href="<?= $href ?>"><?= $label ?></a></li>
 <?php endforeach; ?>
                 </ul>
             </nav>
+            <p><a href="/datos">Datos abiertos, licencia CC BY 4.0</a></p>
         </div>
     </footer>
     <script src="<?= $e($assetVer('/assets/catalog.js')) ?>" defer></script>

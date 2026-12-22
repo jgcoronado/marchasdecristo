@@ -197,66 +197,100 @@ final class Repo
         return $marcha;
     }
 
+    /** Margen de años para considerar «de fechas similares» dos marchas. */
+    private const RELACIONADAS_MARGEN = 3;
+
     /**
-     * Marchas relacionadas para la ficha: mismo compositor, después misma
-     * dedicatoria literal y después misma banda de estreno. Solo coincidencias
-     * exactas de datos catalogados. Dentro de cada grupo, más grabadas primero.
+     * Marchas relacionadas para la ficha. Cuatro criterios, por orden:
+     *   1. mismo autor y misma banda de estreno, otro año;
+     *   2. mismo autor, otra banda, años similares (± RELACIONADAS_MARGEN);
+     *   3. misma banda, otro autor, mismo año;
+     *   4. misma localidad, otro autor y otra banda, años similares.
+     * Se toma una de cada criterio por vuelta hasta llegar a $max, así que un
+     * criterio con muchas marchas no desplaza a los demás. Dentro de cada uno
+     * van primero las de año más próximo. Las $destacadas primeras son las que
+     * enseña la pestaña Datos; el resto solo sale en «Relacionadas».
+     *
+     * Un dato que no consta no cuenta como distinto: sin banda de estreno
+     * conocida la marcha no entra en los criterios que comparan bandas, salvo
+     * que sea la de la ficha la que no la tiene.
+     *
      * @param list<int> $autorIds
-     * @return list<array<string,mixed>> ID_MARCHA, TITULO, FECHA, AUTOR
+     * @return list<array<string,mixed>> ID_MARCHA, TITULO, FECHA, BANDA_ESTRENO, BANDA_BREVE, BANDA_LOC, AUTOR
      */
-    public static function marchasRelacionadas(int $id, array $autorIds, ?string $dedicatoria, ?int $bandaEstreno, int $max = 8): array
+    public static function marchasRelacionadas(int $id, array $autorIds, ?int $anio, ?string $localidad, ?int $bandaEstreno, int $max = 8, int $destacadas = 5): array
     {
-        $valid = 'EXISTS (SELECT 1 FROM marcha_autor ma WHERE ma.ID_MARCHA = m.ID_MARCHA)';
-        $orden = '(SELECT COUNT(*) FROM disco_marcha dm WHERE dm.IDMARCHA = m.ID_MARCHA) DESC, m.TITULO';
+        $banda = ($bandaEstreno ?? 0) > 0 ? (int) $bandaEstreno : null;
+        $localidad = trim((string) $localidad);
+        $ph = $autorIds !== [] ? implode(',', array_fill(0, count($autorIds), '?')) : 'NULL';
+        $deAutor = "EXISTS (SELECT 1 FROM marcha_autor ma WHERE ma.ID_MARCHA = m.ID_MARCHA AND ma.ID_AUTOR IN ($ph))";
+        $conAutor = 'EXISTS (SELECT 1 FROM marcha_autor ma WHERE ma.ID_MARCHA = m.ID_MARCHA)';
+        $otraBanda = $banda !== null ? 'm.BANDA_ESTRENO > 0 AND m.BANDA_ESTRENO != ?' : '1=1';
+        $valOtraBanda = $banda !== null ? [$banda] : [];
+        $similar = 'm.FECHA BETWEEN ? AND ?';
+        $valSimilar = $anio !== null ? [$anio - self::RELACIONADAS_MARGEN, $anio + self::RELACIONADAS_MARGEN] : [];
+
+        $criterios = [];
+        if ($autorIds !== [] && $banda !== null) {
+            $criterios[] = ["$deAutor AND m.BANDA_ESTRENO = ?" . ($anio !== null ? ' AND m.FECHA != ?' : ''),
+                [...$autorIds, $banda, ...($anio !== null ? [$anio] : [])]];
+        }
+        if ($autorIds !== [] && $anio !== null) {
+            $criterios[] = ["$deAutor AND $otraBanda AND $similar", [...$autorIds, ...$valOtraBanda, ...$valSimilar]];
+        }
+        if ($banda !== null && $anio !== null) {
+            $criterios[] = ["$conAutor AND NOT $deAutor AND m.BANDA_ESTRENO = ? AND m.FECHA = ?", [...$autorIds, $banda, $anio]];
+        }
+        if ($localidad !== '' && $anio !== null) {
+            $criterios[] = ["$conAutor AND NOT $deAutor AND m.LOCALIDAD = ? AND $otraBanda AND $similar",
+                [...$autorIds, $localidad, ...$valOtraBanda, ...$valSimilar]];
+        }
+
+        $grupos = [];
+        foreach ($criterios as [$cond, $vals]) {
+            $grupos[] = Db::all(
+                "SELECT m.ID_MARCHA, m.TITULO, m.FECHA, m.BANDA_ESTRENO,
+                        b.NOMBRE_BREVE AS BANDA_BREVE, b.LOCALIDAD AS BANDA_LOC
+                 FROM marcha m LEFT OUTER JOIN banda b ON b.ID_BANDA = m.BANDA_ESTRENO
+                 WHERE m.ID_MARCHA != ? AND $cond
+                 ORDER BY ABS(m.FECHA - ?), m.TITULO LIMIT ?",
+                [$id, ...$vals, $anio ?? 0, $max]
+            );
+        }
+
+        // Una por criterio y vuelta; $g recuerda de qué criterio viene cada una
+        // para devolverlas agrupadas (primero las del mismo autor).
         $out = [];
-        $add = static function (array $rows, int $cupo) use (&$out, $id, $max): void {
-            $n = 0;
-            foreach ($rows as $r) {
-                $mid = (int) $r['ID_MARCHA'];
-                if ($mid === $id || isset($out[$mid])) continue;
-                if ($n >= $cupo || count($out) >= $max) break;
-                $out[$mid] = $r;
-                $n++;
+        for ($vuelta = 0; $vuelta < $max; $vuelta++) {
+            foreach ($grupos as $g => $filas) {
+                if (count($out) >= $max || !isset($filas[$vuelta])) continue;
+                $out[(int) $filas[$vuelta]['ID_MARCHA']] ??= $filas[$vuelta] + ['G' => $g];
             }
-        };
-
-        if ($autorIds !== []) {
-            $ph = implode(',', array_fill(0, count($autorIds), '?'));
-            $add(Db::all(
-                "SELECT m.ID_MARCHA, m.TITULO, m.FECHA FROM marcha m
-                 WHERE m.ID_MARCHA IN (SELECT ma.ID_MARCHA FROM marcha_autor ma WHERE ma.ID_AUTOR IN ($ph))
-                   AND m.ID_MARCHA != ?
-                 ORDER BY $orden LIMIT 12",
-                [...$autorIds, $id]
-            ), 4);
         }
-        $dedic = trim((string) $dedicatoria);
-        if ($dedic !== '' && $dedic !== '0') {
-            $add(Db::all(
-                "SELECT m.ID_MARCHA, m.TITULO, m.FECHA FROM marcha m
-                 WHERE m.DEDICATORIA = ? AND m.ID_MARCHA != ? AND $valid
-                 ORDER BY $orden LIMIT 12",
-                [$dedic, $id]
-            ), 4);
-        }
-        if (($bandaEstreno ?? 0) > 0) {
-            $add(Db::all(
-                "SELECT m.ID_MARCHA, m.TITULO, m.FECHA FROM marcha m
-                 WHERE m.BANDA_ESTRENO = ? AND m.ID_MARCHA != ? AND $valid
-                 ORDER BY $orden LIMIT 16",
-                [$bandaEstreno, $id]
-            ), $max);
-        }
-
         if ($out === []) return [];
-        $autores = self::autoresFor(array_keys($out));
-        foreach ($out as $mid => &$r) {
+
+        $porCriterio = static fn(array $x, array $y): int => $x['G'] <=> $y['G'];
+        $primeras = array_slice($out, 0, $destacadas);
+        $resto = array_slice($out, $destacadas);
+        usort($primeras, $porCriterio);
+        usort($resto, $porCriterio);
+        $out = [...$primeras, ...$resto];
+        foreach ($out as &$r) {
+            unset($r['G']);
             self::normalizeFecha($r);
-            $r['AUTOR'] = $autores[$mid] ?? [];
         }
         unset($r);
-        return array_values($out);
+        self::attachAutores($out);
+        return $out;
     }
+
+    /**
+     * ¿Se puede escuchar la marcha? Un enlace curado (enlace_streaming) o el de
+     * marcha.AUDIO, que la ficha también enseña en «Escuchar»: con solo los
+     * curados, más de mil marchas con audio salían como si no lo tuvieran.
+     */
+    private const SQL_TIENE_RRSS = "(m.AUDIO LIKE 'http%' OR EXISTS (SELECT 1 FROM enlace_streaming es
+                            WHERE es.TIPO_ENT = 'marcha' AND es.ID_ENT = m.ID_MARCHA)) AS TIENE_RRSS";
 
     /**
      * WHERE + values de la búsqueda de marchas. $exclude omite un criterio
@@ -277,6 +311,20 @@ final class Repo
         }
         if ($exclude !== 'fecha' && !empty($params['fechaDesde'])) { $conditions[] = 'm.FECHA >= ?'; $values[] = $params['fechaDesde']; }
         if ($exclude !== 'fecha' && !empty($params['fechaHasta'])) { $conditions[] = 'm.FECHA <= ?'; $values[] = $params['fechaHasta']; }
+        // Autor: cada palabra debe estar en el nombre, los apellidos o el nombre
+        // artístico de un mismo compositor ("lópez cristóbal" vale igual).
+        if ($on('autor')) {
+            $palabras = preg_split('/[\s,]+/u', (string) $params['autor'], -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            $porPalabra = [];
+            foreach (array_slice($palabras, 0, 8) as $palabra) {
+                $porPalabra[] = "NOACC(COALESCE(a.NOMBRE, '') || ' ' || COALESCE(a.APELLIDOS, '') || ' ' || COALESCE(a.NOMBRE_ART, '')) LIKE ?";
+                $values[] = '%' . Db::noAcc($palabra) . '%';
+            }
+            if ($porPalabra !== []) {
+                $conditions[] = 'EXISTS (SELECT 1 FROM marcha_autor ma2 JOIN autor a ON a.ID_AUTOR = ma2.ID_AUTOR
+                                 WHERE ma2.ID_MARCHA = m.ID_MARCHA AND ' . implode(' AND ', $porPalabra) . ')';
+            }
+        }
         if ($on('dedicatoria')) { $conditions[] = 'NOACC(m.DEDICATORIA) LIKE ?'; $values[] = '%' . Db::noAcc($params['dedicatoria']) . '%'; }
         if ($on('localidad')) { $conditions[] = 'NOACC(m.LOCALIDAD) LIKE ?'; $values[] = '%' . Db::noAcc($params['localidad']) . '%'; }
         if ($on('provincia')) { $conditions[] = 'NOACC(m.PROVINCIA) LIKE ?'; $values[] = '%' . Db::noAcc($params['provincia']) . '%'; }
@@ -292,10 +340,13 @@ final class Repo
         parse_str($query, $params);
         [$baseWhere, $values] = self::marchaWhere($params);
 
+        // El sentido por defecto es el natural de cada columna (título A-Z, año y
+        // grabaciones de más a menos); ?dir= lo invierte desde la cabecera.
+        $dir = (string) ($params['dir'] ?? '');
         $orderBy = match ((string) ($params['orden'] ?? '')) {
-            'grabaciones' => 'N_GRAB DESC, m.TITULO ASC',
-            'fecha' => 'm.FECHA DESC, m.TITULO ASC',
-            default => 'm.TITULO ASC',
+            'grabaciones' => 'N_GRAB ' . ($dir === 'asc' ? 'ASC' : 'DESC') . ', m.TITULO ASC',
+            'fecha' => ($dir === 'asc' ? 'm.FECHA IS NULL, m.FECHA ASC' : 'm.FECHA DESC') . ', m.TITULO ASC',
+            default => 'm.TITULO ' . ($dir === 'desc' ? 'DESC' : 'ASC'),
         };
 
         $countRow = Db::one("SELECT COUNT(*) AS n FROM marcha m WHERE $baseWhere", $values);
@@ -306,7 +357,7 @@ final class Repo
             "SELECT m.ID_MARCHA, m.TITULO, m.DEDICATORIA, m.LOCALIDAD, m.PROVINCIA, m.AUDIO, m.FECHA,
                     m.BANDA_ESTRENO, b.NOMBRE_BREVE AS BANDA_BREVE,
                     (SELECT COUNT(*) FROM disco_marcha dm WHERE dm.IDMARCHA = m.ID_MARCHA) AS N_GRAB,
-                    EXISTS (SELECT 1 FROM enlace_streaming es WHERE es.TIPO_ENT = 'marcha' AND es.ID_ENT = m.ID_MARCHA) AS TIENE_RRSS
+                    " . self::SQL_TIENE_RRSS . "
              FROM marcha m
              LEFT OUTER JOIN banda b ON b.ID_BANDA = m.BANDA_ESTRENO
              WHERE $baseWhere
@@ -383,7 +434,8 @@ final class Repo
         $rows = Db::all(
             "SELECT m.ID_MARCHA, m.TITULO, m.DEDICATORIA, m.LOCALIDAD, m.PROVINCIA, m.FECHA,
                     m.BANDA_ESTRENO, b.NOMBRE_BREVE AS BANDA_BREVE,
-                    (SELECT COUNT(*) FROM disco_marcha dm WHERE dm.IDMARCHA = m.ID_MARCHA) AS N_GRAB
+                    (SELECT COUNT(*) FROM disco_marcha dm WHERE dm.IDMARCHA = m.ID_MARCHA) AS N_GRAB,
+                    " . self::SQL_TIENE_RRSS . "
              FROM marcha m
              LEFT OUTER JOIN banda b ON b.ID_BANDA = m.BANDA_ESTRENO
              WHERE $where
@@ -697,7 +749,8 @@ final class Repo
         $marchas = Db::all(
             "SELECT m.ID_MARCHA, m.TITULO, m.FECHA, m.DEDICATORIA, m.LOCALIDAD, m.PROVINCIA,
                     m.BANDA_ESTRENO, b.NOMBRE_BREVE AS BANDA_BREVE, b.LOCALIDAD AS BANDA_LOC,
-                    (SELECT COUNT(*) FROM disco_marcha dm WHERE dm.IDMARCHA = m.ID_MARCHA) AS N_GRAB
+                    (SELECT COUNT(*) FROM disco_marcha dm WHERE dm.IDMARCHA = m.ID_MARCHA) AS N_GRAB,
+                    " . self::SQL_TIENE_RRSS . "
              FROM marcha m
              INNER JOIN marcha_autor ma ON ma.ID_MARCHA = m.ID_MARCHA
              LEFT OUTER JOIN banda b ON b.ID_BANDA = m.BANDA_ESTRENO
@@ -725,6 +778,17 @@ final class Repo
              WHERE ma.ID_AUTOR = ? GROUP BY b.ID_BANDA ORDER BY N DESC LIMIT 1",
             [$id]
         );
+        // Destino de su obra: marchas por municipio al que están dedicadas.
+        $destino = [];
+        foreach ($marchas as $m) {
+            $loc = trim((string) ($m['LOCALIDAD'] ?? ''));
+            if ($loc === '') continue;
+            $prov = trim((string) ($m['PROVINCIA'] ?? ''));
+            $destino[$loc . '|' . $prov] ??= ['LOCALIDAD' => $loc, 'PROVINCIA' => $prov, 'N' => 0];
+            $destino[$loc . '|' . $prov]['N']++;
+        }
+        usort($destino, static fn(array $x, array $y): int => $y['N'] <=> $x['N'] ?: strcmp(Db::noAcc($x['LOCALIDAD']), Db::noAcc($y['LOCALIDAD'])));
+        $autor['DESTINO'] = $destino;
         $autor['REG_TOTAL'] = (int) (Db::one('SELECT COUNT(*) AS n FROM autor')['n'] ?? 0);
         $autor['REG_POS'] = (int) (Db::one('SELECT COUNT(*) AS n FROM autor WHERE ID_AUTOR <= ?', [$id])['n'] ?? 0);
         return $autor;
@@ -945,7 +1009,8 @@ final class Repo
 
         $marchas = Db::all(
             "SELECT m.TITULO, m.ID_MARCHA, m.DEDICATORIA, m.LOCALIDAD, m.FECHA,
-                    (SELECT COUNT(*) FROM disco_marcha dm WHERE dm.IDMARCHA = m.ID_MARCHA) AS N_GRAB
+                    (SELECT COUNT(*) FROM disco_marcha dm WHERE dm.IDMARCHA = m.ID_MARCHA) AS N_GRAB,
+                    " . self::SQL_TIENE_RRSS . "
              FROM marcha m
              WHERE m.BANDA_ESTRENO = ?
                AND EXISTS (SELECT 1 FROM marcha_autor am WHERE am.ID_MARCHA = m.ID_MARCHA)
@@ -1690,7 +1755,8 @@ final class Repo
         $marchas = Db::all(
             "SELECT m.ID_MARCHA, m.TITULO, m.FECHA, m.LOCALIDAD, m.PROVINCIA, m.AUDIO,
                     m.BANDA_ESTRENO, b.NOMBRE_BREVE AS BANDA_BREVE,
-                    (SELECT COUNT(*) FROM disco_marcha dm WHERE dm.IDMARCHA = m.ID_MARCHA) AS N_GRAB
+                    (SELECT COUNT(*) FROM disco_marcha dm WHERE dm.IDMARCHA = m.ID_MARCHA) AS N_GRAB,
+                    " . self::SQL_TIENE_RRSS . "
              FROM marcha m
              JOIN dedicatoria_alias da ON da.VARIANTE = m.DEDICATORIA
                                       AND da.LOCALIDAD = COALESCE(m.LOCALIDAD, '')
