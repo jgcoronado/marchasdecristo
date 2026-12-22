@@ -154,6 +154,9 @@ main a.pest {
 .pub main a.pest:focus-visible { outline-offset: -4px; }
 /* Sin JS se lee todo seguido y la barra es un índice. */
 .js .seccion:not(.activa) { display: none; }
+/* Con un ancla en la URL, el navegador baja hasta la sección: que las pestañas
+   queden a la vista encima. */
+.seccion { scroll-margin-top: 76px; }
 .js .seccion-t { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ── Buscador de los listados ───────────────────────────────────────────── */
