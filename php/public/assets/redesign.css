@@ -566,4 +566,23 @@ footer .inner a:hover { color: var(--enlace); text-decoration: none; }
     .acs-cab h1 { font-size: min(2.4rem, 8.4vw); overflow-wrap: break-word; }
 }
 
+/* Primera pantalla en móvil (2026-12-22): en la portada el buscador va antes
+   que la bienvenida, que se queda en su primera frase; en la ficha de marcha se
+   aprietan márgenes y pentagrama para que «Escuchar» suba. La tabla de datos
+   conserva campos y orden. */
+@media (max-width: 639px) {
+    .masthead .hero-search { margin-top: 0; }
+    .masthead .welcome-text { order: 1; margin-top: 0.9rem; font-size: 1.02rem; }
+    .welcome-mas { display: none; }
+    .home .marcha-dia .shead { margin-top: 1.6rem; }
+
+    main:has(> .record-partitura) { padding-top: 0.9rem; }
+    main > .crumbs:has(+ .record-partitura) { margin-bottom: 0.7rem; }
+    .record-partitura h1 { margin: 0.6rem 0; }
+    .record-partitura .pentagrama { height: 21px; margin-bottom: 0; background: repeating-linear-gradient(to bottom, var(--ink) 0 1px, transparent 1px 5px); }
+    .record-partitura dl.desc { margin-top: 0.4rem; }
+    .record-partitura dl.desc .f { padding: 0.4rem 0 0.45rem; }
+    .record-partitura .shead#escuchar { margin-top: 1.2rem; }
+}
+
 } /* @media screen */

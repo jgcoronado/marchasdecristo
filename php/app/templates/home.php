@@ -15,8 +15,8 @@ $num = static fn($n): string => number_format((int) $n, 0, ',', '.');
         <h1>Bienvenido a Marchas de Cristo</h1>
         <p class="welcome-text">
             La más completa base de datos de música procesional para los estilos de cornetas
-            y tambores y agrupación musical de España. Desde los inicios del género hasta
-            las marchas de más rabiosa actualidad, con la más completa información sobre autores, bandas y discos.
+            y tambores y agrupación musical de España. <span class="welcome-mas">Desde los inicios del género hasta
+            las marchas de más rabiosa actualidad, con la más completa información sobre autores, bandas y discos.</span>
         </p>
 <?php /* El buscador es la acción principal de la portada: grande y arriba. Usa
          los mismos id que el de la cabecera (site-q / site-ac), que en la
