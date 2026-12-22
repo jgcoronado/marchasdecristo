@@ -374,6 +374,8 @@ dl.datos { margin: 0; }
 
     /* Los filtros, a la vista debajo de la búsqueda directa. */
     main a.pest.pest-filtros { display: none; }
+    /* Sin «Por criterios» (Discos) solo quedaría «Directa»: nada que elegir. */
+    .pests:has(.pest-directa + .pest-filtros) { display: none; }
     .js .seccion-directa.activa + .seccion-filtros { display: block; margin-top: 12px; }
     .criterios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .criterio { grid-template-columns: 150px minmax(0, 1fr); }
