@@ -585,4 +585,24 @@ footer .inner a:hover { color: var(--enlace); text-decoration: none; }
     .record-partitura .shead#escuchar { margin-top: 1.2rem; }
 }
 
+/* Móvil en horizontal (2026-12-22): con tan poca altura, la cabecera de
+   escritorio se comía media pantalla. Una sola línea y menú ☰ a dos columnas. */
+@media (orientation: landscape) and (max-height: 500px) {
+    body > header .header-top { display: flex; flex-wrap: nowrap; align-items: center; gap: 0.6rem; padding: 0.45rem 1rem; }
+    body > header .header-top .brand { margin-right: auto; align-items: flex-start; font-size: 1.4rem; }
+    body > header .brand .brand-sub { display: none; }
+    body > header .header-top .site-search-row { flex: 0 1 18rem; order: 0; }
+    body > header nav { display: none; }
+    body > header .nav-mobile { display: block; }
+    body > header .nav-mobile > summary { color: #fff; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 0; padding: 0.3rem; }
+    body > header .nav-mobile ul { display: grid; grid-template-columns: 1fr 1fr; width: 22rem; max-height: calc(100vh - 4rem); overflow-y: auto; border-radius: 0; }
+    body > header .nav-mobile ul a { font-size: 1rem; font-weight: 600; }
+    main { padding-top: 1rem; }
+}
+
+/* Títulos largos en móvil: que el contenido quepa en la primera pantalla. */
+@media (max-width: 639px) {
+    .record h1.h1-largo { font-size: 1.75rem; line-height: 1.15; }
+}
+
 } /* @media screen */

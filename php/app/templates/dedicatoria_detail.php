@@ -19,7 +19,7 @@ $letra = strtoupper(mb_substr($d['NOMBRE'], 0, 1));
 </div>
 
 <article class="record">
-    <h1>Marchas dedicadas a <?= V::e($d['NOMBRE']) ?></h1>
+    <h1<?= mb_strlen((string) $d['NOMBRE'], 'UTF-8') > 28 ? ' class="h1-largo"' : '' ?>>Marchas dedicadas a <?= V::e($d['NOMBRE']) ?></h1>
 
     <dl class="desc">
         <div class="f"><dt>Advocación</dt><dd><?= V::e($d['NOMBRE']) ?></dd></div>
