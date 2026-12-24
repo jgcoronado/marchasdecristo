@@ -322,9 +322,6 @@ footer .inner a:hover { color: var(--enlace); text-decoration: none; }
     table.apila > tbody > tr > td.ap-t { order: 1; flex: 1 1 0; font-size: 0.98rem; }
     table.apila > tbody > tr > td.ap-d { order: 2; margin-left: auto; font-size: 0.9rem; }
     table.apila > tbody > tr > td[data-l]::before { content: attr(data-l) ": "; font-style: italic; color: var(--muted-c); }
-
-    /* «Acompañamientos» cabe a 384 px sin pisar el botón de compartir. */
-    .acs-cab h1 { font-size: min(2.4rem, 8.4vw); overflow-wrap: break-word; }
 }
 
 /* Primera pantalla en móvil (2026-12-22): en la portada el buscador va antes

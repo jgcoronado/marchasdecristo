@@ -2066,13 +2066,15 @@ final class Repo
      * contrato, para el índice de /acompanamientos y el sitemap. Las filas
      * de contrato sin fila en contrato_localidad (no debería haberlas desde
      * que addContratoRango() la exige siempre) caen en 'Sin localidad' en vez
-     * de desaparecer.
-     * @return list<array{LOCALIDAD:string,N:int}>
+     * de desaparecer. N son todos los contratos (panel); N_PUB, los que se
+     * enseñan en la web, sin los años en que no hubo procesiones.
+     * @return list<array{LOCALIDAD:string,N:int,N_PUB:int}>
      */
     public static function acompanamientosLocalidades(): array
     {
         return Db::all(
-            "SELECT COALESCE(cl.LOCALIDAD, 'Sin localidad') AS LOCALIDAD, COUNT(*) AS N
+            "SELECT COALESCE(cl.LOCALIDAD, 'Sin localidad') AS LOCALIDAD, COUNT(*) AS N,
+                    SUM(c.ANIO NOT IN (" . implode(',', AcompSerie::ANIOS_SIN_PROCESION) . ")) AS N_PUB
              FROM contrato c LEFT JOIN contrato_localidad cl ON cl.ID_CONTRATO = c.ID_CONTRATO
              WHERE " . self::sqlContratoSinCruzDeGuia() . "
              GROUP BY COALESCE(cl.LOCALIDAD, 'Sin localidad')
@@ -2143,6 +2145,28 @@ final class Repo
              ORDER BY (h.ID_HERMANDAD IS NULL) ASC, h.DIA_ORDEN ASC, h.ORDEN ASC,
                       c.HERMANDAD_SLUG ASC, c.ANIO ASC",
             [$localidad]
+        );
+    }
+
+    /**
+     * Textos por los que se puede encontrar un acompañamiento, sin repetir
+     * (una fila por localidad, hermandad, paso y banda): con esto
+     * AcompBusqueda descarta las localidades sin coincidencias antes de montar
+     * sus series.
+     * @return list<array{LOCALIDAD:string,HERMANDAD:string,HERMANDAD_NOMINA:?string,TITULAR:?string,PASO:?string,ID_BANDA:int,BREVE:?string,COMPLETO:string,BANDA_LOCALIDAD:?string}>
+     */
+    public static function acompanamientosTextos(): array
+    {
+        return Db::all(
+            "SELECT DISTINCT cl.LOCALIDAD, c.HERMANDAD, h.NOMBRE AS HERMANDAD_NOMINA, c.TITULAR, p.NOMBRE AS PASO,
+                    b.ID_BANDA, b.NOMBRE_BREVE AS BREVE, b.NOMBRE_COMPLETO AS COMPLETO, b.LOCALIDAD AS BANDA_LOCALIDAD
+             FROM contrato c
+             INNER JOIN banda b ON b.ID_BANDA = c.ID_BANDA
+             INNER JOIN contrato_localidad cl ON cl.ID_CONTRATO = c.ID_CONTRATO
+             LEFT JOIN hermandad h ON h.LOCALIDAD = cl.LOCALIDAD AND h.SLUG = c.HERMANDAD_SLUG
+             LEFT JOIN contrato_paso cp ON cp.ID_CONTRATO = c.ID_CONTRATO
+             LEFT JOIN paso p ON p.ID_PASO = cp.ID_PASO
+             WHERE " . self::sqlContratoSinCruzDeGuia()
         );
     }
 

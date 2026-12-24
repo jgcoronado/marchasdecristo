@@ -292,8 +292,44 @@ dl.datos { margin: 0; }
 .creado { margin: 22px 0 0; font-size: 15px; color: var(--muted-c); }
 .creado a { display: inline-block; padding: 8px 0; }
 
+/* ── Acompañamientos ────────────────────────────────────────────────────── */
+/* Índice: provincia y sus municipios. */
+.pub main .prov h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 12px 0 0; padding: 8px 10px; background: var(--banda); color: var(--rotulo); font-size: 22px; }
+.prov .registros { font-size: 14px; }
+.prov ul { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; padding: 0 10px 4px; list-style: none; background: var(--valor); }
+.prov li a { display: block; padding: 11px 0; }
+.prov li.principal a { font-weight: 700; }
+.prov .cnt { font-weight: 400; font-size: 14px; color: var(--muted-c); }
+.prov .ver-todas { min-height: 44px; }
+.prov li[hidden] { display: none; }
+/* Localidad: selectores y filtros, solo con JS. */
+.acomp-filtros { display: none; }
+.js .acomp-filtros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; margin-top: 12px; }
+.acomp-filtros label > span { display: block; margin-bottom: 3px; font-weight: 700; font-size: 14px; color: var(--rotulo); }
+.acomp-filtros .f-texto { grid-column: 1 / -1; }
+.acomps { display: grid; gap: 12px; align-items: start; }
+.acomps + .paginador { margin-top: 6px; }
+/* Un paso: hermandad y paso sobre la banda de color y, debajo, su serie. */
+.acomp { scroll-margin-top: 12px; }
+.acomp-cab { padding: 7px 10px 8px; background: var(--banda); }
+.pub main .acomp-cab h3 { margin: 0; font: 700 18px/1.25 var(--cond); color: var(--rotulo); }
+.acomp-cab h3 a { display: inline-block; padding: 3px 0; }
+.acomp-cab p { margin: 0; font-weight: 400; font-size: 14px; line-height: 1.3; color: var(--muted-c); }
+.acomp-cab .acomp-lugar { font-size: 15px; color: var(--ink); }
+.acomp-serie { margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.35; }
+.acomp-serie li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px; padding: 3px 10px; background: var(--fila-1); }
+.acomp-serie li:nth-child(even) { background: var(--fila-2); }
+.acomp-serie .anio { padding: 6px 0; font-variant-numeric: tabular-nums; }
+.acomp-serie .linea { color: var(--muted-c); }
+.acomp-serie .linea, .acomp-serie .hueco > span { display: block; }
+.acomp-serie .hueco > span { padding: 6px 0; color: var(--muted-c); }
+.acomp-serie a { display: inline-block; padding: 5px 0; font: 400 16px/1.35 var(--cond); }
+.acomp-serie .vig a { font-weight: 700; }
+.acomp-dia[hidden], .acomp[hidden], .acomp-serie li[hidden], .acomp-serie .linea[hidden] { display: none; }
+
 /* ── Móvil ──────────────────────────────────────────────────────────────── */
 @media (max-width: 639px) {
+    .pub main .acomp-loc h1 { font-size: min(32px, 8.4vw); }
     .tabla, .tabla > thead, .tabla > tbody { display: block; }
     .tabla tr { display: grid; grid-template-columns: minmax(0, 1fr); }
     .tabla.num-1 tr { grid-template-columns: minmax(0, 1fr) var(--w1); }
@@ -417,6 +453,16 @@ dl.datos { margin: 0; }
     .pub .portada h1 { font-size: 48px; }
     .cifras { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .cifras > :nth-child(5) { grid-column: auto; }
+
+    .prov { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 2px; margin-bottom: 2px; }
+    .pub main .prov h2 { display: block; margin: 0; padding: 10px 12px; font-size: 22px; }
+    .prov ul { gap: 0 18px; padding: 4px 12px; }
+    .prov li a { padding: 6px 0; }
+}
+@media (min-width: 900px) {
+    .js .acomp-filtros { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 0.6fr); gap: 12px; }
+    .acomp-filtros .f-texto { grid-column: auto; }
+    .acomps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
 }
 /* Entre móvil y escritorio, las dos columnas de una ficha no caben. */
 @media (min-width: 640px) and (max-width: 899px) {
@@ -470,7 +516,7 @@ dl.datos { margin: 0; }
 /* Al imprimir, la ficha entera (las pestañas solo esconden en pantalla) y sin
    los controles. */
 @media print {
-    .cab-botones, .cab-buscar, .cab-nav, .ruta, .pests, .buscador, .activos, .filtro, .leyenda, .paginador, .servicios, .decadas, .mov, .pie nav { display: none !important; }
+    .cab-botones, .cab-buscar, .cab-nav, .ruta, .pests, .buscador, .activos, .filtro, .leyenda, .acomp-filtros, .paginador, .servicios, .decadas, .mov, .pie nav { display: none !important; }
     .dato { display: grid; grid-template-columns: 11rem 1fr; }
     .dato dd { margin: 0; }
     .tabla { width: 100%; border-collapse: collapse; font-size: 9pt; }
@@ -478,4 +524,7 @@ dl.datos { margin: 0; }
     .ico { width: 10pt; height: 10pt; }
     .audio > span { margin-right: 4pt; }
     .linea { display: block; }
+    .acomp { break-inside: avoid; margin-bottom: 8pt; }
+    .acomp-serie { margin: 0; padding: 0; list-style: none; }
+    .acomp-serie li { display: grid; grid-template-columns: 6rem 1fr; }
 }

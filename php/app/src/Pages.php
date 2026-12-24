@@ -1090,61 +1090,109 @@ final class Pages
         if (!self::seccionVisible(Secciones::ACOMPANAMIENTOS)) {
             Http::notFound();
         }
-        $base = self::base();
-        $localidades = [];
-        try {
-            $localidades = Repo::acompanamientosLocalidades();
-        } catch (\Throwable $e) {
-            error_log('[acompanamientos] ' . $e->getMessage());
-        }
-        $otras = [];
-        foreach ($localidades as $i => $l) {
-            $l['NOMBRE'] = self::localidadConTildes((string) $l['LOCALIDAD']);
-            $localidades[$i] = $l;
-            if (!Repo::esLocalidadAcompPrincipal((string) $l['LOCALIDAD'])) {
-                unset($localidades[$i]);
-                if (self::seccionVisible(Secciones::ACOMPANAMIENTOS_OTRAS)) {
-                    $otras[] = $l;
-                }
-            }
-        }
-        $localidades = array_values($localidades);
-        // "Otras localidades" agrupadas por provincia, como /dashboard/acompanamientos.
-        $otrasPorProvincia = [];
-        if ($otras !== []) {
-            $filas = array_column($otras, null, 'LOCALIDAD');
+        [$criteria, $hasQuery, $page, $limit] = self::searchParams();
+        $criteria = array_intersect_key($criteria, array_flip(AcompBusqueda::CAMPOS));
+        $grupos = self::acompPorProvincia();
+        $registros = 0;
+        foreach ($grupos as $ls) $registros += array_sum(array_column($ls, 'n'));
+
+        $canonical = self::base() . '/acompanamientos';
+        $h1 = 'Acompañamientos';
+        $datos = ['h1' => $h1, 'grupos' => $grupos, 'registros' => $registros, 'criteria' => $criteria];
+        $meta = [
+            'title' => "$h1 — Marchas de Cristo",
+            'description' => 'Qué banda ha tocado cada año tras cada paso de Cristo, hermandad a hermandad — por localidad.',
+        ];
+
+        // Con criterios es una búsqueda: combinaciones infinitas, noindex.
+        if (array_filter(array_map('trim', $criteria), static fn(string $v): bool => $v !== '') !== []) {
+            $pasos = [];
             try {
-                $grupos = Admin::localidadesPorProvincia(array_keys($filas));
+                $pasos = AcompBusqueda::buscar($criteria, $grupos, static fn(string $l): array => self::serieDeLocalidad($l));
             } catch (\Throwable $e) {
                 error_log('[acompanamientos] ' . $e->getMessage());
-                $grupos = ['' => array_keys($filas)];
             }
-            foreach ($grupos as $prov => $ls) {
-                $otrasPorProvincia[(string) $prov] = array_map(static fn($l) => $filas[$l], $ls);
-            }
+            $page = min($page, max(1, (int) ceil(count($pasos) / $limit)));
+            Http::noStore();
+            View::render('acompanamientos_buscar', $datos + [
+                'total' => count($pasos), 'page' => $page, 'limit' => $limit,
+                'pasos' => array_slice($pasos, ($page - 1) * $limit, $limit),
+            ], $meta + ['noindex' => true]);
+            return;
         }
-        $canonical = $base . '/acompanamientos';
-        $h1 = 'Acompañamientos';
-        $desc = 'Qué banda ha tocado cada año tras cada paso de Cristo, hermandad a hermandad — por localidad.';
 
-        Http::cachePublic(3600);
-        View::render('acompanamientos_index', [
-            'h1' => $h1,
-            'localidades' => $localidades,
-            'otras' => $otras,
-            'otrasPorProvincia' => $otrasPorProvincia,
-        ], [
-            'title' => "$h1 — Marchas de Cristo",
-            'description' => $desc,
+        $hasQuery ? Http::noStore() : Http::cachePublic(3600);
+        View::render('acompanamientos_index', $datos, $meta + [
             'canonical' => $canonical,
-            'noindex' => array_sum(array_column($localidades, 'N')) < Repo::HUB_MIN_MARCHAS,
+            'noindex' => $_GET !== [] || $registros < Repo::HUB_MIN_MARCHAS,
             'jsonld' => [
                 Seo::breadcrumbs([
-                    ['name' => 'Inicio', 'url' => $base],
+                    ['name' => 'Inicio', 'url' => self::base()],
                     ['name' => $h1, 'url' => $canonical],
                 ]),
             ],
         ]);
+    }
+
+    /** Capital de las provincias que no se llaman como ella. */
+    private const CAPITALES = [
+        'alava' => 'vitoria', 'asturias' => 'oviedo', 'baleares' => 'palma', 'cantabria' => 'santander',
+        'castellon' => 'castellon-de-la-plana', 'guipuzcoa' => 'san-sebastian', 'la-rioja' => 'logrono',
+        'las-palmas' => 'las-palmas-de-gran-canaria', 'navarra' => 'pamplona', 'vizcaya' => 'bilbao',
+    ];
+
+    /**
+     * Provincia → localidades publicadas con acompañamientos. Provincias en
+     * orden alfabético; dentro, la capital primero (en Cádiz, Jerez de la
+     * Frontera la segunda) y el resto alfabético. Es el orden del índice y el
+     * de los selectores de cada localidad.
+     * @return array<string,list<array{localidad:string,nombre:string,slug:string,n:int,principal:bool}>>
+     */
+    private static function acompPorProvincia(): array
+    {
+        $out = [];
+        try {
+            $filas = [];
+            foreach (Repo::acompanamientosLocalidades() as $l) {
+                if ((int) $l['N_PUB'] > 0 && self::localidadAcompVisible((string) $l['LOCALIDAD'])) {
+                    $filas[(string) $l['LOCALIDAD']] = (int) $l['N_PUB'];
+                }
+            }
+            foreach (Admin::localidadesPorProvincia(array_map('strval', array_keys($filas))) as $prov => $ls) {
+                $slugProv = Slug::slugify((string) $prov);
+                $fijas = [self::CAPITALES[$slugProv] ?? $slugProv];
+                if ($slugProv === 'cadiz') $fijas[] = 'jerez-de-la-frontera';
+                $grupo = [];
+                foreach ($ls as $l) {
+                    $slug = Slug::slugify($l);
+                    $puesto = array_search($slug, $fijas, true);
+                    $grupo[$puesto === false ? count($fijas) + count($grupo) : $puesto] = [
+                        'localidad' => $l, 'nombre' => self::localidadConTildes($l), 'slug' => $slug,
+                        'n' => $filas[$l], 'principal' => $puesto !== false,
+                    ];
+                }
+                ksort($grupo);
+                $out[(string) $prov === '' ? 'Sin provincia' : (string) $prov] = array_values($grupo);
+            }
+        } catch (\Throwable $e) {
+            error_log('[acompanamientos] ' . $e->getMessage());
+        }
+        return $out;
+    }
+
+    /**
+     * Serie de una localidad. Con nómina (día → hermandad → paso), la misma
+     * lectura que el panel: trae el día, el orden de los pasos y el tramo. Sin
+     * nómina, todo va a "Sin día asignado" con la agrupación plana.
+     * @return array{eje:array{ini:int,fin:int},nContratos:int,dias:list<array>}
+     */
+    private static function serieDeLocalidad(string $localidad): array
+    {
+        if (NominaRepo::tieneNomina($localidad)) {
+            $n = NominaRepo::acompanamientosPorNomina($localidad);
+            return AcompSerie::construir($n['dias'], $n['fuera']);
+        }
+        return AcompSerie::construir([], Repo::agruparAcompanamientos(Repo::acompanamientosPorLocalidad($localidad)));
     }
 
     /**
@@ -1177,24 +1225,12 @@ final class Pages
             Http::redirect('/acompanamientos/los-molares', 301);
         }
         $localidad = null;
-        $dias = [];
-        $fuera = [];
+        $serie = AcompSerie::construir([], []);
         // Fallback defensivo, igual que antes en /temporada: las tablas de
         // contratos y nómina pueden no estar migradas aún en este host.
         try {
             $localidad = Repo::resolverLocalidadPorSlug($slug);
-            if ($localidad !== null) {
-                // Con nómina (día → hermandad → paso), la misma lectura que el
-                // panel: trae el día, el orden de los pasos y el tramo. Sin
-                // nómina, todo va a "Sin día asignado" con la agrupación plana.
-                if (NominaRepo::tieneNomina($localidad)) {
-                    $n = NominaRepo::acompanamientosPorNomina($localidad);
-                    $dias = $n['dias'];
-                    $fuera = $n['fuera'];
-                } else {
-                    $fuera = Repo::agruparAcompanamientos(Repo::acompanamientosPorLocalidad($localidad));
-                }
-            }
+            if ($localidad !== null) $serie = self::serieDeLocalidad($localidad);
         } catch (\Throwable $e) {
             error_log('[acompanamientos] ' . $e->getMessage());
         }
@@ -1205,7 +1241,6 @@ final class Pages
             Http::notFound();
         }
 
-        $serie = AcompSerie::construir($dias, $fuera);
         // En Málaga se dice "trono", no "paso".
         $pieza = Slug::slugify($localidad) === 'malaga' ? 'trono' : 'paso';
 
@@ -1214,7 +1249,7 @@ final class Pages
         // A partir de aquí solo se pinta: el nombre con tildes (la dirección
         // sigue saliendo de $slug, que no las lleva).
         $localidad = self::localidadConTildes($localidad);
-        $h1 = "Acompañamientos — $localidad";
+        $h1 = "Acompañamientos en $localidad";
         $desc = "Qué banda ha tocado cada año tras cada $pieza de Cristo en $localidad, hermandad a hermandad, desde " . $serie['eje']['ini'] . '.';
 
         Http::cachePublic(3600);
@@ -1223,6 +1258,8 @@ final class Pages
             'localidad' => $localidad,
             'pieza' => $pieza,
             'serie' => $serie,
+            'slug' => $slug,
+            'grupos' => self::acompPorProvincia(),
         ], [
             'title' => "$h1 — Marchas de Cristo",
             'description' => $desc,

@@ -4,6 +4,7 @@
  *  tienen su propia pestaña.
  *
  *  @var string $titulo  @var int $total  @var string $ruta
+ *  @var ?array{0:string,1:string} $unidad  opcional: qué cuenta $total (singular, plural)
  *  @var string $campo  nombre del parámetro de la búsqueda directa
  *  @var string $rotulo  qué se escribe en ella
  *  @var array<string,string> $criteria
@@ -11,12 +12,13 @@
  *  @var bool $enCriterios  la búsqueda actual usa campos que solo están ahí
  *  @var string $facetas   HTML de _facetas ('' = sin filtros)
  *  @var list<array{0:string,1:string,2:string}> $activos  [rótulo, valor, href sin ese filtro] */
+$unidad ??= ['registro', 'registros'];
 $pestanas = ['directa' => 'Directa'] + ($criterios !== '' ? ['criterios' => 'Por criterios'] : []) + ($facetas !== '' ? ['filtros' => 'Filtros'] : []);
 $activa = $enCriterios && $criterios !== '' ? 'criterios' : 'directa';
 $panel = static fn(string $id): string => 'id="' . $id . '" class="seccion seccion-' . $id . ($id === $activa ? ' activa' : '') . '"';
 ?>
 <div class="cab-lista">
-    <h1><?= V::e($titulo) ?> <span class="registros"><?= number_format($total, 0, ',', '.') ?> <?= $total === 1 ? 'registro' : 'registros' ?></span></h1>
+    <h1><?= V::e($titulo) ?> <span class="registros"><?= number_format($total, 0, ',', '.') ?> <?= V::e($unidad[$total === 1 ? 0 : 1]) ?></span></h1>
 </div>
 <?php if (count($pestanas) > 1): ?>
 <?= H::pestanas($pestanas, $activa, 'Formas de buscar') ?>

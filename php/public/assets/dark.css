@@ -48,11 +48,9 @@
     /* Puntos del mapa de provincia: la rampa del mapa sale de --acc
        (violeta desde el rediseño 2026-12), así que en oscuro los puntos van
        en otra familia —turquesa— para no fundirse con el contorno (ver --pt en
-       el BLOQUE 1). El resaltado de acompañamientos, que usaba
-       --pt-fuerte, conserva su ámbar con --foco-calido (ver .acs). */
+       el BLOQUE 1). */
     --pt: #2f7478;
     --pt-fuerte: #5fc3cd;
-    --foco-calido: #d7a866;
     --sombra-base: #000000;
     /* --tinte-base ya no se redefine aquí: hasta 2026-09-27 el tinte se
        mezclaba hacia negro porque la tarjeta era azulada, y con la tarjeta
@@ -121,11 +119,6 @@ main a:not(.btn):not(.svc):hover { color: color-mix(in srgb, var(--enlace) 70%, 
      fondo casi negro no se ve. */
 body > header, footer { background: var(--bg); }
 .card { box-shadow: 0 0 0 1px var(--line); }
-
-/* Acompañamientos: los claros de la tira se oscurecen hacia la tarjeta y en
-   oscuro esa mezcla apaga mucho más, así que se sube la proporción (ver .acs
-   en app.css). */
-.acs { --mz-acs-a: 38%; --mz-acs-c: 60%; --mz-acs-b: 86%; }
 
 /* Botón de tema (ver .tema-toggle en app.css): en oscuro se ofrece el sol. */
 .tema-toggle .tema-luna { display: none; }

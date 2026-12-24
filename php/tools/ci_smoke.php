@@ -971,6 +971,12 @@ $secciones = [
 $tests['acompanamientos: el nav la enlaza'] = static fn() => assertContains('/', 'href="/acompanamientos"', $base);
 $tests['acompanamientos: índice enlaza a la localidad de la fixture'] = static fn() => assertContains('/acompanamientos', 'href="/acompanamientos/sevilla"', $base);
 $tests['acompanamientos: la localidad agrupa por hermandad'] = static fn() => assertContains('/acompanamientos/sevilla', 'Hdad de los Gitanos', $base);
+$tests['acompanamientos: índice indexable y búsqueda noindex'] = static function () use ($base): void {
+    assertNotNoIndex('/acompanamientos', $base);
+    assertContains('/acompanamientos?q=gitanos', 'noindex', $base);
+    assertContains('/acompanamientos?q=gitanos', '/acompanamientos/sevilla#h-', $base);
+    assertContains('/acompanamientos?q=zzzz', 'No se han encontrado', $base);
+};
 $tests['acompanamientos: localidad inexistente 404'] = static fn() => assertStatus('/acompanamientos/no-existe', 404, $base);
 // La ficha de banda lista sus acompañamientos y lleva a la localidad donde se
 // ven en contexto; si la sección desaparece o pierde el enlace, falla.
