@@ -1,5 +1,6 @@
 <?php use App\View as V; use App\Slug as S; use App\Html as H; use App\AcompSerie;
 /** @var array<string,mixed> $b @var string|null $url @var array<string,string> $enlaces
+ *  @var ?list<array<string,mixed>> $suBanda  Pages::estrenadasPorSuBanda()
  *  @var array<int,list<array<string,mixed>>> $acomp Repo::acompanamientosDeBanda(), año → filas */
 $t = static fn($v): bool => !($v === null || $v === '' || $v === 0 || $v === 0.0 || $v === false);
 $num = static fn($n): string => number_format((int) $n, 0, ',', '.');
@@ -174,6 +175,18 @@ if ($nAcomp > 0) $pestanas['acompanamientos'] = 'Acompañamientos (' . $num($nAc
 <?php endforeach; ?>
         </tbody>
     </table>
+
+<?php if (!empty($suBanda)): ?>
+    <h2>Marchas a hermandades que acompañó</h2>
+    <table class="tabla num-1 num-ancho">
+        <thead><tr><th scope="col" class="p">Hermandad</th><th scope="col" class="s">Localidad</th><th scope="col" class="n n1">Marchas</th></tr></thead>
+        <tbody>
+<?php foreach ($suBanda as $h): ?>
+            <tr><td class="p"><a href="<?= V::e($h['HREF']) ?>"><?= V::e($h['HERMANDAD']) ?></a></td><td class="s"><?= V::e($h['LOCALIDAD_NOMBRE']) ?></td><td class="n n1"><?= $num($h['N']) ?></td></tr>
+<?php endforeach; ?>
+        </tbody>
+    </table>
+<?php endif; ?>
 
 <?php if (count($topAutores) > 1): ?>
     <h2>Compositores más estrenados</h2>

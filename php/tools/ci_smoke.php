@@ -1056,6 +1056,25 @@ $tests['resumen por hermandad: periodos, 2020 y 2021 no cortan y el día es el �
     if ($v !== $ok) throw new RuntimeException('porHermandad → ' . json_encode($v, JSON_UNESCAPED_UNICODE));
 };
 
+$tests['rankings: las tablas cruzadas salen con sus cifras'] = static function () use ($base): void {
+    $h = preg_replace('/(\s|<[^>]*>)+/', ' ', assertStatus('/rankings', 200, $base)['body']);
+    foreach (['Compositores más grabados N.º Compositor Obra grabada Grabaciones 1 José García Pérez 2 marchas grabadas 2',
+              'Banda y compositor con más estrenos juntos N.º Banda Compositor Estrenos 1 Las Cigarreras (Sevilla) José García Pérez 3',
+              'Marchas grabadas por más bandas N.º Marcha Autor Bandas 1 Consuelo Gitano José García Pérez 1',
+              'Estrenadas por su banda N.º Hermandad Banda Marchas 1 Hdad de los Gitanos (Sevilla) Las Cigarreras 2'] as $t) {
+        if (!str_contains((string) $h, $t)) throw new RuntimeException("/rankings → falta: $t");
+    }
+    assertContains('/banda/banda-de-cctt-ntra-sra-de-la-victoria-las-cigarreras-1', 'Marchas a hermandades que acompañó', $base);
+};
+$tests['rankings: el nombre de la hermandad casa con y sin «Hdad» y artículos'] = static function (): void {
+    require_once __DIR__ . '/../app/src/Slug.php';
+    require_once __DIR__ . '/../app/src/Rankings.php';
+    foreach (['Hdad de los Gitanos' => 'gitanos', 'Los Gitanos' => 'gitanos', 'Hdad La Esperanza De Triana' => 'esperanza-de-triana', 'Cristo del Amor' => 'cristo-del-amor'] as $n => $ok) {
+        $v = \App\Rankings::claveHermandad($n);
+        if ($v !== $ok) throw new RuntimeException("claveHermandad($n) → $v");
+    }
+};
+
 // /rosario solo existe en PRE (y en local, para probarla). La pasada PRO
 // garantiza que en producción no responden ni la página ni el POST que escribe
 // el CSV, aunque el código llegue allí con la fusión de pre en main.

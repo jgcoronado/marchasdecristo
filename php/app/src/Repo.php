@@ -94,7 +94,7 @@ final class Repo
     }
 
     /** Asigna la lista de autores a cada fila (por ID_MARCHA). */
-    private static function attachAutores(array &$rows): void
+    public static function attachAutores(array &$rows): void
     {
         $ids = [];
         foreach ($rows as $r) {

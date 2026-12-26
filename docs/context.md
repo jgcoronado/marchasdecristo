@@ -81,7 +81,7 @@ Relaciones principales: `marcha_autor` (N:N marcha↔autor), `disco_marcha` (N:N
 ### Otras páginas de catálogo (más allá de las 4 entidades)
 
 - **Búsqueda global** (M3): `/buscar` + `/api/buscar` (autocompletado JSON).
-- **Rankings** (N-07): `/rankings` (índice) + `/rankings/{anio}` (drill-down).
+- **Rankings** (N-07): `/rankings` (índice; las tablas que cruzan datos, en `App\Rankings`) + `/rankings/{anio}` (drill-down).
 - **Aniversarios** (N-09): `/aniversarios` + `/aniversarios/{anio}` (tramos de 25 en 25, centenarios destacados). `/estadisticas` es ahora un 301 permanente a `/rankings`.
 - **Mapa** (N-10, `App\Mapa`): `/mapa` (coropleta SVG por provincia) + `/mapa/provincia/{slug}` (municipios como puntos clicables, zoom/pan). Lee coordenadas del catálogo `municipio` (`App\MunicipioRepo`) — ver `docs/ux-analysis-estado.md` §4 para el detalle.
 - **Temporada** (N-04/N-05): `/temporada` + `/temporada/{anio}` — contratos banda↔hermandad de una Semana Santa, con alta manual desde el panel (`/dashboard/temporada/{anio}`).

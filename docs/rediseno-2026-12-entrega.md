@@ -235,3 +235,8 @@ Console.
   2020 y 2021 ya no cuentan ahí. Estrenos y hubs arrancan con 30 filas. Los hubs de año,
   provincia y estilo llevan un buscador por título que filtra en `/marcha`, no en la
   página visible. Sin JS sale todo.
+- **Rankings cruzados** (`App\Rankings`): compositores más grabados y con más bandas,
+  estrenos que graban otras bandas (sin contar las formaciones de la misma), tándem de
+  banda y compositor, marchas grabadas por más bandas y marchas que estrena la banda que
+  acompaña a la hermandad (también en la ficha de banda). Esta última casa dedicatoria y
+  nómina por nombre: las que se llaman distinto en cada sitio no salen.
