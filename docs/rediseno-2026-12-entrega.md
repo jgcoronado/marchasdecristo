@@ -227,3 +227,6 @@ Console.
   Si no hay nada, busca sin erratas (`Repo::corregirBusqueda`) y lo dice; `/api/buscar`
   lo devuelve en `corregida`.
 - **Orden alfabético** con `ORDEN()` (`Db::claveOrden`): sin tildes ni signos iniciales.
+- **Dedicatorias enlazadas:** la ficha de marcha y el ranking de hermandades llevan a su
+  página cuando está en el índice público (`Repo::dedicatoriaDe`). El ranking cuenta por
+  dedicatoria canónica, no por el texto, y da la misma cifra que esa página.

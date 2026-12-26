@@ -992,6 +992,9 @@ $secciones = [
         }
     };
     $tests['dedicatorias: ficha con JSON-LD CollectionPage'] = static fn() => assertJsonLd('/dedicatoria/hdad-de-los-gitanos-sevilla-1', $base, 'CollectionPage');
+    $tests['marcha: la dedicatoria enlaza a su página, con cuántas marchas tiene'] = static function () use ($base): void {
+        assertContains('/marcha/consuelo-gitano-1', '<a href="/dedicatoria/hdad-de-los-gitanos-sevilla-1">Hermandad de los Gitanos</a><span class="nota">2 marchas dedicadas</span>', $base);
+    };
     $tests['dedicatorias: busca por nombre sin distinguir tildes, noindex'] = static function () use ($base): void {
         assertContains('/dedicatorias?q=GIT%C3%81NOS', '/dedicatoria/hdad-de-los-gitanos-sevilla-1', $base);
         // Frase natural y nombre con localidad.

@@ -1,4 +1,4 @@
-<?php use App\View as V; use App\Slug as S; use App\Html as H; use App\Db;
+<?php use App\View as V; use App\Html as H; use App\Db;
 /** Índice de dedicatorias: buscador común de los listados y, sin búsqueda, una
  *  pestaña por letra (todas van en el HTML).
  *  @var list<array{ID_DEDIC:int,NOMBRE:string,LOCALIDAD:string,PROVINCIA:?string,SLUG_KEY:string,N:int}> $items
@@ -31,7 +31,7 @@ $tabla = static function (array $lista) use ($num): void { ?>
         <thead><tr><th scope="col" class="p">Dedicatoria</th><th scope="col" class="s">Localidad</th><th scope="col" class="n n1">Marchas</th></tr></thead>
         <tbody>
 <?php foreach ($lista as $it): $loc = trim((string) $it['LOCALIDAD']); ?>
-            <tr><td class="p"><a href="<?= V::e(S::buildDetailPath('dedicatoria', $it['ID_DEDIC'], $it['NOMBRE'] . ($loc !== '' ? ' ' . $loc : ''))) ?>"><?= V::e($it['NOMBRE']) ?></a></td><td class="s"><?= V::e($loc) ?></td><td class="n n1"><?= $num($it['N']) ?></td></tr>
+            <tr><td class="p"><a href="<?= V::e(App\Pages::dedicatoriaPath($it['ID_DEDIC'], $it['NOMBRE'], $loc)) ?>"><?= V::e($it['NOMBRE']) ?></a></td><td class="s"><?= V::e($loc) ?></td><td class="n n1"><?= $num($it['N']) ?></td></tr>
 <?php endforeach; ?>
         </tbody>
     </table>

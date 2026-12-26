@@ -391,7 +391,7 @@ final class Api
                 'tipo' => 'dedicatoria',
                 'titulo' => (string) $d['NOMBRE'],
                 'sub' => ($loc !== '' ? $loc . ' · ' : '') . $d['N'] . ' marchas',
-                'url' => Slug::buildDetailPath('dedicatoria', (int) $d['ID_DEDIC'], $d['NOMBRE'] . ($loc !== '' ? ' ' . $loc : '')),
+                'url' => Pages::dedicatoriaPath($d['ID_DEDIC'], $d['NOMBRE'], $loc),
             ];
         }, $r['dedicatorias']);
 
