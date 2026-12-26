@@ -22,6 +22,7 @@ Hay **tres entornos**: el **local** (donde se desarrolla), **preproducción**
 | BD | `php/data/mdc.db` (maestra) | **la de PRO, en solo lectura** | `private/mdc.db` |
 | Portadas | `php/public/cover/` (maestra) | **las de PRO, en solo lectura** | `marchasdecristo.com/cover/` |
 | Subida de portadas | — | — (usa las de PRO) | Manual: `php scripts/sync_portadas.php --push` (lo lanza también el sync de la BD) |
+| Caché de páginas en el navegador | Sí | **No** (`no-store`, ver `Http::cachePublic`) | Sí |
 | Indexación | — | **Bloqueada** (noindex + `X-Robots-Tag` + `robots.txt` Disallow total) | Normal |
 | Señas visibles | — | Cinta «Entorno de preproducción»; `/health` dice `entorno: pre` | `/health` dice `entorno: prod` |
 | Secciones en maduración | Todas visibles | Ocultas | Ocultas |

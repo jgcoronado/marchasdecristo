@@ -110,6 +110,12 @@ if ($esPre) {
             throw new RuntimeException('home PRE → falta la cabecera X-Robots-Tag: noindex');
         }
     };
+    $tests['pre: el navegador no guarda copia de las páginas'] = static function () use ($base): void {
+        $cc = get200('/', $base)['headers']['cache-control'] ?? '';
+        if (!str_contains($cc, 'no-store')) {
+            throw new RuntimeException("home PRE → Cache-Control sin no-store: '$cc'");
+        }
+    };
     // Solo GET: un POST escribiría en el CSV real de private/.
     $tests['pre: /rosario sirve los dos botones y la tabla de marchas, sin indexar'] = static function () use ($base): void {
         $r = get200('/rosario', $base);
@@ -140,6 +146,12 @@ if ($esPre) {
         }
         if (str_contains($r['body'], 'pre-ribbon')) {
             throw new RuntimeException('home PROD → muestra la cinta de preproducción');
+        }
+    };
+    $tests['prod: home cacheable'] = static function () use ($base): void {
+        $cc = get200('/', $base)['headers']['cache-control'] ?? '';
+        if (!str_contains($cc, 'max-age=1800')) {
+            throw new RuntimeException("home PROD → Cache-Control inesperado: '$cc'");
         }
     };
     // /rosario es solo de PRE: en producción la ruta (GET y POST) no existe.
