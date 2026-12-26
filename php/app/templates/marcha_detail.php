@@ -182,6 +182,6 @@ $celdaBanda = static fn(array $r): string => (int) ($r['BANDA_ESTRENO'] ?? 0) > 
 <?php endif; ?>
 </section>
 
-<?= H::permalink($url) ?>
+<?= H::permalink($url, (string) $m['TITULO']) ?>
 
 </article>

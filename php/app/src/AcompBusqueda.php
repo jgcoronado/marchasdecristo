@@ -27,7 +27,7 @@ final class AcompBusqueda
     public static function buscar(array $criteria, array $grupos, callable $serieDe): array
     {
         $t = [];
-        foreach (self::CAMPOS as $c) $t[$c] = self::palabras((string) ($criteria[$c] ?? ''));
+        foreach (self::CAMPOS as $c) $t[$c] = Repo::palabrasBusqueda((string) ($criteria[$c] ?? ''), $c === 'q' || $c === 'hermandad');
         $anio = $t['anio'] === [] ? null : (int) $t['anio'][0];
 
         if (in_array($anio, AcompSerie::ANIOS_SIN_PROCESION, true)) return [];
@@ -105,12 +105,6 @@ final class AcompBusqueda
             if ($f['lineas'] !== []) $out[] = $f;
         }
         return $out;
-    }
-
-    /** @return list<string> */
-    private static function palabras(string $s): array
-    {
-        return array_values(array_filter(preg_split('/[\s,()]+/u', Db::noAcc($s)) ?: [], static fn(string $p): bool => $p !== ''));
     }
 
     /** ¿Están todas las palabras en el texto (ya sin tildes)? Sin palabras, sí. @param list<string> $palabras */

@@ -87,7 +87,9 @@ final class Pages
 
         View::render('home', [
             'ultimas' => Repo::fetchUltimas(),
-            'estado' => Repo::fetchEstado(),
+            // El recuento de acompañamientos es el mismo que da su índice.
+            'estado' => [...Repo::fetchEstado(), 'ACOMPANAMIENTOS' => array_sum(array_map(
+                static fn(array $ls): int => array_sum(array_column($ls, 'n')), self::acompPorProvincia()))],
             'marchaDelDia' => $marchaDelDia,
             'sugerencias' => self::homeSugerencias(
                 $marchaDelDia,
@@ -1570,10 +1572,6 @@ final class Pages
     {
         Http::cachePublic(86400);
         $base = self::base();
-        // Correo de contacto. Nunca sale literal en el HTML ni en el JSON-LD
-        // (anti-recolectores): la plantilla lo parte y catalog.js lo recompone.
-        $correo = 'contacto@marchasdecristo.com';
-
         $persona = [
             '@type' => 'Person',
             'name' => 'Javier Guerra',
@@ -1581,9 +1579,7 @@ final class Pages
             'sameAs' => ['https://x.com/JaviWarSVQ'],
         ];
 
-        View::render('contacto', [
-            'correo' => $correo,
-        ], [
+        View::render('contacto', [], [
             'title' => 'Contacto — Marchas de Cristo',
             'canonical' => $base . '/contacto',
             'description' => 'Cómo contactar con Marchas de Cristo para aportar datos, correcciones '

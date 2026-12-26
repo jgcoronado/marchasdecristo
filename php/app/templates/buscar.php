@@ -7,7 +7,7 @@
  * @var string $q
  * @var int $total
  * @var int $tope  máximo de resultados por tipo
- * @var array<string,array{etiqueta:string,items:list<array{tipo:string,titulo:string,sub:string,url:string}>}> $grupos
+ * @var array<string,array{etiqueta:string,items:list<array{tipo:string,titulo:string,sub:string,url:string}>,mixta?:bool}> $grupos
  */
 $grupos = array_filter($grupos, static fn(array $g): bool => $g['items'] !== []);
 // Un tipo que llega al tope tiene más: «20+» y enlace a su listado.
@@ -43,7 +43,7 @@ $listado = ['marchas' => '/marcha?titulo=', 'compositores' => '/autor?nombre=', 
         <li><a href="<?= V::e($it['url']) ?>"><?= V::resaltar((string) $it['titulo'], $q) ?></a><?php if ($it['sub'] !== ''): ?><span class="linea"><?= V::e($it['sub']) ?></span><?php endif; ?></li>
 <?php endforeach; ?>
     </ul>
-<?php if (count($grupo['items']) >= $tope): ?>
+<?php if (count($grupo['items']) >= $tope && empty($grupo['mixta'])): /* /marcha solo busca en el título */ ?>
     <p class="mas"><a href="<?= V::e($listado[$gk] . rawurlencode($q)) ?>" rel="nofollow">Ver más <?= V::e(mb_strtolower($grupo['etiqueta'], 'UTF-8')) ?></a></p>
 <?php endif; ?>
 </section>

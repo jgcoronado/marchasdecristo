@@ -77,6 +77,6 @@ $banda = $t($d['ID_BANDA'])
 <p class="mas"><?= sprintf($banda, V::e('Ficha y discografía de ' . $d['BANDA_BREVE'])) ?></p>
 <?php endif; ?>
 
-<?= H::permalink($url) ?>
+<?= H::permalink($url, (string) $d['NOMBRE_CD']) ?>
 
 </article>

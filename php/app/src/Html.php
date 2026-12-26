@@ -241,11 +241,33 @@ final class Html
         return '<div class="pests"><nav data-pestanas aria-label="' . self::e($nombre) . '">' . $out . '</nav></div>';
     }
 
-    /** Enlace permanente al pie de una ficha. */
-    public static function permalink(?string $url): string
+    private const CORREO = 'contacto@marchasdecristo.com';
+
+    /** El correo para leer sin JS: «contacto (arroba) …». */
+    public static function correoLegible(): string
+    {
+        return self::e(str_replace(['@', '.'], [' (arroba) ', ' (punto) '], self::CORREO));
+    }
+
+    /**
+     * Atributos de un elemento con el correo. Nunca sale literal en el HTML
+     * (anti-recolectores): va invertido y catalog.js lo recompone.
+     */
+    public static function correoAttrs(string $asunto = '', string $cuerpo = ''): string
+    {
+        [$usuario, $dominio] = explode('@', self::CORREO, 2);
+        return 'data-correo data-u="' . strrev($usuario) . '" data-d="' . strrev($dominio) . '"'
+            . ($asunto !== '' ? ' data-asunto="' . self::e($asunto) . '"' : '')
+            . ($cuerpo !== '' ? ' data-cuerpo="' . self::e($cuerpo) . '"' : '');
+    }
+
+    /** Pie de una ficha: aviso de errores (correo ya rellenado; sin JS, a /contacto) y enlace permanente. */
+    public static function permalink(?string $url, string $titulo): string
     {
         if ($url === null || $url === '') return '';
-        return '<p class="permalink">Enlace permanente: <a href="' . self::e($url) . '">' . self::e((string) preg_replace('#^https?://#', '', $url)) . '</a></p>';
+        $correo = self::correoAttrs('Corrección: ' . $titulo, "Ficha: $titulo\n$url\n\nQué hay que corregir:\n\n\nFuente donde se puede contrastar:\n");
+        return '<p class="corregir">¿Ves un error o falta algo? <a href="/contacto" ' . $correo . '>Corregir esta ficha por correo</a></p>'
+            . '<p class="permalink">Enlace permanente: <a href="' . self::e($url) . '">' . self::e((string) preg_replace('#^https?://#', '', $url)) . '</a></p>';
     }
 
     /** Enlace de una cabecera de tabla que ordena en el servidor. Sin flechas: el sentido lo dice aria-sort. */

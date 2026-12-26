@@ -25,6 +25,24 @@ final class Repo
         return implode(' ', array_map(static fn(string $t): string => '"' . $t . '"', $tokens));
     }
 
+    /** Palabras que se escriben al buscar y no distinguen nada. */
+    private const PALABRAS_VACIAS = ['a', 'al', 'de', 'del', 'el', 'en', 'la', 'las', 'los', 'y'];
+    private const PALABRAS_HERMANDAD = ['cofradia', 'cofradias', 'hdad', 'hdades', 'hermandad', 'hermandades'];
+
+    /**
+     * Palabras de una búsqueda escrita con naturalidad, sin tildes ni signos:
+     * «Hermandad de los Gitanos» → [gitanos]. Si solo hay palabras vacías se
+     * devuelven todas, para no convertir la búsqueda en un listado completo.
+     * @return list<string>
+     */
+    public static function palabrasBusqueda(?string $q, bool $sinHermandad = false): array
+    {
+        $todas = preg_split('/[^\p{L}\p{N}]+/u', Db::noAcc($q), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $vacias = $sinHermandad ? [...self::PALABRAS_VACIAS, ...self::PALABRAS_HERMANDAD] : self::PALABRAS_VACIAS;
+        $utiles = array_values(array_diff($todas, $vacias));
+        return array_slice($utiles !== [] ? $utiles : $todas, 0, 8);
+    }
+
     /** Muta la fila: FECHA null o '' → 's/f'. Espejo de normalizeFecha(). */
     private static function normalizeFecha(array &$row): void
     {
@@ -1063,7 +1081,11 @@ final class Repo
         $conditions = [];
         $values = [];
         $on = static fn(string $k): bool => $k !== $exclude && !empty($params[$k]);
-        if (!empty($params['titulo'])) { $conditions[] = 'NOACC(b.NOMBRE_COMPLETO) LIKE ?'; $values[] = '%' . Db::noAcc($params['titulo']) . '%'; }
+        // Cada palabra, en el nombre breve (el que se ve), el completo o la localidad.
+        foreach (self::palabrasBusqueda((string) ($params['titulo'] ?? '')) as $palabra) {
+            $conditions[] = '(NOACC(b.NOMBRE_BREVE) LIKE ? OR NOACC(b.NOMBRE_COMPLETO) LIKE ? OR NOACC(b.LOCALIDAD) LIKE ?)';
+            array_push($values, "%$palabra%", "%$palabra%", "%$palabra%");
+        }
         if ($on('localidad')) { $conditions[] = 'NOACC(b.LOCALIDAD) LIKE ?'; $values[] = '%' . Db::noAcc($params['localidad']) . '%'; }
         if ($on('provincia')) { $conditions[] = 'NOACC(b.PROVINCIA) LIKE ?'; $values[] = '%' . Db::noAcc($params['provincia']) . '%'; }
         $where = $conditions !== [] ? implode(' AND ', $conditions) : '1=1';
@@ -1325,8 +1347,10 @@ final class Repo
     {
         $conditions = [];
         $values = [];
-        $nombre = (string) ($params['nombre'] ?? '');
-        if ($nombre !== '') { $conditions[] = 'NOACC(d.NOMBRE_CD) LIKE ?'; $values[] = '%' . Db::noAcc($nombre) . '%'; }
+        foreach (self::palabrasBusqueda((string) ($params['nombre'] ?? '')) as $palabra) {
+            $conditions[] = 'NOACC(d.NOMBRE_CD) LIKE ?';
+            $values[] = "%$palabra%";
+        }
         if ($exclude !== 'decada' && !empty($params['decada'])) {
             $d0 = (int) $params['decada'];
             $conditions[] = 'd.FECHA_CD BETWEEN ? AND ?';
@@ -1416,11 +1440,15 @@ final class Repo
      * El issue del consejo sugería "prefijos FTS5"; se honra donde hay FTS y se
      * cae a LIKE donde no lo hay, sin bloquear la función por ello.
      *
-     * @return array{marchas:list<array>,autores:list<array>,bandas:list<array>,discos:list<array>,total:int}
+     * Si ninguna marcha tiene todas las palabras en el título ni hay compositor
+     * con ellas, se buscan repartidas entre título y autor («la saeta serrat»);
+     * entonces 'mixta' es true.
+     *
+     * @return array{marchas:list<array>,autores:list<array>,bandas:list<array>,discos:list<array>,total:int,mixta:bool}
      */
     public static function buscarGlobal(string $q, int $limit = 8): array
     {
-        $out = ['marchas' => [], 'autores' => [], 'bandas' => [], 'discos' => [], 'total' => 0];
+        $out = ['marchas' => [], 'autores' => [], 'bandas' => [], 'discos' => [], 'total' => 0, 'mixta' => false];
         if (mb_strlen(trim($q)) < 2) {
             return $out;
         }
@@ -1436,13 +1464,6 @@ final class Repo
                  ORDER BY m.TITULO ASC LIMIT ?",
                 [$fts, $limit]
             );
-            foreach ($marchas as &$r) {
-                self::normalizeFecha($r);
-            }
-            unset($r);
-            self::attachAutores($marchas);
-            $out['marchas'] = $marchas;
-
             $out['autores'] = Db::all(
                 "SELECT a.ID_AUTOR, (a.NOMBRE || ' ' || a.APELLIDOS) AS NOMBRE_COMPLETO,
                         (SELECT COUNT(*) FROM marcha_autor ma WHERE ma.ID_AUTOR = a.ID_AUTOR) AS N_MARCHAS
@@ -1451,10 +1472,35 @@ final class Repo
                  ORDER BY a.APELLIDOS ASC LIMIT ?",
                 [$fts, $limit]
             );
+
+            $palabras = self::palabrasBusqueda($q);
+            if ($marchas === [] && $out['autores'] === [] && count($palabras) > 1) {
+                $conds = [];
+                $vals = [];
+                foreach ($palabras as $p) {
+                    $conds[] = '(m.ID_MARCHA IN (SELECT rowid FROM marcha_fts WHERE marcha_fts MATCH ?)
+                        OR m.ID_MARCHA IN (SELECT ma.ID_MARCHA FROM marcha_autor ma
+                            WHERE ma.ID_AUTOR IN (SELECT rowid FROM autor_fts WHERE autor_fts MATCH ?)))';
+                    array_push($vals, '"' . $p . '"*', '"' . $p . '"*');
+                }
+                $marchas = Db::all(
+                    'SELECT m.ID_MARCHA, m.TITULO, m.FECHA, m.PROVINCIA FROM marcha m
+                     WHERE EXISTS (SELECT 1 FROM marcha_autor ma WHERE ma.ID_MARCHA = m.ID_MARCHA)
+                       AND ' . implode(' AND ', $conds) . ' ORDER BY m.TITULO ASC LIMIT ?',
+                    [...$vals, $limit]
+                );
+                $out['mixta'] = $marchas !== [];
+            }
+            foreach ($marchas as &$r) {
+                self::normalizeFecha($r);
+            }
+            unset($r);
+            self::attachAutores($marchas);
+            $out['marchas'] = $marchas;
         }
 
         // ── Bandas y discos: LIKE por subcadena (AND de tokens) ──────────────
-        $tokens = preg_split('/\s+/u', trim(Db::noAcc($q)), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $tokens = self::palabrasBusqueda($q);
         if ($tokens !== []) {
             $condsBanda = [];
             $valsBanda = [];
@@ -1726,10 +1772,10 @@ final class Repo
             $sql .= ' AND NOACC(d.PROVINCIA) LIKE ?';
             $params[] = '%' . Db::noAcc($provincia) . '%';
         }
-        // El nombre y sus variantes («Hdad Gitanos» también encuentra «Los Gitanos»).
-        foreach (preg_split('/\s+/u', trim(Db::noAcc($nombre)), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $palabra) {
-            $sql .= ' AND (NOACC(d.NOMBRE) LIKE ? OR EXISTS (SELECT 1 FROM dedicatoria_alias dx WHERE dx.ID_DEDIC = d.ID_DEDIC AND NOACC(dx.VARIANTE) LIKE ?))';
-            array_push($params, "%$palabra%", "%$palabra%");
+        // Cada palabra, en el nombre, sus variantes o la localidad («gitanos sevilla»).
+        foreach (self::palabrasBusqueda($nombre, true) as $palabra) {
+            $sql .= ' AND (NOACC(d.NOMBRE) LIKE ? OR NOACC(d.LOCALIDAD) LIKE ? OR EXISTS (SELECT 1 FROM dedicatoria_alias dx WHERE dx.ID_DEDIC = d.ID_DEDIC AND NOACC(dx.VARIANTE) LIKE ?))';
+            array_push($params, "%$palabra%", "%$palabra%", "%$palabra%");
         }
         $sql .= ' GROUP BY d.ID_DEDIC HAVING N >= ' . self::DEDIC_MIN_MARCHAS . ' ORDER BY d.SLUG_KEY';
         return Db::all($sql, $params);
@@ -1845,15 +1891,7 @@ final class Repo
 
     public static function fetchEstado(): array
     {
-        $estado = Db::counts();
-        // Solo en portada, no en Db::counts() (pie de todas las páginas): la
-        // tabla `contrato` se migra a mano y puede faltar en un host.
-        try {
-            $estado['ACOMPANAMIENTOS'] = (int) (Db::one('SELECT COUNT(*) AS N FROM contrato c WHERE ' . self::sqlContratoSinCruzDeGuia())['N'] ?? 0);
-        } catch (\Throwable $e) {
-            $estado['ACOMPANAMIENTOS'] = null;
-        }
-        return $estado;
+        return Db::counts();
     }
 
     public static function fetchMasAutor(): array
