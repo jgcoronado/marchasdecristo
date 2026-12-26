@@ -91,7 +91,9 @@ $celdaBanda = static fn(array $r): string => (int) ($r['BANDA_ESTRENO'] ?? 0) > 
 
 <?php endif; ?>
 <?php if ($t($m['DEDICATORIA']) && $m['DEDICATORIA'] !== '0'): ?>
-        <?= H::dato('Dedicatoria', V::e($expandir((string) $m['DEDICATORIA']))) ?>
+        <?php $dedic = $m['DEDIC'] ?? null; $texto = V::e($expandir((string) $m['DEDICATORIA'])); ?>
+        <?= $dedic === null ? H::dato('Dedicatoria', $texto) : H::dato('Dedicatoria',
+            '<a href="' . V::e(P::dedicatoriaPath($dedic['ID_DEDIC'], $dedic['NOMBRE'], $dedic['LOCALIDAD'])) . '">' . $texto . '</a>', $num($dedic['N']) . ' marchas dedicadas') ?>
 
 <?php endif; ?>
 <?php if ($ubicacion !== ''): ?>

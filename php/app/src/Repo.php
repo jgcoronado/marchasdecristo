@@ -143,6 +143,8 @@ final class Repo
             [$id]
         );
 
+        $marcha['DEDIC'] = self::dedicatoriaDe((string) ($marcha['DEDICATORIA'] ?? ''), (string) ($marcha['LOCALIDAD'] ?? ''));
+
         $marcha['BANDA_ESTRENOS'] = 0;
         if (!empty($marcha['BANDA_ESTRENO'])) {
             $row = Db::one('SELECT COUNT(*) AS n FROM marcha WHERE BANDA_ESTRENO = ?', [$marcha['BANDA_ESTRENO']]);
@@ -1906,6 +1908,32 @@ final class Repo
     }
 
     /**
+     * Página de dedicatoria a la que lleva el texto DEDICATORIA de una marcha, o
+     * null si no la tiene en el índice público (personal, o con menos de
+     * DEDIC_MIN_MARCHAS marchas: solo llevaría de vuelta a la misma marcha).
+     *
+     * @return array{ID_DEDIC:int,NOMBRE:string,LOCALIDAD:string,N:int}|null
+     */
+    public static function dedicatoriaDe(string $dedicatoria, string $localidad): ?array
+    {
+        if ($dedicatoria === '' || !Secciones::visible(Secciones::DEDICATORIAS)) return null;
+        $d = Db::one(
+            'SELECT d.ID_DEDIC, d.NOMBRE, d.LOCALIDAD
+             FROM dedicatoria_alias da JOIN dedicatoria d ON d.ID_DEDIC = da.ID_DEDIC
+             WHERE da.VARIANTE = ? AND da.LOCALIDAD = ? AND d.PERSONAL = 0',
+            [$dedicatoria, $localidad]
+        );
+        if ($d === null) return null;
+        $d['N'] = (int) (Db::one(
+            "SELECT COUNT(*) AS n FROM marcha m
+             JOIN dedicatoria_alias da ON da.VARIANTE = m.DEDICATORIA AND da.LOCALIDAD = COALESCE(m.LOCALIDAD, '')
+             WHERE da.ID_DEDIC = ? AND EXISTS (SELECT 1 FROM marcha_autor ma WHERE ma.ID_MARCHA = m.ID_MARCHA)",
+            [$d['ID_DEDIC']]
+        )['n'] ?? 0);
+        return $d['N'] >= self::DEDIC_MIN_MARCHAS ? $d : null;
+    }
+
+    /**
      * Listado de canónicas para el panel de curación.
      *   - $soloPersonales: solo las marcadas PERSONAL = 1 (para auditar la
      *     heurística de exclusión del índice público).
@@ -1992,13 +2020,22 @@ final class Repo
         );
     }
 
+    /**
+     * Hermandades con 15 marchas dedicadas o más. Cuenta por dedicatoria
+     * canónica, juntando sus variantes: la misma cifra que da su página.
+     * @return list<array{ID_DEDIC:int,NOMBRE:string,LOCALIDAD:string,N:int}>
+     */
     public static function fetchMasDedica(): array
     {
         return Db::all(
-            "SELECT COUNT(DEDICATORIA) AS CUENTA,
-                    (DEDICATORIA || ' (' || LOCALIDAD || ')') AS LUGAR
-             FROM marcha WHERE DEDICATORIA LIKE '%Hdad%' GROUP BY LUGAR
-             HAVING CUENTA >= 15 ORDER BY CUENTA DESC"
+            "SELECT d.ID_DEDIC, d.NOMBRE, d.LOCALIDAD, COUNT(m.ID_MARCHA) AS N
+             FROM dedicatoria d
+             JOIN dedicatoria_alias da ON da.ID_DEDIC = d.ID_DEDIC
+             JOIN marcha m ON m.DEDICATORIA = da.VARIANTE AND COALESCE(m.LOCALIDAD, '') = da.LOCALIDAD
+             WHERE d.PERSONAL = 0
+               AND EXISTS (SELECT 1 FROM marcha_autor ma WHERE ma.ID_MARCHA = m.ID_MARCHA)
+               AND EXISTS (SELECT 1 FROM dedicatoria_alias h WHERE h.ID_DEDIC = d.ID_DEDIC AND h.VARIANTE LIKE '%Hdad%')
+             GROUP BY d.ID_DEDIC HAVING N >= 15 ORDER BY N DESC, d.SLUG_KEY"
         );
     }
 

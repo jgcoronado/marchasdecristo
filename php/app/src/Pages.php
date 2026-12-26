@@ -851,6 +851,13 @@ final class Pages
         ]);
     }
 
+    /** Ruta canónica de una dedicatoria: el nombre y, si consta, la localidad. */
+    public static function dedicatoriaPath(int|string $id, string $nombre, ?string $localidad): string
+    {
+        $loc = trim((string) $localidad);
+        return Slug::buildDetailPath('dedicatoria', $id, $nombre . ($loc !== '' ? ' ' . $loc : ''));
+    }
+
     /** N-01 · hub de una advocación: todas sus marchas dedicadas. */
     public static function dedicatoriaDetail(array $p): void
     {
@@ -863,8 +870,7 @@ final class Pages
         if ($d === null) Http::notFound();
 
         $loc = trim((string) $d['LOCALIDAD']);
-        $label = $d['NOMBRE'] . ($loc !== '' ? ' ' . $loc : '');
-        $canonical = Slug::buildDetailPath('dedicatoria', $d['ID_DEDIC'], $label);
+        $canonical = self::dedicatoriaPath($d['ID_DEDIC'], $d['NOMBRE'], $loc);
         if ('/dedicatoria/' . $p['slugAndId'] !== $canonical) Http::redirect($canonical);
 
         $base = self::base();
@@ -1473,8 +1479,7 @@ final class Pages
                 case 'dedicatorias':
                     // Hubs de dedicatoria con sustancia (≥ DEDIC_MIN_MARCHAS marchas).
                     foreach (Repo::dedicatoriaIndex() as $r) {
-                        $label = $r['NOMBRE'] . ($r['LOCALIDAD'] !== '' ? ' ' . $r['LOCALIDAD'] : '');
-                        $out[] = Slug::buildDetailPath('dedicatoria', $r['ID_DEDIC'], $label);
+                        $out[] = self::dedicatoriaPath($r['ID_DEDIC'], $r['NOMBRE'], $r['LOCALIDAD']);
                     }
                     break;
             }

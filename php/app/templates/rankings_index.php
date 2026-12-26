@@ -14,7 +14,8 @@ $tablas = [
     'marchas' => ['Marchas', 'Marchas más grabadas', 'Marcha', 'Grabaciones',
         array_map(static fn(array $g): array => [(string) $g['TITULO'], S::buildDetailPath('marcha', $g['ID_MARCHA'], (string) $g['TITULO']), (int) $g['GRABACIONES'], $g['AUTOR']], $masGrabada)],
     'hermandades' => ['Hermandades', 'Hermandades con más marchas dedicadas', 'Hermandad', 'Marchas',
-        array_map(static fn(array $d): array => [(string) $d['LUGAR'], null, (int) $d['CUENTA']], $masDedica)],
+        array_map(static fn(array $d): array => [$d['NOMBRE'] . (trim((string) $d['LOCALIDAD']) !== '' ? ' (' . $d['LOCALIDAD'] . ')' : ''),
+            Secciones::visible(Secciones::DEDICATORIAS) ? P::dedicatoriaPath($d['ID_DEDIC'], (string) $d['NOMBRE'], $d['LOCALIDAD']) : null, (int) $d['N']], $masDedica)],
 ];
 $tablas = array_filter($tablas, static fn(array $t): bool => $t[4] !== []);
 $pestanas = array_map(static fn(array $t): string => $t[0], $tablas) + ($decadas !== [] ? ['por-ano' => 'Por año'] : []);
