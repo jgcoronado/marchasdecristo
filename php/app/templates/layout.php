@@ -73,7 +73,7 @@ $reqPath = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL
 $current = '/' . (explode('/', trim($reqPath, '/'))[0] ?? '');
 
 // Buscador global de cabecera (M3): una sola caja en TODAS las páginas que
-// busca a la vez en las cuatro entidades (destino /buscar), con desplegable de
+// busca a la vez en marchas, compositores, bandas, dedicatorias y discos (destino /buscar), con desplegable de
 // autocompletado en vivo (catalog.js → /api/buscar). Los listados conservan su
 // "Búsqueda avanzada" con facetas para filtrar dentro de un tipo. No se muestra
 // dentro del panel de administración.

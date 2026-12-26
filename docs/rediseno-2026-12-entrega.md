@@ -223,3 +223,7 @@ Console.
   estrecha entre texto normal), tablas ordenables sin flechas, pestaña
   «Acompañamientos» con su nombre entero, correcciones por correo (enlace ya
   rellenado al pie de cada ficha) y una sola cifra de acompañamientos: la del índice.
+- **Buscador general:** incluye dedicatorias y enlaza a la búsqueda de acompañamientos.
+  Si no hay nada, busca sin erratas (`Repo::corregirBusqueda`) y lo dice; `/api/buscar`
+  lo devuelve en `corregida`.
+- **Orden alfabético** con `ORDEN()` (`Db::claveOrden`): sin tildes ni signos iniciales.

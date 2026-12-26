@@ -1315,7 +1315,7 @@ final class Pages
         $titulo = $q !== '' ? '“' . $q . '” — Buscar' : 'Buscar';
         View::render('buscar', $res, [
             'title' => $titulo . ' — Marchas de Cristo',
-            'description' => 'Busca marchas procesionales, compositores, bandas y discos en el catálogo de Marchas de Cristo.',
+            'description' => 'Busca marchas procesionales, compositores, bandas, hermandades y discos en el catálogo de Marchas de Cristo.',
             'noindex' => true,
         ]);
     }

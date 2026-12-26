@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * Pruebas de View::resaltar (resaltado de /buscar).
+ * Pruebas de View::resaltar (resaltado de /buscar) y Db::claveOrden (orden alfabético).
  *
  * Por qué importa: el resaltado envuelve en <mark> las palabras buscadas. Si se
  * busca sobre el texto ya escapado, una consulta como «qu» parte la entidad
@@ -12,9 +12,11 @@ declare(strict_types=1);
  * Uso: php php/tools/ci_resaltar.php
  */
 
+use App\Db;
 use App\View;
 
 require __DIR__ . '/../app/src/View.php';
+require __DIR__ . '/../app/src/Db.php';
 
 $fallos = 0;
 function comprobar(string $nombre, bool $ok): void
@@ -47,5 +49,10 @@ comprobar('consulta vacía', View::resaltar('A & B', '') === 'A &amp; B');
 
 // 4. Lo marcado también va escapado.
 comprobar('marca escapada', View::resaltar('Q&A', 'q&') === '<mark>Q&amp;</mark>A');
+
+// 5. Orden alfabético: ni tildes, ni mayúsculas, ni signos iniciales.
+$titulos = ['Zambra', '…Y bajó la luna', 'Ángel', '¿Quién?', 'Bendición', '"Misericordia"'];
+usort($titulos, static fn(string $a, string $b): int => strcmp(Db::claveOrden($a), Db::claveOrden($b)));
+comprobar('orden alfabético', $titulos === ['Ángel', 'Bendición', '"Misericordia"', '¿Quién?', '…Y bajó la luna', 'Zambra']);
 
 exit($fallos === 0 ? 0 : 1);

@@ -908,6 +908,13 @@ $tests = [
     'búsqueda global: palabras repartidas entre título y autor' => static function () use ($base): void {
         assertContains('/buscar?q=consuelo+garcia', '/marcha/consuelo-gitano-1', $base);
     },
+    'búsqueda global: hermandades y erratas' => static function () use ($base): void {
+        assertContains('/buscar?q=hermandad+de+los+gitanos', '/dedicatoria/hdad-de-los-gitanos-sevilla-1', $base);
+        assertContains('/buscar?q=consuelo+jitano', 'Estos son los resultados de <strong>«consuelo gitano»', $base);
+        assertContains('/buscar?q=consuelo+jitano', '/marcha/consuelo-gitano-1', $base);
+        assertContains('/api/buscar?q=conzuelo', '"corregida":"consuelo"', $base);
+        assertContains('/buscar?q=zzzznoexiste', 'No se ha encontrado nada', $base);
+    },
     'fichas: corregir por correo sin publicar la dirección' => static function () use ($base): void {
         foreach (['/marcha/costalero-bueno-3', '/contacto'] as $ruta) {
             $b = httpGet($base . $ruta)['body'];
