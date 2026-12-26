@@ -97,7 +97,6 @@ table.reg thead th,
 /* ── Titulares ──────────────────────────────────────────────────────────── */
 h1 { font-size: var(--t-h1); font-weight: 700; letter-spacing: -0.01em; line-height: 1.05; }
 .record h1 { font-size: var(--t-display); letter-spacing: -0.012em; line-height: 1; margin-bottom: 0.4rem; }
-.toolbar .rescount { font-weight: 700; letter-spacing: -0.01em; }
 
 /* Cabecera de sección: filete de tinta arriba, título debajo. */
 .shead, .section-title {
@@ -171,12 +170,7 @@ ul.vease li > a:first-child { font-family: var(--serif); font-size: var(--t-nomb
 .ytembed, .ytembed .ytfacade { border-radius: 0; }
 
 /* ── Páginas de sección ─────────────────────────────────────────────────── */
-.asiento + details.adv, .asiento + .aznav, .asiento + nav { margin-top: 1.1rem; }
-.aznav { gap: 0.1rem 0.9rem; margin: 1.2rem 0 0.4rem; padding: 0.3rem 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
-.aznav a { border: 0; border-radius: 0; background: none; padding: 0; font-family: var(--serif); font-size: 1.5rem; font-weight: 700; color: var(--enlace); }
-.aznav a:hover { background: none; color: var(--acc); }
-.azitem { border-bottom-color: var(--line); padding: 0.4rem 0; }
-.azitem .aznom { font-family: var(--serif); font-size: var(--t-nombre); font-weight: 600; }
+.asiento + nav { margin-top: 1.1rem; }
 
 /* ── Destacados y elementos interactivos ────────────────────────────────── */
 /* Fila de cifras de una ficha: bloques de color plano; cada uno lleva a su
@@ -214,26 +208,7 @@ table.reg th[aria-sort="ascending"], table.reg th[aria-sort="descending"] { colo
  table.reg[data-sortable] thead th:hover { color: var(--acc); cursor: pointer; }
 
 /* ── Buscar y filtrar ───────────────────────────────────────────────────── */
-/* Buscador de página: caja grande con filete de tinta y botón carmesí. */
-.list-search {
-    display: flex; align-items: center; gap: 0.6rem; width: 100%; max-width: 40rem; min-height: 3.1rem;
-    margin: 0.2rem 0 0.4rem; padding: 0 0 0 0.9rem; background: #fff; border: 2px solid var(--ink); color: #5b5450;
-    transition: border-color 0.15s, box-shadow 0.15s;
-}
-.list-search:focus-within { border-color: var(--acc); box-shadow: 4px 4px 0 var(--albero); }
-.list-search-ico { flex: none; width: 1.15rem; height: 1.15rem; }
-.list-search input[type="search"] { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 1.1rem; color: #171412; padding: 0.4rem 0; }
-.list-search input::placeholder { font-style: italic; color: #6b645f; }
-.list-search .btn, .list-search .btn:hover { flex: none; align-self: stretch; min-height: 0; padding: 0 1.4rem; border: 0; font-size: 1.05rem; background: var(--acc); color: #fff; }
-.list-search .btn:hover { background: var(--ink); }
-
-/* «Más criterios»: enlace desplegable, sin caja. */
-details.adv > summary { min-height: 0; padding: 0.2rem 0; border: 0; border-radius: 0; background: none; font-size: 0.98rem; font-style: italic; color: var(--enlace); }
-details.adv > summary:hover, details.adv[open] > summary { background: none; color: var(--acc); }
-details.adv > summary::before { color: currentColor; }
 .adv-form { margin-top: 0.6rem; padding: 1rem; background: var(--albero); }
-.adv-actions .btn { background: var(--acc); border-color: var(--acc); color: #fff; }
-.list-page .list-search { margin-top: 0.5rem; }
 
 main a.chip { border-radius: 0; font-size: 0.95rem; min-height: 0; padding: 0.2rem 0.6rem; }
 main a.chip.on { background: var(--acc); border-color: var(--acc); color: #fff; }
@@ -241,24 +216,7 @@ main a.chip.on .x { color: #fff; }
 main a.chip.on:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
 
 /* Página de resultados de la búsqueda global. */
-.buscar-pagina h1 { margin-bottom: 1rem; }
-.buscar-pagina .buscar-grupos { margin-top: 1.6rem; gap: 0; }
-.buscar-pagina .buscar-grupos .shead { margin-top: 1.6rem; }
-.buscar-pagina .asiento { margin-top: 1rem; }
-.buscar-tipos { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 0; }
-main .buscar-tipos a { padding: 0.25rem 0.7rem; border: 1px solid var(--ink); color: var(--ink); text-decoration: none; transition: background-color 0.12s, color 0.12s; }
-main .buscar-tipos a b { color: var(--acc); margin-left: 0.2rem; }
-main .buscar-tipos a:hover { background: var(--acc); border-color: var(--acc); color: #fff; }
-main .buscar-tipos a:hover b { color: #fff; }
-.buscar-grupos section[id] { scroll-margin-top: 1rem; }
-.buscar-lista li { position: relative; padding: 0.55rem 0.3rem; align-items: baseline; transition: background-color 0.12s; }
-.buscar-lista li > a { font-family: var(--serif); font-size: var(--t-nombre); font-weight: 600; color: var(--ink); }
-.buscar-lista li > a::after { content: ""; position: absolute; inset: 0; }
-.buscar-lista li:hover { background: var(--albero); box-shadow: inset 3px 0 0 var(--acc); }
-.buscar-lista li:hover > a { color: var(--acc); text-decoration: none; }
-.buscar-sub { font-size: 0.92rem; font-style: italic; }
 mark { background: var(--albero); color: inherit; padding: 0 0.1em; box-shadow: inset 0 -2px 0 var(--acc); }
-.buscar-lista li:hover mark { background: none; }
 
 /* Desplegable del buscador en vivo. */
 .ac-panel { border-radius: 0; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--albero); }
@@ -270,10 +228,6 @@ mark { background: var(--albero); color: inherit; padding: 0 0.1em; box-shadow: 
 
 /* ── Portada ────────────────────────────────────────────────────────────── */
 .home { gap: 0; }
-.masthead { display: flex; flex-direction: column; padding: 0; }
-
-.masthead h1 { font-size: var(--t-display); margin: 0 0 0.9rem; max-width: none; text-align: center; }
-.welcome-text { font-size: 1.18rem; line-height: 1.55; max-width: 38rem; margin: 0 auto; text-align: center; color: var(--ink); text-wrap: balance; }
 
 .firma { margin-top: 2.5rem; font-style: italic; font-size: 1rem; color: var(--muted-c); text-align: right; }
 
@@ -287,53 +241,14 @@ footer .inner a:hover { color: var(--enlace); text-decoration: none; }
     html { font-size: 100%; }
     main { padding-top: 1.6rem; }
     body > header nav { padding: 0; border-top: 0; }
-    .masthead h1, .welcome-text { text-align: left; margin-left: 0; }
-    .welcome-text { font-size: 1.12rem; }
     .shead, .section-title{ margin-top: 2.4rem; }
     dl.desc { grid-template-columns: 1fr 1fr; }
     .destacados { grid-template-columns: 1fr 1fr; }
-    .list-search .btn { padding: 0 1rem; }
     /* Listados: la columna de compositores no se estruja hasta romper cada
        nombre en tres líneas. */
     table.reg tbody td.c2:nth-child(2) { min-width: 8.5rem; }
 }
 @media (max-width: 380px) { dl.desc { grid-template-columns: 1fr; } }
-
-/* Tablas en móvil (2026-12-22): ninguna columna se oculta; cada fila se apila.
-   .ap-n número delante · .ap-t título · .ap-d dato a la derecha · .ap-l línea
-   propia · .ap-m dato menor, en línea · .ap-v vacío, no se pinta. La cabecera
-   queda como barra de orden donde la tabla se puede ordenar. */
-@media (max-width: 639px) {
-    table.apila, table.apila > thead, table.apila > tbody { display: block; width: 100%; }
-    table.apila > colgroup { display: none; }
-    table.apila > thead > tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1rem; padding: 0 0.6rem; background: var(--fila-alterna, transparent); }
-    table.apila > thead > tr::before { content: "Ordenar:"; font-size: 0.8rem; font-style: italic; color: var(--muted-c); }
-    :is(.scrollx, .tableList) > table.apila > thead > tr > th { display: none; position: static; padding: 0.5rem 0; border: 0; background: none; box-shadow: none; }
-    :is(.scrollx, .tableList) > table.apila[data-sortable] > thead > tr > th, :is(.scrollx, .tableList) > table.apila > thead > tr > th:has(.sortcol) { display: block; }
-    table.apila > thead > tr > th .ar { display: inline; }
-    table.apila:not([data-sortable]) > thead:not(:has(.sortcol)) { display: none; }
-
-    table.apila > tbody > tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.7rem; padding: 0.65rem 0.6rem; border-bottom: 1px solid var(--sep); }
-    /* Corte tras el título y lo de la derecha, haya o no línea propia debajo. */
-    table.apila > tbody > tr::after { content: ""; order: 2; flex: 0 0 100%; height: 0; margin-top: -0.15rem; }
-    table.apila > tbody > tr.hidden, table.apila > tbody > tr.dec-off { display: none; }
-    table.apila > tbody > tr:last-child { border-bottom: 0; }
-    table.apila > tbody > tr > td:nth-child(n) { display: block; order: 4; min-width: 0; width: auto; padding: 0; border: 0; background: none; text-align: left; font-size: 0.84rem; }
-    table.apila > tbody > tr > td.ap-t { order: 1; flex: 1 1 0; font-size: 0.98rem; }
-    table.apila > tbody > tr > td.ap-d { order: 2; margin-left: auto; font-size: 0.9rem; }
-    table.apila > tbody > tr > td[data-l]::before { content: attr(data-l) ": "; font-style: italic; color: var(--muted-c); }
-}
-
-/* Primera pantalla en móvil (2026-12-22): en la portada el buscador va antes
-   que la bienvenida, que se queda en su primera frase; en la ficha de marcha se
-   aprietan márgenes y pentagrama para que «Escuchar» suba. La tabla de datos
-   conserva campos y orden. */
-@media (max-width: 639px) {
-    .masthead .welcome-text { order: 1; margin-top: 0.9rem; font-size: 1.02rem; }
-
-    main:has(> .record-partitura) { padding-top: 0.9rem; }
-    main > .crumbs:has(+ .record-partitura) { margin-bottom: 0.7rem; }
-}
 
 /* Móvil en horizontal (2026-12-22): con tan poca altura, la cabecera de
    escritorio se comía media pantalla. Una sola línea y menú ☰ a dos columnas. */
@@ -341,7 +256,5 @@ footer .inner a:hover { color: var(--enlace); text-decoration: none; }
     body > header nav { display: none; }
     main { padding-top: 1rem; }
 }
-
-/* Títulos largos en móvil: que el contenido quepa en la primera pantalla. */
 
 } /* @media screen */

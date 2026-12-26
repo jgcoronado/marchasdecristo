@@ -171,4 +171,3 @@ footer { background: var(--th); }
 .btn-neutral, main a.btn-neutral { background: var(--boton); border-color: var(--boton); color: #fff; }
 .pre-ribbon { background: var(--banda); color: var(--ink); }
  main a.chip.on:hover { background: #f1ece2; border-color: #f1ece2; color: #141311; }
-main .buscar-tipos a b { color: var(--enlace); }

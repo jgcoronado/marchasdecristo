@@ -1,5 +1,5 @@
 <?php use App\View as V; use App\Html as H;
-/** @var array{ID_DEDIC:int,NOMBRE:string,LOCALIDAD:string,PROVINCIA:?string,marchas:list<array<string,mixed>>,N:int} $d
+/** @var array{ID_DEDIC:int,NOMBRE:string,LOCALIDAD:string,PROVINCIA:?string,SLUG_KEY:string,marchas:list<array<string,mixed>>,N:int} $d
  *  @var string $url */
 $t = static fn($v): bool => !($v === null || $v === '' || $v === 0 || $v === 0.0 || $v === false);
 $num = static fn($n): string => number_format((int) $n, 0, ',', '.');
@@ -10,18 +10,18 @@ $prov = trim((string) ($d['PROVINCIA'] ?? ''));
 $nM = (int) $d['N'];
 $conAudio = 0;
 foreach ($d['marchas'] as $m) { if (!empty($m['TIENE_RRSS'])) $conAudio++; }
-$letra = strtoupper(mb_substr($d['NOMBRE'], 0, 1));
+// La misma letra que en el índice (SLUG_KEY: sin artículo ni prefijo).
+$letra = strtoupper(substr((string) ($d['SLUG_KEY'] ?? ''), 0, 1));
+if ($letra < 'A' || $letra > 'Z') $letra = '';
 
 ?>
 <article class="ficha">
-<?= V::capture('_ficha_cab', [
-    'ruta' => [['Inicio', '/'], ['Dedicatorias', '/dedicatorias'], ...($letra !== '' ? [[$letra, null]] : []), ["D-$did", null]],
-    'titulo' => 'Marchas dedicadas a ' . $d['NOMBRE'], 'pestanas' => [],
+<?= V::capture('_cab_pagina', [
+    'ruta' => [['Dedicatorias', '/dedicatorias'], ...($letra !== '' ? [[$letra, "/dedicatorias#letra-$letra"]] : []), ["D-$did", null]],
+    'sobre' => 'Marchas dedicadas a', 'titulo' => (string) $d['NOMBRE'],
 ]) ?>
 
 <dl class="datos">
-    <?= H::dato('Advocación', V::e($d['NOMBRE'])) ?>
-
 <?php if ($loc !== ''): ?>
     <?= H::dato('Localidad', V::e($loc)) ?>
 

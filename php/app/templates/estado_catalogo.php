@@ -1,81 +1,62 @@
-<?php use App\View as V; use App\Slug as S;
+<?php use App\View as V; use App\Slug as S; use App\Html as H;
 /** @var array{total:int,conAudio:int,pct:float} $global
  *  @var list<array{K:int,TOTAL:int,CON_AUDIO:int,PCT:float}> $porAnio
  *  @var list<array{ID_BANDA:int,BANDA:string,TOTAL:int,CON_AUDIO:int,PCT:float}> $porBanda */
 $num = static fn($n): string => number_format((int) $n, 0, ',', '.');
-$pct = static fn(float $p): string => number_format($p, 1, ',', '.') . '%';
-$nBandas = count($porBanda);
+$pct = static fn(float $p): string => number_format($p, 1, ',', '.') . ' %';
+
+/** @param list<array{0:string,1:string,2:int,3:int,4:float}> $filas [nombre, href, total, con audio, %] */
+$tabla = static function (string $id, string $rotulo, bool $numerica, array $filas) use ($num, $pct): void { ?>
+    <table class="tabla num-2 num-ancho2" id="<?= $id ?>" data-sortable<?= $numerica ? '' : ' data-tope="30"' ?>>
+        <thead><tr>
+            <th scope="col" class="p"<?= $numerica ? ' data-type="num"' : '' ?>><?= $rotulo ?></th>
+            <th scope="col" class="n pc" data-type="num">Con audio</th>
+            <th scope="col" class="n n1" data-type="num">Marchas</th>
+            <th scope="col" class="n n2" data-type="num">Con audio<span class="pc"> (%)</span></th>
+        </tr></thead>
+        <tbody>
+<?php foreach ($filas as [$nombre, $href, $total, $con, $p]): ?>
+            <tr>
+                <td class="p"><a href="<?= V::e($href) ?>"><?= V::e($nombre) ?></a></td>
+                <td class="n pc" data-v="<?= $con ?>"><?= $num($con) ?></td>
+                <td class="n n1" data-v="<?= $total ?>"><?= $num($total) ?></td>
+                <td class="n n2" data-v="<?= $p ?>"><?= $pct($p) ?><span class="nota mov"><?= $num($con) ?></span></td>
+            </tr>
+<?php endforeach; ?>
+        </tbody>
+    </table>
+<?php };
+$pestanas = ($porAnio !== [] ? ['por-anio' => 'Por año'] : []) + ($porBanda !== [] ? ['por-banda' => 'Por banda'] : []);
+$activa = array_key_first($pestanas);
 ?>
-<div class="crumbs">
-    <span><a href="/">Inicio</a> › Estado del catálogo</span>
-</div>
+<article class="ficha">
+<?= V::capture('_cab_pagina', ['ruta' => [['Estado del catálogo', null]], 'titulo' => 'Estado del catálogo']) ?>
 
-<article class="record">
-    <h1>Estado del catálogo</h1>
-    <p class="asiento">Cuántas marchas tienen ya una grabación enlazada para escuchar (un vídeo de YouTube o un enlace
-        a una plataforma de streaming) y cuántas faltan todavía. Es la medida de cobertura de la campaña de audio del catálogo — se
-        actualiza sola a medida que se revisan candidatos y se enlazan grabaciones, no hace falta rehacer este
-        recuento a mano.</p>
+<p class="prosa">Cuántas marchas se pueden escuchar ya desde su ficha, en YouTube o en una plataforma de streaming, y
+    cuántas faltan por enlazar.</p>
+<dl class="datos" id="datos">
+    <?= H::dato('Con audio', $pct($global['pct']), $num($global['conAudio']) . ' de ' . $num($global['total']) . ' marchas') ?>
 
-    <dl class="desc" id="datos">
-        <div class="f"><dt>Cobertura global</dt><dd><?= $pct($global['pct']) ?>
-            <span class="cnt"><?= $num($global['conAudio']) ?> de <?= $num($global['total']) ?> marchas</span></dd></div>
-    </dl>
+    <?= H::dato('Sin audio', $num($global['total'] - $global['conAudio']) . ' marchas') ?>
 
+</dl>
+
+<?php if (count($pestanas) > 1): ?>
+<div class="pests-suelta"><?= H::pestanas($pestanas, (string) $activa, 'Cobertura') ?></div>
+<?php endif; ?>
 <?php if ($porAnio !== []): ?>
-    <div class="shead" id="por-anio"><h2>Cobertura por año</h2>
-        <span class="n"><?= $num(count($porAnio)) ?> años con marchas catalogadas</span>
-    </div>
-    <div class="scrollx">
-    <table class="reg apila" data-sortable>
-        <thead><tr>
-            <th data-type="num">Año <span class="ar">↕</span></th>
-            <th data-type="num">Marchas <span class="ar">↕</span></th>
-            <th data-type="num">Con audio <span class="ar">↕</span></th>
-            <th data-type="num">Cobertura <span class="ar">↕</span></th>
-        </tr></thead>
-        <tbody>
-<?php foreach ($porAnio as $a): ?>
-            <tr>
-                <td class="ap-t"><a href="/marcha/ano/<?= (int) $a['K'] ?>"><?= (int) $a['K'] ?></a></td>
-                <td class="ap-m" data-l="Marchas"><?= $num($a['TOTAL']) ?></td>
-                <td class="ap-m" data-l="Con audio"><?= $num($a['CON_AUDIO']) ?></td>
-                <td class="ap-d"><?= $pct($a['PCT']) ?></td>
-            </tr>
-<?php endforeach; ?>
-        </tbody>
-    </table>
-    </div>
+<section id="por-anio" class="seccion activa">
+    <h2>Por año <span class="registros"><?= $num(count($porAnio)) ?> años</span></h2>
+<?php $tabla('anio-table', 'Año', true, array_map(static fn(array $a): array => [(string) $a['K'], '/marcha/ano/' . $a['K'], $a['TOTAL'], $a['CON_AUDIO'], $a['PCT']], $porAnio)); ?>
+</section>
 <?php endif; ?>
-
 <?php if ($porBanda !== []): ?>
-    <div class="shead" id="por-banda"><h2>Cobertura por banda</h2>
-        <span class="n" id="banda-count"><?= $num($nBandas) ?> · peor cobertura primero</span>
-<?php if ($nBandas >= 8): ?>
-        <input class="filter" type="text" placeholder="filtrar bandas…" aria-label="Filtrar bandas" data-filter="banda-table" data-count="banda-count" data-total="<?= $nBandas ?>">
+<section id="por-banda" class="seccion<?= $activa === 'por-banda' ? ' activa' : '' ?>">
+    <h2>Por banda <span class="registros">las de 3 o más estrenos</span></h2>
+<?php if (count($porBanda) >= 8): ?>
+    <?= H::filtro('banda-table', 'Filtrar bandas') ?>
 <?php endif; ?>
-    </div>
-    <p class="muted small">Solo bandas con 3 o más marchas de estreno catalogadas — con menos, un único hueco
-        distorsiona el porcentaje sin aportar una prioridad real de curación.</p>
-    <div class="scrollx">
-    <table class="reg apila" id="banda-table" data-sortable>
-        <thead><tr>
-            <th>Banda <span class="ar">↕</span></th>
-            <th data-type="num">Marchas <span class="ar">↕</span></th>
-            <th data-type="num">Con audio <span class="ar">↕</span></th>
-            <th data-type="num">Cobertura <span class="ar">↕</span></th>
-        </tr></thead>
-        <tbody>
-<?php foreach ($porBanda as $b): ?>
-            <tr>
-                <td class="ap-t"><a href="<?= V::e(S::buildDetailPath('banda', $b['ID_BANDA'], (string) $b['BANDA'])) ?>"><?= V::e($b['BANDA']) ?></a></td>
-                <td class="ap-m" data-l="Marchas"><?= $num($b['TOTAL']) ?></td>
-                <td class="ap-m" data-l="Con audio"><?= $num($b['CON_AUDIO']) ?></td>
-                <td class="ap-d"><?= $pct($b['PCT']) ?></td>
-            </tr>
-<?php endforeach; ?>
-        </tbody>
-    </table>
-    </div>
+<?php $tabla('banda-table', 'Banda', false, array_map(static fn(array $b): array => [(string) $b['BANDA'], S::buildDetailPath('banda', $b['ID_BANDA'], (string) $b['BANDA']), $b['TOTAL'], $b['CON_AUDIO'], $b['PCT']], $porBanda)); ?>
+</section>
 <?php endif; ?>
 </article>

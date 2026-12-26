@@ -1,5 +1,3 @@
-<?php declare(strict_types=1); ?>
-<section>
-    <h1>Actualizando el catálogo</h1>
-    <p>Estamos sincronizando la base de datos. La web vuelve enseguida — inténtalo de nuevo en un par de minutos.</p>
-</section>
+<?php use App\View as V; ?>
+<?= V::capture('_cab_pagina', ['ruta' => [['Mantenimiento', null]], 'titulo' => 'Actualizando el catálogo']) ?>
+<p class="prosa">Se está sincronizando la base de datos. La web vuelve enseguida: inténtalo de nuevo en un par de minutos.</p>

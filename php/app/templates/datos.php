@@ -10,63 +10,41 @@
  */
 $num = static fn(int $n): string => number_format($n, 0, ',', '.');
 ?>
-<article class="record">
-    <h1>Datos y licencia</h1>
-    <p class="asiento">Marchas de Cristo es una base de datos de música procesional española de acceso libre.
+<article class="ficha">
+<?= V::capture('_cab_pagina', ['ruta' => [['Datos y licencia', null]], 'titulo' => 'Datos y licencia']) ?>
+
+<p class="prosa">Marchas de Cristo es una base de datos de música procesional española de acceso libre.
 <?php if ($counts !== null): ?>
-        <?= $num($counts['MARCHAS']) ?> marchas, <?= $num($counts['AUTORES']) ?> compositores, <?= $num($counts['BANDAS']) ?> bandas y <?= $num($counts['DISCOS']) ?> discos,
+    <?= $num($counts['MARCHAS']) ?> marchas, <?= $num($counts['AUTORES']) ?> compositores, <?= $num($counts['BANDAS']) ?> bandas y <?= $num($counts['DISCOS']) ?> discos,
 <?php endif; ?>
-        publicados bajo licencia Creative Commons para que puedas consultarlos, reutilizarlos y citarlos.</p>
+    publicados bajo licencia Creative Commons para que puedas consultarlos, reutilizarlos y citarlos.</p>
 
-    <div class="stack">
-        <section class="card">
-            <div class="shead"><h2>Licencia</h2></div>
-            <p class="notas">Los datos de <strong>marchasdecristo.com</strong> se publican bajo licencia
-                <strong><?= V::e($licencia['nombre_completo']) ?> (<?= V::e($licencia['nombre']) ?>)</strong>.
-                Puedes usarlos, copiarlos y redistribuirlos, incluso con fines comerciales, siempre que
-                <strong>cites la fuente con un enlace a marchasdecristo.com</strong>.</p>
-            <p class="notas">Licencia completa:
-                <a class="link" href="<?= V::e($licencia['url']) ?>" rel="license nofollow noopener" target="_blank"><?= V::e($licencia['url']) ?></a>.</p>
+<h2>Licencia</h2>
+<p class="prosa">Los datos se publican bajo licencia
+    <a href="<?= V::e($licencia['url']) ?>" rel="license nofollow noopener" target="_blank"><?= V::e($licencia['nombre_completo']) ?> (<?= V::e($licencia['nombre']) ?>)</a>.
+    Puedes usarlos, copiarlos y redistribuirlos, incluso con fines comerciales, siempre que
+    <strong>cites la fuente con un enlace a marchasdecristo.com</strong>. Por ejemplo:</p>
+<p class="cita"><code>Datos: marchasdecristo.com (CC BY 4.0)</code></p>
 
-            <p class="muted">Ejemplo de atribución (copia y pega):</p>
-            <pre class="scrollx" tabindex="0"><code>Datos: marchasdecristo.com (CC BY 4.0)</code></pre>
-        </section>
+<h2>API JSON</h2>
+<p class="prosa">Cada ficha está disponible como JSON de solo lectura, con su URL canónica y el bloque de licencia.
+    El <code>{id}</code> es el número al final de la dirección de la ficha: el de
+    <code>/marcha/consuelo-gitano-330</code> es <code>330</code>.</p>
+<table class="tabla num-0">
+    <thead><tr><th scope="col" class="p">Recurso</th><th scope="col" class="s">Dirección</th></tr></thead>
+    <tbody>
+<?php foreach (['Marcha' => 'marcha', 'Compositor' => 'autor', 'Banda' => 'banda', 'Disco' => 'disco'] as $rotulo => $tipo): ?>
+        <tr><td class="p"><strong><?= $rotulo ?></strong></td><td class="s"><code>/api/<?= $tipo ?>/{id}.json</code></td></tr>
+<?php endforeach; ?>
+    </tbody>
+</table>
+<p class="mas"><a href="<?= V::e($ejemploApi) ?>" rel="nofollow">Ver un ejemplo</a></p>
 
-        <section class="card">
-            <div class="shead"><h2>API JSON (solo lectura)</h2></div>
-            <p class="notas">Cada ficha del catálogo está disponible como JSON estable, con la URL canónica y el
-                bloque de licencia incluidos. El <span class="mono">{id}</span> es el número al final de la URL de la
-                ficha (por ejemplo <span class="mono">/marcha/consuelo-gitano-330</span> → <span class="mono">330</span>).</p>
-            <div class="scrollx" tabindex="0" role="region" aria-label="Recursos de la API JSON">
-                <table class="table table-zebra">
-                    <thead class="thead-neutral"><tr><td>Recurso</td><td>URL</td></tr></thead>
-                    <tbody>
-                        <tr><td>Marcha</td><td><span class="mono"><?= V::e($base) ?>/api/marcha/{id}.json</span></td></tr>
-                        <tr><td>Compositor</td><td><span class="mono"><?= V::e($base) ?>/api/autor/{id}.json</span></td></tr>
-                        <tr><td>Banda</td><td><span class="mono"><?= V::e($base) ?>/api/banda/{id}.json</span></td></tr>
-                        <tr><td>Disco</td><td><span class="mono"><?= V::e($base) ?>/api/disco/{id}.json</span></td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <p class="notas"><a class="svc" href="<?= V::e($ejemploApi) ?>" rel="nofollow">Ver un ejemplo →</a></p>
-        </section>
+<h2>Novedades</h2>
+<p class="prosa">Las últimas marchas incorporadas al catálogo, para seguirlas desde un lector de noticias.</p>
+<div class="acciones"><a class="boton" href="<?= V::e($base) ?>/feed.xml">RSS</a><a class="boton boton-2" href="<?= V::e($base) ?>/feed.json">JSON Feed</a></div>
 
-        <section class="card">
-            <div class="shead"><h2>Novedades</h2></div>
-            <p class="notas">Últimas marchas incorporadas al catálogo, para sindicar o seguir:</p>
-            <p class="svcs">
-                <a class="svc" href="<?= V::e($base) ?>/feed.xml">Feed RSS</a>
-                <a class="svc" href="<?= V::e($base) ?>/feed.json">Feed JSON</a>
-            </p>
-        </section>
-
-        <section class="card">
-            <div class="shead"><h2>Para asistentes de IA y buscadores</h2></div>
-            <p class="notas">Guía de uso y citación en formato legible por máquinas, más el mapa completo del sitio:</p>
-            <p class="svcs">
-                <a class="svc" href="<?= V::e($base) ?>/llms.txt">llms.txt</a>
-                <a class="svc" href="<?= V::e($base) ?>/sitemap_index.xml">sitemap_index.xml</a>
-            </p>
-        </section>
-    </div>
+<h2>Buscadores y asistentes de IA</h2>
+<p class="prosa">Guía de uso y citación en formato legible por máquinas y mapa completo del sitio.</p>
+<div class="acciones"><a class="boton boton-2" href="<?= V::e($base) ?>/llms.txt">llms.txt</a><a class="boton boton-2" href="<?= V::e($base) ?>/sitemap_index.xml">Mapa del sitio</a></div>
 </article>

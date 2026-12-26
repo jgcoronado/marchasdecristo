@@ -1,11 +1,9 @@
 /* Marchas de Cristo — diseño del catálogo (2026-12-c).
 
    Se carga después de app.css y redesign.css y antes de dark.css. Cabecera,
-   pie, listados, fichas y portada salen de aquí; las páginas públicas que aún
-   usan las clases anteriores (acompañamientos, dedicatorias, rankings,
-   aniversarios, búsqueda, datos, contacto) toman las letras y los colores y se
-   retocan en el último bloque. El panel solo comparte la cabecera, el pie y los
-   colores: lo que es solo de la parte pública cuelga de html.pub.
+   pie y todas las páginas públicas salen de aquí. El panel solo comparte la
+   cabecera, el pie y los colores: lo que es solo de la parte pública cuelga de
+   html.pub.
 
    Escrito para móvil primero; un único salto a escritorio, a 640px. Todos los
    colores son variables: el tema oscuro solo redefine el bloque de abajo (ver
@@ -121,24 +119,30 @@ footer.pie a, footer.pie a:hover { color: #fff; text-decoration: none; }
 
 .prosa-ancha { max-width: none; }
 
-.pub .h1-compartir { display: flex; align-items: flex-end; gap: 12px; }
-.pub .h1-compartir h1 { flex: 1; min-width: 0; overflow-wrap: break-word; }
+/* Ruta y compartir en una línea; el título, debajo, tiene todo el ancho. El
+   botón mide 44px para el dedo, pero la línea solo ocupa 32. */
+.ruta-fila { position: relative; display: flex; align-items: center; gap: 12px; min-height: 32px; padding-top: 6px; }
+.ruta-fila .ruta { flex: 1; min-width: 0; }
 .pub .compartir {
-    flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0;
-    border: 1px solid var(--borde); border-radius: 0; background: none; color: var(--ink);
+    flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -6px -11px -6px 0; padding: 0;
+    border: 0; border-radius: 0; background: none; color: var(--enlace);
 }
-.pub .compartir:hover { background: var(--pest); color: var(--rotulo); }
+.pub .compartir-aviso { padding: 8px 12px; border-radius: 0; font-size: 15px; }
+.pub .compartir:hover { background: none; color: var(--ink); }
 
 /* Ruta y título. En las fichas van sobre la banda de color, que llega a los dos
    bordes de la ventana: border-image pinta fuera de la caja sin ensancharla,
    así que no hay desplazamiento horizontal. */
-.ruta { padding-top: 12px; font-size: 14px; color: var(--muted-c); }
-.ruta a { display: inline-block; padding: 4px 0; }
+.ruta { font-size: 14px; color: var(--muted-c); }
+.ruta a { display: inline-block; padding: 6px 0; }
 .ficha-cab { padding-bottom: 12px; margin-bottom: 10px; border-image: linear-gradient(var(--banda), var(--banda)) fill 0 / 0 / 0 100vmax; }
 .ficha-cab:has(.pests) { padding-bottom: 0; }
-.ficha-cab h1 { padding-top: 6px; }
-.cab-lista { padding: 10px 0 12px; }
-.cab-lista .ruta { padding: 0 0 6px; }
+.cab-lista { padding-bottom: 12px; }
+/* Arranque del título en pequeño y, debajo, lo que distingue a la página. */
+.pub main h1 .sobre { display: block; font: 700 16px/1.3 var(--sans); color: var(--muted-c); }
+.pub main h1 .nombre { display: inline-block; }
+.pub main h1 .nombre::first-letter { text-transform: uppercase; }
+h1 .registros { white-space: nowrap; }
 
 /* ── Pestañas ───────────────────────────────────────────────────────────── */
 .pests { margin-top: 12px; border-image: linear-gradient(var(--borde), var(--borde)) 0 0 1 0 / 0 0 1px 0 / 0 100vmax; }
@@ -148,6 +152,13 @@ footer.pie a, footer.pie a:hover { color: #fff; text-decoration: none; }
    «Datos» no quede en nada al lado de «Acompañamientos»). */
 .pests nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .pests nav::-webkit-scrollbar { display: none; }
+/* Una letra por pestaña (dedicatorias): en varias filas, sin desplazar. */
+.letras .pests { margin: 0 0 8px; border-image: none; }
+.letras nav { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 3px; }
+.pub .letras a.pest { min-width: 0; padding: 0; border-bottom: 1px solid var(--borde); }
+.pub main .letras a.pest.activa, .pub main .letras a.pest.activa:not(.btn):hover { background: var(--boton); border-color: var(--boton); color: #fff; }
+.pests-suelta .pests { margin-top: 22px; }
+.pests-suelta a.pest.activa, .pub main .pests-suelta a.pest.activa:not(.btn):hover { background: var(--bg); }
 main a.pest {
     display: flex; align-items: center; justify-content: center; min-width: 88px; min-height: 46px; padding: 0 10px; box-sizing: border-box;
     border: 1px solid var(--borde); border-bottom: 0; background: var(--pest); color: var(--rotulo);
@@ -248,7 +259,7 @@ dl.datos { margin: 0; }
 .filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 8px; }
 .pub .filtro .filter { max-width: 360px; }
 .filtro span { font-size: 15px; color: var(--muted-c); }
-.tabla tr.hidden, .tabla tr.dec-off { display: none !important; }
+.tabla tr.hidden, .tabla tr.dec-off, .tabla tr.resto { display: none !important; }
 
 .paginador { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 28px; padding-top: 10px; font-size: 16px; }
 .paginador :is(a, strong) { display: inline-block; padding: 10px 9px; }
@@ -256,6 +267,31 @@ dl.datos { margin: 0; }
 .pub main .paginador .pag-flecha { width: 44px; height: 44px; padding: 0; line-height: 42px; text-align: center; font-size: 24px; }
 .pub main .paginador span.pag-flecha { display: none; }
 .pub main .paginador > .pag-paginas > :first-child:not(.pag-flecha) { padding-left: 0; }
+
+.tabla .n .nota { font-size: 13px; color: var(--muted-c); }
+.tabla.num-0 td { border-right: 0; }
+.pub .cnt { font-style: normal; }
+.tabla abbr { text-decoration: none; }
+
+/* Botones en fila, texto secundario al pie y cita literal. */
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }
+.acciones [hidden] { display: none !important; }
+.nota-pie { margin: 10px 0 0; font-size: 14px; color: var(--muted-c); }
+ul.prosa { padding-left: 20px; }
+.prosa li + li { margin-top: 6px; }
+.pub main code { font: 0.92em/1.4 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.cita { margin: 0; padding: 10px 12px; background: var(--banda); }
+
+/* Resultados de /buscar y secciones de las páginas de error. */
+.tipos { display: flex; flex-wrap: wrap; gap: 0 18px; padding-top: 6px; }
+.tipos a { padding: 11px 0; }
+.tipos .cnt { font-size: 14px; color: var(--muted-c); }
+.hallazgos { margin: 0; padding: 0; list-style: none; }
+.hallazgos li { position: relative; padding: 8px; background: var(--fila-1); font-size: 15px; line-height: 1.35; }
+.hallazgos li:nth-child(even) { background: var(--fila-2); }
+.hallazgos a { display: inline-block; padding: 3px 0; font: 700 17px/1.35 var(--cond); }
+.hallazgos a::after { content: ""; position: absolute; inset: 0; }
+.hallazgos .linea { display: block; color: var(--muted-c); }
 
 .mas { margin: 0; }
 .mas a { display: inline-block; padding: 13px 20px 13px 0; font: 700 17px/1.2 var(--cond); }
@@ -281,6 +317,7 @@ dl.datos { margin: 0; }
 
 .portada { padding-top: 18px; }
 .pub .portada h1 { font-size: 34px; }
+.prov-suelta { margin-top: 24px; }
 .portada .directa { margin: 14px 0; }
 .site-buscar .ac-panel { top: 100%; }
 .cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
@@ -294,13 +331,14 @@ dl.datos { margin: 0; }
 
 /* ── Acompañamientos ────────────────────────────────────────────────────── */
 /* Índice: provincia y sus municipios. */
-.pub main .prov h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 12px 0 0; padding: 8px 10px; background: var(--banda); color: var(--rotulo); font-size: 22px; }
+.pub main .prov :is(h2, h3) { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 12px 0 0; padding: 8px 10px; background: var(--banda); color: var(--rotulo); font-size: 22px; }
 .prov .registros { font-size: 14px; }
 .prov ul { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; padding: 0 10px 4px; list-style: none; background: var(--valor); }
 .prov li a { display: block; padding: 11px 0; }
 .prov li.principal a { font-weight: 700; }
 .prov .cnt { font-weight: 400; font-size: 14px; color: var(--muted-c); }
 .prov .ver-todas { min-height: 44px; }
+.prov .anios { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 0 8px; }
 .prov li[hidden] { display: none; }
 /* Localidad: selectores y filtros, solo con JS. */
 .acomp-filtros { display: none; }
@@ -329,7 +367,12 @@ dl.datos { margin: 0; }
 
 /* ── Móvil ──────────────────────────────────────────────────────────────── */
 @media (max-width: 639px) {
-    .pub main .acomp-loc h1 { font-size: min(32px, 8.4vw); }
+    /* Títulos: el cuerpo baja con el largo del nombre (clase de _cab_pagina) y
+       con el ancho del móvil, para que quepan en una línea. */
+    .pub main h1 { font-size: min(32px, 8.2vw); }
+    .pub main h1.t-m { font-size: min(27px, 6.9vw); }
+    .pub main h1.t-l { font-size: min(24px, 6.15vw); }
+    .pub main h1.t-xl { font-size: min(22px, 5.65vw); line-height: 1.15; }
     .tabla, .tabla > thead, .tabla > tbody { display: block; }
     .tabla tr { display: grid; grid-template-columns: minmax(0, 1fr); }
     .tabla.num-1 tr { grid-template-columns: minmax(0, 1fr) var(--w1); }
@@ -341,6 +384,7 @@ dl.datos { margin: 0; }
     .tabla.con-inicio.num-2 tr { grid-template-columns: var(--w0) minmax(0, 1fr) var(--w1) var(--w2); }
     .tabla.num-ancho { --w1: 96px; }
     .tabla.num-ancho1 { --w1: 104px; --w2: 72px; }
+    .tabla.num-ancho2 { --w1: 72px; --w2: 76px; }
     .tabla.con-portada { --w0: 76px; }
     .tabla thead { position: sticky; top: 0; z-index: 2; }
     .tabla thead .s { display: none; }
@@ -402,9 +446,9 @@ dl.datos { margin: 0; }
     .pub main h2 { font-size: 28px; }
     .registros { font-size: 18px; }
     h2 .registros, h3 .registros { font-size: 15px; }
-    .cab-lista { padding: 20px 0 14px; }
+    .cab-lista { padding-bottom: 14px; }
+    .ruta-fila { padding-top: 12px; }
     .ficha-cab { margin-bottom: 20px; padding-bottom: 14px; }
-    .ficha-cab h1 { padding-top: 4px; }
     .pests { margin-top: 14px; }
     main a.pest { padding: 0 18px; font-size: 19px; }
 
@@ -437,6 +481,7 @@ dl.datos { margin: 0; }
     .tabla th.n1 { width: 92px; }
     .tabla.num-ancho th.n1 { width: 116px; }
     .tabla.num-ancho1 th.n1 { width: 120px; }
+    .tabla.num-ancho2 th.n { width: 130px; }
     .tabla.con-portada th.n0 { width: 100px; }
     .con-portada td.n0 img { width: 72px; height: 72px; margin: 0 auto; }
     .col-localidad { width: 14%; }
@@ -455,7 +500,7 @@ dl.datos { margin: 0; }
     .cifras > :nth-child(5) { grid-column: auto; }
 
     .prov { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 2px; margin-bottom: 2px; }
-    .pub main .prov h2 { display: block; margin: 0; padding: 10px 12px; font-size: 22px; }
+    .pub main .prov :is(h2, h3) { display: block; margin: 0; padding: 10px 12px; font-size: 22px; }
     .prov ul { gap: 0 18px; padding: 4px 12px; }
     .prov li a { padding: 6px 0; }
 }
@@ -482,33 +527,6 @@ dl.datos { margin: 0; }
     .cab-boton { border: 0; }
 }
 
-/* ── Páginas con las clases anteriores ──────────────────────────────────── */
-.pub main > :is(.stack, .record, .crumbs):first-child { padding-top: 14px; }
-.pub .crumbs { font-size: 14px; font-style: normal; margin-bottom: 6px; }
-.pub .rescount b { font: 400 16px var(--sans); color: var(--muted-c); }
-.pub :is(.shead, .section-title) { border-top: 0; padding-top: 0; margin-top: 22px; margin-bottom: 8px; }
-.pub .shead :is(h2, h3) { margin: 0; }
-.pub :is(.eyebrow, .shead .n, .cnt, .asiento, .buscar-sub, .buscar-tipos, .toolbar .sortby .lbl, .field-label, .chips-lbl, details.adv > summary) { font-style: normal; }
-.pub :is(.btn, .btn-neutral), .pub main a.btn-neutral { min-height: 44px; border-radius: 0; background: var(--boton); border-color: var(--boton); color: #fff; font: 700 17px/1 var(--cond); }
-.pub :is(.btn, .btn-neutral):hover, .pub main a.btn-neutral:hover { background: var(--th); border-color: var(--th); color: #fff; }
-.pub :is(.input, .select) { min-height: 44px; border: 1px solid var(--borde); border-radius: 0; background: var(--campo); color: var(--ink); font-size: 16px; }
-.pub .list-search { border: 0; padding: 0; max-width: none; gap: 8px; background: none; min-height: 0; box-shadow: none; }
-.pub .list-search-ico { display: none; }
-.pub .buscar-pagina .list-search { margin: 12px 0; }
-.pub .welcome-text { max-width: 75ch; margin-left: 0; margin-right: 0; text-align: left; font-size: 17px; }
-.pub .list-search input[type="search"] { height: 44px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--borde); background: var(--campo); font-size: 16px; color: var(--ink); }
-.pub .list-search .btn { min-height: 44px; padding: 0 18px; font: 700 17px/1 var(--cond); }
-.pub .adv-form { background: var(--banda); }
-.pub :is(table.reg, .table):not(.tabla) { font: 15px/1.35 var(--sans); }
-.pub :is(table.reg, .table):not(.tabla) thead :is(th, td) { background: var(--th); color: #fff; font: 700 14px/1.2 var(--sans); font-style: normal; padding: 10px 8px; border: 0; }
-.pub :is(table.reg, .table):not(.tabla) thead .ar { display: none; }
-.pub :is(table.reg, .table):not(.tabla) thead a { color: #fff; }
-.pub :is(table.reg, .table):not(.tabla) tbody td { padding: 8px; border-bottom: 0; }
-.pub :is(table.reg, .table):not(.tabla) tbody tr:nth-child(odd) > td { background: var(--fila-1); }
-.pub :is(table.reg, .table):not(.tabla) tbody tr:nth-child(even) > td { background: var(--fila-2); }
-.pub :is(table.reg, .table):not(.tabla) tbody td a { font: 700 16px/1.35 var(--cond); color: var(--enlace); }
-.pub :is(.scrollx, .tableList) { border: 0; }
-
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: auto; } }
 
 } /* @media screen */
@@ -516,7 +534,7 @@ dl.datos { margin: 0; }
 /* Al imprimir, la ficha entera (las pestañas solo esconden en pantalla) y sin
    los controles. */
 @media print {
-    .cab-botones, .cab-buscar, .cab-nav, .ruta, .pests, .buscador, .activos, .filtro, .leyenda, .acomp-filtros, .paginador, .servicios, .decadas, .mov, .pie nav { display: none !important; }
+    .cab-botones, .cab-buscar, .cab-nav, .ruta, .pests, .buscador, .directa, .tipos, .activos, .filtro, .leyenda, .acomp-filtros, .paginador, .servicios, .decadas, .mov, .pie nav { display: none !important; }
     .dato { display: grid; grid-template-columns: 11rem 1fr; }
     .dato dd { margin: 0; }
     .tabla { width: 100%; border-collapse: collapse; font-size: 9pt; }

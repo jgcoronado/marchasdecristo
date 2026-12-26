@@ -195,3 +195,19 @@ están aplicadas, salvo la precarga de las dos letras principales en
 
 Las prioridades son por criterio técnico: no se han mirado datos de Search
 Console.
+
+## Segunda tanda (2026-12-26): resto de pantallas públicas
+
+- **Cabecera común** (`_cab_pagina.php`) en todas las páginas públicas menos la
+  portada: ruta, título y, si hacen falta, pestañas. `_ficha_cab.php` delega en ella.
+- **Compartir** pasa de estar junto al `<h1>` al final de la línea de ruta
+  (`.ruta-fila`), sin marco y con 44 px de zona pulsable. El título dispone de todo
+  el ancho y baja de cuerpo según su longitud (`t-m`, `t-l`, `t-xl`).
+- **Rehechas con las piezas del rediseño:** estadísticas (`/rankings` y por año),
+  aniversarios, estado del catálogo, dedicatorias (índice y ficha), hubs, búsqueda,
+  contacto, datos, 404, 500 y mantenimiento.
+- **Dedicatorias** se busca por nombre o alias sin distinguir tildes y enseña una
+  letra cada vez. Las tablas largas arrancan con 30 filas y «Ver las N»
+  (`data-tope`); sin JS sale todo.
+- **CSS:** retiradas las reglas que ya no usa ninguna plantilla.
+- **Fuera de esta tanda:** el panel y `/rosario`.

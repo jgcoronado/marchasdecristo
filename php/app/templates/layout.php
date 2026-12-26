@@ -115,7 +115,7 @@ if (str_starts_with($reqPath, '/dashboard/')) {
 
 $searchValue = $current === '/buscar' ? (string) ($_GET['q'] ?? '') : '';
 
-// Botón de compartir junto al <h1> (lo inserta catalog.js; sin JS no hay
+// Botón de compartir al final de la línea de ruta (lo inserta catalog.js; sin JS no hay
 // nada que compartir, así que tampoco botón). Fuera: portada, resultados de
 // búsqueda, panel/login y las páginas de error o mantenimiento (pasan
 // $meta['compartir'] = false desde App\Http).

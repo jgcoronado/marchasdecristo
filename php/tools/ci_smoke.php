@@ -883,6 +883,28 @@ $tests = [
     },
     // El botón (catalog.js) solo se monta donde <main> lo permite: en fichas y
     // listados sí; en portada, búsqueda y errores no hay nada útil que compartir.
+    // El botón lo pone catalog.js en .ruta-fila: sin ella, la página se queda sin
+    // compartir. Todas las públicas menos la portada llevan la cabecera común.
+    'cabecera común (ruta, un solo h1) en todas las páginas públicas' => static function () use ($base): void {
+        foreach (['/marcha', '/autor', '/banda', '/disco', '/marcha/costalero-bueno-3', '/marcha/ano/1995', '/dedicatorias',
+            '/rankings', '/rankings/1995', '/aniversarios/2020', '/estado-catalogo', '/acompanamientos', '/contacto', '/datos', '/buscar', '/nada'] as $ruta) {
+            $b = httpGet($base . $ruta)['body'];
+            if (!str_contains($b, 'class="ruta-fila"') || substr_count($b, '<h1') !== 1) {
+                throw new RuntimeException("$ruta → sin la cabecera común o con más de un <h1>");
+            }
+        }
+    },
+    'h1 de hub en dos partes conserva el texto entero' => static function () use ($base): void {
+        $b = httpGet($base . '/marcha/ano/1995')['body'];
+        preg_match('#<h1[^>]*>(.*?)</h1>#s', $b, $m);
+        if (!str_starts_with(trim(strip_tags($m[1] ?? '')), 'Marchas procesionales de 1995')) {
+            throw new RuntimeException('/marcha/ano/1995 → h1 inesperado: ' . strip_tags($m[1] ?? ''));
+        }
+    },
+    'aniversarios: no enlaza a años que darían 404' => static function () use ($base): void {
+        preg_match_all('#href="(/aniversarios/\d{4})"#', httpGet($base . '/aniversarios/2020')['body'], $m);
+        foreach (array_unique($m[1]) as $ruta) assertStatus($ruta, 200, $base);
+    },
     'compartir: botón en fichas y listados, no en portada/búsqueda/404' => static function () use ($base): void {
         foreach (['/marcha/costalero-bueno-3', '/marcha', '/contacto'] as $ruta) {
             assertContains($ruta, '<main id="main-content" data-compartir>', $base);
@@ -949,6 +971,11 @@ $secciones = [
         }
     };
     $tests['dedicatorias: ficha con JSON-LD CollectionPage'] = static fn() => assertJsonLd('/dedicatoria/hdad-de-los-gitanos-sevilla-1', $base, 'CollectionPage');
+    $tests['dedicatorias: busca por nombre sin distinguir tildes, noindex'] = static function () use ($base): void {
+        assertContains('/dedicatorias?q=GIT%C3%81NOS', '/dedicatoria/hdad-de-los-gitanos-sevilla-1', $base);
+        assertNoIndex('/dedicatorias?q=gitanos', $base);
+        assertContains('/dedicatorias?q=zzzz', 'No se han encontrado dedicatorias', $base);
+    };
     $tests['dedicatorias: ficha inexistente 404'] = static fn() => assertStatus('/dedicatoria/nada-999999', 404, $base);
     $tests['estado-catalogo: indexable'] = static fn() => assertNotNoIndex('/estado-catalogo', $base);
     $tests['estado-catalogo: rankings enlaza a él'] = static fn() => assertContains('/rankings', 'href="/estado-catalogo"', $base);
