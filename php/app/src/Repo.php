@@ -2377,6 +2377,12 @@ final class Repo
         return self::JORNADAS[Slug::slugify($dia)][0] ?? $dia;
     }
 
+    /** Puesto de la jornada en la Semana Santa; 99 si no está en JORNADAS y 100 sin día. */
+    public static function ordenJornada(?string $dia): int
+    {
+        return $dia === null ? 100 : (self::JORNADAS[Slug::slugify($dia)][1] ?? 99);
+    }
+
     /**
      * Acompañamientos de una banda para su ficha: año → una fila por
      * hermandad (varios pasos o ida y vuelta el mismo año cuentan una vez),
