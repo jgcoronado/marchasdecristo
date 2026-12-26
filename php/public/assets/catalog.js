@@ -337,6 +337,7 @@
 
     // Lupa de la cabecera (móvil): despliega el buscador del sitio. En la portada
     // lleva al suyo.
+    var menu = document.querySelector('.cab-menu');
     Array.prototype.forEach.call(document.querySelectorAll('[data-abre-buscador]'), function (a) {
         a.addEventListener('click', function (e) {
             var campo = document.getElementById('site-q');
@@ -348,8 +349,16 @@
                 a.setAttribute('aria-expanded', abierta ? 'true' : 'false');
                 if (!abierta) return;
             }
+            if (menu) menu.open = false;
             campo.focus();
         });
+    });
+    // Menú y buscador ocupan el mismo sitio bajo la cabecera: abrir uno cierra el otro.
+    if (menu) menu.addEventListener('toggle', function () {
+        var caja = document.getElementById('cab-buscar');
+        if (!menu.open || !caja || !caja.classList.contains('abierto')) return;
+        caja.classList.remove('abierto');
+        document.querySelector('[data-abre-buscador]').setAttribute('aria-expanded', 'false');
     });
 
     Array.prototype.forEach.call(document.querySelectorAll('table[data-sortable]'), initSort);
@@ -367,7 +376,14 @@
         var timer = null;
         var lastQ = '';
 
+        // Cuántas sugerencias hay, para lectores de pantalla.
+        var aviso = document.createElement('div');
+        aviso.className = 'visually-hidden';
+        aviso.setAttribute('role', 'status');
+        document.body.appendChild(aviso);
+
         function close() {
+            aviso.textContent = '';
             panel.hidden = true;
             panel.replaceChildren();
             input.setAttribute('aria-expanded', 'false');
@@ -376,10 +392,14 @@
         }
 
         function setActive(i) {
-            if (active >= 0 && items[active]) items[active].el.classList.remove('on');
+            if (active >= 0 && items[active]) {
+                items[active].el.classList.remove('on');
+                items[active].el.setAttribute('aria-selected', 'false');
+            }
             active = i;
             if (active >= 0 && items[active]) {
                 items[active].el.classList.add('on');
+                items[active].el.setAttribute('aria-selected', 'true');
                 input.setAttribute('aria-activedescendant', items[active].el.id);
                 items[active].el.scrollIntoView({ block: 'nearest' });
             } else {
@@ -390,6 +410,7 @@
         function render(data) {
             panel.replaceChildren();
             items = []; active = -1;
+            input.removeAttribute('aria-activedescendant');
             var grupos = (data && data.grupos) || {};
             var n = 0;
             Object.keys(grupos).forEach(function (key) {
@@ -397,6 +418,7 @@
                 if (!g.items || !g.items.length) return;
                 var head = document.createElement('div');
                 head.className = 'ac-group';
+                head.setAttribute('role', 'presentation');
                 head.textContent = g.etiqueta;
                 panel.appendChild(head);
                 g.items.forEach(function (it) {
@@ -405,6 +427,7 @@
                     a.id = 'ac-opt-' + (n++);
                     a.href = it.url;
                     a.setAttribute('role', 'option');
+                    a.setAttribute('aria-selected', 'false');
                     var t = document.createElement('span');
                     t.className = 'ac-title';
                     t.textContent = it.titulo;
@@ -427,11 +450,14 @@
             if (!items.length) {
                 var empty = document.createElement('div');
                 empty.className = 'ac-empty';
+                empty.setAttribute('role', 'presentation');
                 empty.textContent = 'Sin coincidencias';
                 panel.appendChild(empty);
             }
             panel.hidden = false;
             input.setAttribute('aria-expanded', 'true');
+            aviso.textContent = !items.length ? 'Sin coincidencias'
+                : items.length === 1 ? '1 sugerencia' : items.length + ' sugerencias';
         }
 
         function fetchNow(query) {
@@ -485,7 +511,9 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-correo]'), function (el) {
         var rev = function (s) { return (s || '').split('').reverse().join(''); };
         var dir = rev(el.getAttribute('data-u')) + '@' + rev(el.getAttribute('data-d'));
-        var href = 'mailto:' + dir + (el.getAttribute('data-asunto') ? '?subject=' + encodeURIComponent(el.getAttribute('data-asunto')) : '');
+        var params = [['subject', 'data-asunto'], ['body', 'data-cuerpo']].filter(function (p) { return el.getAttribute(p[1]); })
+            .map(function (p) { return p[0] + '=' + encodeURIComponent(el.getAttribute(p[1]).replace(/\n/g, '\r\n')); });
+        var href = 'mailto:' + dir + (params.length ? '?' + params.join('&') : '');
         if (el.tagName === 'A') {
             el.href = href;
             el.hidden = false;

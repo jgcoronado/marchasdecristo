@@ -1,20 +1,7 @@
 <?php use App\View as V; use App\Html as H;
-/**
- * Página «Contacto»: correo y perfil de X para aportes y correcciones.
- *
- * El correo nunca se escribe literal: usuario y dominio van invertidos en
- * data-u/data-d y catalog.js los recompone (sin JS se lee «(arroba)»).
- *
- * @var string $correo  Vacío = «Próximamente» (ver Pages::contacto).
- */
-$asunto = 'Aporte a Marchas de Cristo';
-$correoHtml = 'Próximamente. Mientras tanto, escríbeme por X.';
-if ($correo !== '') {
-    [$usuario, $dominio] = explode('@', $correo, 2);
-    $datos = 'data-correo data-u="' . V::e(strrev($usuario)) . '" data-d="' . V::e(strrev($dominio)) . '"';
-    $correoHtml = '<span ' . $datos . '>' . V::e($usuario . ' (arroba) ' . str_replace('.', ' (punto) ', $dominio)) . '</span>'
-        . '<div class="acciones"><a class="boton" ' . $datos . ' data-asunto="' . V::e($asunto) . '" hidden>Escribir un correo</a></div>';
-}
+/** Página «Contacto»: correo (ofuscado, ver Html::correoAttrs) y perfil de X para aportes y correcciones. */
+$correoHtml = '<span ' . H::correoAttrs() . '>' . H::correoLegible() . '</span>'
+    . '<div class="acciones"><a class="boton" ' . H::correoAttrs('Aporte a Marchas de Cristo') . ' hidden>Escribir un correo</a></div>';
 ?>
 <article class="ficha">
 <?= V::capture('_cab_pagina', ['ruta' => [['Contacto', null]], 'titulo' => 'Contacto']) ?>
@@ -42,7 +29,8 @@ if ($correo !== '') {
 <h2>Para que tu aporte sea útil</h2>
 <p class="prosa">Envía el dato <strong>junto con una fuente donde se pueda contrastar</strong>
     (libreto de CD, programa de mano, web de la banda o hermandad, prensa…). Sin fuente es difícil
-    publicarlo. Si es una corrección, indica también el enlace a la ficha afectada.</p>
+    publicarlo. Para corregir una ficha, usa «Corregir esta ficha por correo», al final de cada una:
+    el mensaje ya lleva su dirección.</p>
 
 <h2>Partituras y audios</h2>
 <p class="prosa">Marchas de Cristo es un catálogo de datos: <strong>no tiene partituras ni

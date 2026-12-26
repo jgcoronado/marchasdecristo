@@ -211,3 +211,15 @@ Console.
   (`data-tope`); sin JS sale todo.
 - **CSS:** retiradas las reglas que ya no usa ninguna plantilla.
 - **Fuera de esta tanda:** el panel y `/rosario`.
+
+## Tras la auditoría móvil (2026-12-26)
+
+- **Búsqueda por palabras** (`Repo::palabrasBusqueda`): bandas por nombre breve,
+  completo o localidad; discos en cualquier orden; dedicatorias y acompañamientos
+  sin «hermandad de los…»; la global prueba título y autor juntos si no hay otra cosa.
+- **Accesibilidad:** foco visible en el pie y no tapado por la cabecera de tabla,
+  autocompletado anunciado, enlaces de tabla de 24 px o más, cabecera de una línea a 320 px.
+- **Decisiones:** enlaces sin subrayado (en textos se distinguen por la negrita
+  estrecha entre texto normal), tablas ordenables sin flechas, pestaña
+  «Acompañamientos» con su nombre entero, correcciones por correo (enlace ya
+  rellenado al pie de cada ficha) y una sola cifra de acompañamientos: la del índice.

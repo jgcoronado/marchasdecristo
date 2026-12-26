@@ -253,6 +253,6 @@ if ($nAcomp > 0) $pestanas['acompanamientos'] = 'Acompañamientos (' . $num($nAc
 </section>
 <?php endif; ?>
 
-<?= H::permalink($url) ?>
+<?= H::permalink($url, (string) $b['NOMBRE_BREVE']) ?>
 
 </article>

@@ -64,8 +64,8 @@ body { font-family: var(--sans); font-size: 1rem; line-height: 1.45; background:
 body > header.cabecera { background: var(--cab); color: #fff; border: 0; }
 .cabecera a, .cabecera a:hover { color: #fff; text-decoration: none; }
 .cab-fila { position: relative; display: flex; flex-wrap: wrap; align-items: center; width: 90%; margin: 0 auto; padding: 6px 0; }
-.marca { flex: 1; font-family: var(--serif); font-weight: 700; line-height: 1.05; text-decoration: none; }
-.marca-txt { font-size: 25px; white-space: nowrap; }
+.marca { flex: 1; min-width: 0; font-family: var(--serif); font-weight: 700; line-height: 1.05; text-decoration: none; }
+.marca-txt { font-size: min(25px, 6.4vw); }
 .marca-sub { display: none; }
 .cab-botones { display: flex; margin-right: -10px; }
 .cab-boton {
@@ -86,7 +86,7 @@ body > header.cabecera { background: var(--cab); color: #fff; border: 0; }
     background: var(--campo); color: var(--ink); font: 16px var(--sans);
 }
 .cab-menu > ul {
-    position: absolute; z-index: 45; top: 56px; left: -5.555%; right: -5.555%; margin: 0; padding: 4px 5% 12px; list-style: none;
+    position: absolute; z-index: 45; top: 100%; left: -5.555%; right: -5.555%; margin: 0; padding: 4px 5% 12px; list-style: none;
     background: var(--th); display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px;
 }
 .cab-menu a { display: block; padding: 12px 0; font: 700 17px/1.2 var(--cond); }
@@ -96,6 +96,7 @@ body > header.cabecera { background: var(--cab); color: #fff; border: 0; }
 
 .ac-panel { color: var(--ink); background: var(--valor); border: 1px solid var(--borde); border-radius: 0; box-shadow: none; }
 .ac-panel a { color: var(--ink); }
+.ac-panel .ac-item.on { background: var(--banda); box-shadow: inset 5px 0 0 var(--enlace); }
 
 /* ── Pie ────────────────────────────────────────────────────────────────── */
 footer.pie { margin: 0; padding: 0; border: 0; background: var(--th); color: #fff; font-size: 15px; line-height: 1.5; }
@@ -103,6 +104,7 @@ footer.pie { margin: 0; padding: 0; border: 0; background: var(--th); color: #ff
 .pie p { margin: 0; }
 footer.pie a, footer.pie a:hover { color: #fff; text-decoration: none; }
 .pie a:hover { opacity: 0.8; }
+footer.pie :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .pie-marca { font: 700 22px/1.4 var(--serif); }
 .pie ul { display: flex; flex-wrap: wrap; list-style: none; margin: 6px 0; padding: 0; }
 .pie li a { display: inline-block; padding: 8px 14px 8px 0; }
@@ -221,6 +223,11 @@ dl.datos { margin: 0; }
 .dato dd { background: var(--valor); font-weight: 700; font-size: 16px; line-height: 22px; }
 .dato dd > div { flex: 1; min-width: 0; overflow-wrap: break-word; }
 .dato dd > div > div + div { margin-top: 6px; }
+/* Dentro de un texto, el enlace se distingue por la letra y no solo por el
+   color: negrita estrecha, como en las tablas, entre texto normal. */
+.dato dd > div:has(a:not(.boton)) { font-weight: 400; }
+.dato dd a:not(.boton), .prosa a, .corregir a { font: 700 1.06em/1.3 var(--cond); }
+.dato dd a:not(.boton) { padding: 4px 0; }
 .dato .nota { display: block; font-weight: 400; font-size: 14px; color: var(--muted-c); }
 .servicios { display: flex; flex-wrap: wrap; gap: 8px; }
 .pub main .servicios a {
@@ -247,7 +254,7 @@ dl.datos { margin: 0; }
 .tabla tbody tr { background: var(--fila-1); }
 .tabla tbody tr:nth-child(even) { background: var(--fila-2); }
 .tabla td a { font: 700 17px/1.35 var(--cond); display: inline-block; padding: 3px 0; }
-.tabla td.s a { font-weight: 400; font-size: 16px; padding: 1px 0; }
+.tabla td.s a { font-weight: 400; font-size: 16px; padding: 2px 0; }
 .tabla .linea { display: block; }
 .tabla .linea + .linea { color: var(--muted-c); }
 .tabla .bajo { display: block; margin-top: 4px; line-height: 1; }
@@ -295,7 +302,9 @@ ul.prosa { padding-left: 20px; }
 
 .mas { margin: 0; }
 .mas a { display: inline-block; padding: 13px 20px 13px 0; font: 700 17px/1.2 var(--cond); }
-.permalink { margin: 0; padding: 22px 0 0; font-size: 14px; color: var(--muted-c); overflow-wrap: anywhere; }
+.corregir { margin: 0; padding: 22px 0 0; font-size: 16px; }
+.corregir a { display: inline-block; padding: 6px 0; }
+.permalink { margin: 0; padding: 6px 0 0; font-size: 14px; color: var(--muted-c); overflow-wrap: anywhere; }
 
 /* Estrenos por década: cada barra abre sus marchas. */
 .decadas button {
@@ -387,6 +396,8 @@ ul.prosa { padding-left: 20px; }
     .tabla.num-ancho2 { --w1: 72px; --w2: 76px; }
     .tabla.con-portada { --w0: 76px; }
     .tabla thead { position: sticky; top: 0; z-index: 2; }
+    /* Que la cabecera fija no tape lo que recibe el foco. */
+    .tabla td a { scroll-margin-top: 48px; }
     .tabla thead .s { display: none; }
     .tabla :is(.p, .s) { grid-column: 1; border-right: 1px solid var(--celda); }
     .tabla th.p, .tabla th.n { border-right-color: transparent; }
@@ -523,7 +534,7 @@ ul.prosa { padding-left: 20px; }
     .marca-sub { display: none; }
     body > header.cabecera .cab-nav { display: none; }
     .cab-menu { display: block; }
-    .cab-menu > ul { top: 52px; grid-template-columns: repeat(3, 1fr); }
+    .cab-menu > ul { grid-template-columns: repeat(3, 1fr); }
     .cab-boton { border: 0; }
 }
 
@@ -534,7 +545,7 @@ ul.prosa { padding-left: 20px; }
 /* Al imprimir, la ficha entera (las pestañas solo esconden en pantalla) y sin
    los controles. */
 @media print {
-    .cab-botones, .cab-buscar, .cab-nav, .ruta, .pests, .buscador, .directa, .tipos, .activos, .filtro, .leyenda, .acomp-filtros, .paginador, .servicios, .decadas, .mov, .pie nav { display: none !important; }
+    .cab-botones, .cab-buscar, .cab-nav, .ruta, .pests, .buscador, .directa, .tipos, .activos, .filtro, .leyenda, .acomp-filtros, .paginador, .corregir, .servicios, .decadas, .mov, .pie nav { display: none !important; }
     .dato { display: grid; grid-template-columns: 11rem 1fr; }
     .dato dd { margin: 0; }
     .tabla { width: 100%; border-collapse: collapse; font-size: 9pt; }

@@ -101,6 +101,6 @@ $tablaDestino = static function (array $filas, bool $ordena) use ($num): void { 
 </section>
 <?php endif; ?>
 
-<?= H::permalink($url) ?>
+<?= H::permalink($url, $fullName) ?>
 
 </article>

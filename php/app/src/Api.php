@@ -344,7 +344,7 @@ final class Api
      * canónica RELATIVA (no absoluta: sirve igual para un enlace en la página y
      * para un location.href del desplegable, ambos en el mismo host).
      *
-     * @return array{q:string,total:int,grupos:array<string,array{etiqueta:string,items:list<array{tipo:string,titulo:string,sub:string,url:string}>}>}
+     * @return array{q:string,total:int,grupos:array<string,array{etiqueta:string,items:list<array{tipo:string,titulo:string,sub:string,url:string}>,mixta?:bool}>}
      */
     public static function buscarItems(string $q, int $limit = 8): array
     {
@@ -398,7 +398,7 @@ final class Api
             'q' => trim($q),
             'total' => (int) $r['total'],
             'grupos' => [
-                'marchas'     => ['etiqueta' => 'Marchas', 'items' => $marchas],
+                'marchas'     => ['etiqueta' => 'Marchas', 'items' => $marchas] + ($r['mixta'] ? ['mixta' => true] : []),
                 'compositores' => ['etiqueta' => 'Compositores', 'items' => $autores],
                 'bandas'      => ['etiqueta' => 'Bandas', 'items' => $bandas],
                 'discos'      => ['etiqueta' => 'Discos', 'items' => $discos],

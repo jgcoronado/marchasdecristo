@@ -901,6 +901,20 @@ $tests = [
             throw new RuntimeException('/marcha/ano/1995 → h1 inesperado: ' . strip_tags($m[1] ?? ''));
         }
     },
+    'buscadores: banda por palabras del nombre visible y la localidad; disco en cualquier orden' => static function () use ($base): void {
+        assertContains('/banda?titulo=las+cigarreras+sevilla', '1 registro', $base);
+        assertContains('/disco?nombre=cofrade+sevilla', '/disco/sevilla-cofrade-vol-1-1', $base);
+    },
+    'búsqueda global: palabras repartidas entre título y autor' => static function () use ($base): void {
+        assertContains('/buscar?q=consuelo+garcia', '/marcha/consuelo-gitano-1', $base);
+    },
+    'fichas: corregir por correo sin publicar la dirección' => static function () use ($base): void {
+        foreach (['/marcha/costalero-bueno-3', '/contacto'] as $ruta) {
+            $b = httpGet($base . $ruta)['body'];
+            if (!str_contains($b, 'data-correo') || str_contains($b, 'contacto@')) throw new RuntimeException("$ruta → correo ausente o literal");
+        }
+        assertContains('/marcha/costalero-bueno-3', 'data-asunto="Corrección: Costalero Bueno"', $base);
+    },
     'aniversarios: no enlaza a años que darían 404' => static function () use ($base): void {
         preg_match_all('#href="(/aniversarios/\d{4})"#', httpGet($base . '/aniversarios/2020')['body'], $m);
         foreach (array_unique($m[1]) as $ruta) assertStatus($ruta, 200, $base);
@@ -973,6 +987,8 @@ $secciones = [
     $tests['dedicatorias: ficha con JSON-LD CollectionPage'] = static fn() => assertJsonLd('/dedicatoria/hdad-de-los-gitanos-sevilla-1', $base, 'CollectionPage');
     $tests['dedicatorias: busca por nombre sin distinguir tildes, noindex'] = static function () use ($base): void {
         assertContains('/dedicatorias?q=GIT%C3%81NOS', '/dedicatoria/hdad-de-los-gitanos-sevilla-1', $base);
+        // Frase natural y nombre con localidad.
+        assertContains('/dedicatorias?q=hermandad+de+los+gitanos+sevilla', '/dedicatoria/hdad-de-los-gitanos-sevilla-1', $base);
         assertNoIndex('/dedicatorias?q=gitanos', $base);
         assertContains('/dedicatorias?q=zzzz', 'No se han encontrado dedicatorias', $base);
     };

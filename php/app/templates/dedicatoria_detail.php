@@ -11,7 +11,7 @@ $nM = (int) $d['N'];
 $conAudio = 0;
 foreach ($d['marchas'] as $m) { if (!empty($m['TIENE_RRSS'])) $conAudio++; }
 // La misma letra que en el índice (SLUG_KEY: sin artículo ni prefijo).
-$letra = strtoupper(substr((string) ($d['SLUG_KEY'] ?? ''), 0, 1));
+$letra = strtoupper(substr((string) $d['SLUG_KEY'], 0, 1));
 if ($letra < 'A' || $letra > 'Z') $letra = '';
 
 ?>
@@ -48,6 +48,6 @@ if ($letra < 'A' || $letra > 'Z') $letra = '';
 <h2>Véase también</h2>
 <p class="mas"><a href="/dedicatorias">Índice de dedicatorias</a><?php if ($prov !== ''): ?><a href="/marcha?provincia=<?= V::e(rawurlencode($prov)) ?>">Marchas de la provincia de <?= V::e($prov) ?></a><?php endif; ?></p>
 
-<?= H::permalink($url) ?>
+<?= H::permalink($url, 'Marchas dedicadas a ' . $d['NOMBRE']) ?>
 
 </article>
