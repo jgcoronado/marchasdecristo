@@ -765,7 +765,8 @@ final class Pages
         }
 
         Http::cachePublic(3600);
-        View::render('banda_detail', ['b' => $b, 'url' => $url, 'enlaces' => $enlaces, 'acomp' => $acomp], [
+        View::render('banda_detail', ['b' => $b, 'url' => $url, 'enlaces' => $enlaces, 'acomp' => $acomp,
+            'suBanda' => $acomp !== [] ? self::estrenadasPorSuBanda((int) $b['ID_BANDA']) : []], [
             'title' => $b['NOMBRE_BREVE'] . ' — Marchas de Cristo',
             'canonical' => $url,
             // ID 0 es el comodín «Varias bandas» (fuera del sitemap): sin indexar.
@@ -915,6 +916,33 @@ final class Pages
         Http::redirect('/rankings', 301);
     }
 
+    /**
+     * Rankings::estrenadasPorSuBanda() lista para pintar: localidad con tildes y
+     * enlace a las marchas de la dedicatoria o, si no tiene página, a la
+     * hermandad en Acompañamientos. [] si la sección no está publicada o el
+     * host no tiene sus tablas.
+     * @return list<array<string,mixed>>
+     */
+    private static function estrenadasPorSuBanda(?int $idBanda): array
+    {
+        if (!self::seccionVisible(Secciones::ACOMPANAMIENTOS)) return [];
+        try {
+            $filas = Rankings::estrenadasPorSuBanda($idBanda, self::localidadAcompVisible(...));
+        } catch (\Throwable $e) {
+            error_log('[estrenadas por su banda] ' . $e->getMessage());
+            return [];
+        }
+        foreach ($filas as &$f) {
+            $d = Repo::dedicatoriaDe($f['DEDICATORIA'], $f['DEDIC_LOC']);
+            $f['LOCALIDAD_NOMBRE'] = self::localidadConTildes($f['LOCALIDAD']);
+            $f['HREF'] = $d !== null
+                ? self::dedicatoriaPath($d['ID_DEDIC'], (string) $d['NOMBRE'], $d['LOCALIDAD'])
+                : '/acompanamientos/' . Slug::slugify($f['LOCALIDAD']) . ($f['EN_NOMINA'] ? '#h-' . $f['HERMANDAD_SLUG'] : '');
+        }
+        unset($f);
+        return $filas;
+    }
+
     public static function rankingsIndex(): void
     {
         $base = self::base();
@@ -925,6 +953,12 @@ final class Pages
             'masDedica' => Repo::fetchMasDedica(),
             'masEstreno' => Repo::fetchMasEstreno(),
             'masGrabada' => Repo::fetchMasGrabada(),
+            'autorGrabado' => Rankings::autoresMasGrabados(),
+            'autorBandas' => Rankings::autoresConMasBandas(),
+            'bandaGrabada' => Rankings::estrenosGrabadosPorOtras(),
+            'bandaAutor' => Rankings::bandaYAutor(),
+            'marchaBandas' => Rankings::marchasConMasBandas(),
+            'suBanda' => self::estrenadasPorSuBanda(null),
             'anios' => $anios,
         ], [
             'title' => 'Rankings de música procesional — Marchas de Cristo',
