@@ -1,16 +1,14 @@
 <?php use App\View as V; use App\Slug as S; use App\Html as H; use App\Repo;
 /** Hub de catálogo indexable (C1): año / estilo / provincia.
- *  @var string $h1  @var string $intro  @var array $result  @var int $page
+ *  @var string $crumb  @var string $sobre  @var string $nombre  el <h1>, en dos partes
+ *  @var string $intro  @var array $result  @var int $page
  *  @var string $basePath  canónica del hub sin ?page
  *  @var list<array{href:string,label:string,cnt:?int}> $vease
  *  @var ?array{autor:?array,estreno:?array,grabada:?array} $anuario  solo en el hub de año (N-08) */
 $num = static fn($n): string => number_format((int) $n, 0, ',', '.');
 $total = (int) $result['totalRows'];
 ?>
-<div class="cab-lista">
-    <nav class="ruta" aria-label="Ruta"><a href="/">Inicio</a> › <a href="/marcha">Marchas</a> › <?= V::e($h1) ?></nav>
-    <h1><?= V::e($h1) ?> <span class="registros"><?= $num($total) ?> <?= $total === 1 ? 'registro' : 'registros' ?></span></h1>
-</div>
+<?= V::capture('_cab_pagina', ['ruta' => [['Marchas', '/marcha'], [$crumb, null]], 'sobre' => $sobre, 'titulo' => $nombre, 'registros' => $num($total) . ($total === 1 ? ' registro' : ' registros')]) ?>
 <p class="prosa"><?= V::e($intro) ?></p>
 
 <?php if (!empty($anuario)): ?>
@@ -37,14 +35,4 @@ $total = (int) $result['totalRows'];
     <?= H::paginador($page, $total, Repo::HUB_PAGE_SIZE, $basePath, [], []) ?>
 </section>
 
-<?php if ($vease !== []): ?>
-<h2>Véase también</h2>
-<table class="tabla num-1">
-    <thead><tr><th scope="col" class="p">Listado</th><th scope="col" class="n n1">Marchas</th></tr></thead>
-    <tbody>
-<?php foreach ($vease as $vs): ?>
-        <tr><td class="p"><a href="<?= V::e($vs['href']) ?>"><?= V::e($vs['label']) ?></a></td><td class="n n1"><?= $vs['cnt'] !== null ? $num($vs['cnt']) : '' ?></td></tr>
-<?php endforeach; ?>
-    </tbody>
-</table>
-<?php endif; ?>
+<?= V::capture('_vease', ['vease' => $vease]) ?>

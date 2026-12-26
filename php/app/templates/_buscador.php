@@ -17,9 +17,7 @@ $pestanas = ['directa' => 'Directa'] + ($criterios !== '' ? ['criterios' => 'Por
 $activa = $enCriterios && $criterios !== '' ? 'criterios' : 'directa';
 $panel = static fn(string $id): string => 'id="' . $id . '" class="seccion seccion-' . $id . ($id === $activa ? ' activa' : '') . '"';
 ?>
-<div class="cab-lista">
-    <h1><?= V::e($titulo) ?> <span class="registros"><?= number_format($total, 0, ',', '.') ?> <?= V::e($unidad[$total === 1 ? 0 : 1]) ?></span></h1>
-</div>
+<?= V::capture('_cab_pagina', ['ruta' => [[$titulo, null]], 'titulo' => $titulo, 'registros' => number_format($total, 0, ',', '.') . ' ' . $unidad[$total === 1 ? 0 : 1], 'banda' => false]) ?>
 <?php if (count($pestanas) > 1): ?>
 <?= H::pestanas($pestanas, $activa, 'Formas de buscar') ?>
 <?php endif; ?>

@@ -403,6 +403,7 @@ final class Pages
         self::renderMarchaHub([
             'path' => self::anioHubPath($anio),
             'h1' => "Marchas procesionales de $anio",
+            'sobre' => 'Marchas procesionales de',
             'crumb' => $anio,
             'title' => "Marchas procesionales de $anio — Marchas de Cristo",
             'description' => $desc,
@@ -440,6 +441,7 @@ final class Pages
         self::renderMarchaHub([
             'path' => '/marcha/estilo/' . $slug,
             'h1' => 'Marchas de ' . $def['label'],
+            'sobre' => 'Marchas de',
             'crumb' => ucfirst($def['label']),
             'title' => 'Marchas de ' . $def['label'] . ' — catálogo de Semana Santa · Marchas de Cristo',
             'description' => $desc,
@@ -475,6 +477,7 @@ final class Pages
         self::renderMarchaHub([
             'path' => '/marcha/advocacion/' . $slug,
             'h1' => 'Marchas dedicadas ' . self::aAdvocacion($def['label']),
+            'sobre' => 'Marchas dedicadas',
             'crumb' => ucfirst($def['label']),
             'title' => 'Marchas dedicadas ' . self::aAdvocacion($def['label']) . ' — Semana Santa · Marchas de Cristo',
             'description' => $desc,
@@ -514,6 +517,7 @@ final class Pages
         self::renderMarchaHub([
             'path' => self::provinciaHubPath($nombre),
             'h1' => "Marchas procesionales de $nombre",
+            'sobre' => 'Marchas procesionales de',
             'crumb' => $nombre,
             'title' => "Marchas procesionales de la provincia de $nombre — Marchas de Cristo",
             'description' => $desc,
@@ -528,7 +532,9 @@ final class Pages
      * canónica limpia (page 1) o con ?page=N, noindex si el hub es thin,
      * JSON-LD CollectionPage + breadcrumbs.
      *
-     * @param array{path:string,h1:string,crumb:string,title:string,description:string,
+     * 'sobre' es el arranque del h1 que la página pinta en pequeño.
+     *
+     * @param array{path:string,h1:string,sobre:string,crumb:string,title:string,description:string,
      *              result:array,page:int,vease:list<array{href:string,label:string,cnt:?int}>,
      *              anuario?:?array{autor:?array,estreno:?array,grabada:?array}} $o
      */
@@ -549,7 +555,9 @@ final class Pages
 
         Http::cachePublic(3600);
         View::render('marcha_hub', [
-            'h1' => $o['h1'],
+            'crumb' => $o['crumb'],
+            'sobre' => $o['sobre'],
+            'nombre' => trim(substr($o['h1'], strlen($o['sobre']))),
             'intro' => $o['description'],
             'result' => $result,
             'page' => $page,
@@ -811,16 +819,22 @@ final class Pages
         }
         $localidad = trim((string) ($_GET['localidad'] ?? ''));
         $provincia = trim((string) ($_GET['provincia'] ?? ''));
-        $hasQuery = $localidad !== '' || $provincia !== '';
-        $criteria = ['localidad' => $localidad, 'provincia' => $provincia];
+        $q = trim((string) ($_GET['q'] ?? ''));
+        $hasQuery = $q !== '' || $localidad !== '' || $provincia !== '';
+        $criteria = ['q' => $q, 'localidad' => $localidad, 'provincia' => $provincia];
 
         $base = self::base();
-        $items = Repo::dedicatoriaIndex($localidad !== '' ? $localidad : null, $provincia !== '' ? $provincia : null);
+        $items = Repo::dedicatoriaIndex($localidad !== '' ? $localidad : null, $provincia !== '' ? $provincia : null, $q !== '' ? $q : null);
+        $provincias = array_values(array_unique(array_filter(array_map(
+            static fn(array $d): string => trim((string) $d['PROVINCIA']),
+            $hasQuery ? Repo::dedicatoriaIndex() : $items
+        ))));
+        usort($provincias, static fn(string $a, string $b): int => strcmp(Db::noAcc($a), Db::noAcc($b)));
         // Filtrado = vista de utilidad sobre el índice; el índice sin filtrar es
         // el que se indexa y entra en el sitemap (mismo criterio que /marcha).
         $hasQuery ? Http::noStore() : Http::cachePublic(3600);
         $advocaciones = $hasQuery ? [] : self::advocacionesVivas();
-        View::render('dedicatoria_list', compact('items', 'criteria', 'advocaciones'), [
+        View::render('dedicatoria_list', compact('items', 'criteria', 'provincias', 'advocaciones'), [
             'title' => 'Dedicatorias — advocaciones y hermandades · Marchas de Cristo',
             'description' => 'Directorio de advocaciones y hermandades a las que están dedicadas '
                 . 'las marchas procesionales del catálogo, con el número de marchas de cada una.',
@@ -1051,10 +1065,14 @@ final class Pages
             }
         }
 
-        $vease = [
-            ['href' => self::aniversariosAnioPath((int) $anio - 1), 'label' => 'Aniversarios de ' . ((int) $anio - 1), 'cnt' => null],
-            ['href' => self::aniversariosAnioPath((int) $anio + 1), 'label' => 'Aniversarios de ' . ((int) $anio + 1), 'cnt' => null],
-        ];
+        // Año anterior y siguiente, solo si su página existe (mismas
+        // condiciones que los 404 de arriba).
+        $vease = [];
+        foreach ([(int) $anio - 1, (int) $anio + 1] as $otro) {
+            if ($otro >= 1900 && $otro <= $anioActual + 1 && Repo::aniversariosDe((string) $otro) !== []) {
+                $vease[] = ['href' => self::aniversariosAnioPath($otro), 'label' => (string) $otro, 'cnt' => null];
+            }
+        }
 
         $base = self::base();
         $canonical = $base . self::aniversariosAnioPath($anio);
@@ -1290,7 +1308,7 @@ final class Pages
         // Se pasan las claves del resultado como variables separadas ($q,
         // $total, $grupos): View::capture usa extract(EXTR_SKIP) y un
         // 'data' => … colisionaría con su propio parámetro $data (se saltaría).
-        $res = Api::buscarItems($q, 20);
+        $res = Api::buscarItems($q, 20) + ['tope' => 20];
 
         $titulo = $q !== '' ? '“' . $q . '” — Buscar' : 'Buscar';
         View::render('buscar', $res, [

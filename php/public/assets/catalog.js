@@ -41,6 +41,7 @@
                 }
                 return dir[i] ? x.localeCompare(y, 'es') : y.localeCompare(x, 'es');
             }).forEach(function (r) { tbody.appendChild(r); });
+            table.dispatchEvent(new CustomEvent('mdc:filas'));
             ths.forEach(function (h, j) {
                 var ar = h.querySelector('.ar');
                 if (j === i) {
@@ -61,6 +62,11 @@
         });
     }
 
+    // Sin mayúsculas ni tildes: «jesus» encuentra «Jesús».
+    function plano(s) {
+        return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
     // Filtro de filas: <input data-filter="id-tabla" data-count="id-contador" data-total="N">
     function initFilter(input) {
         var table = document.getElementById(input.getAttribute('data-filter'));
@@ -70,15 +76,50 @@
         var initial = count ? count.textContent : '';
         var total = parseInt(input.getAttribute('data-total') || '0', 10) || tbody.rows.length;
         input.addEventListener('input', function () {
-            var q = input.value.trim().toLowerCase();
+            var q = plano(input.value.trim());
             var vis = 0;
             Array.prototype.forEach.call(tbody.querySelectorAll('tr'), function (r) {
-                var hit = q === '' || r.textContent.toLowerCase().indexOf(q) !== -1;
+                var hit = q === '' || plano(r.textContent).indexOf(q) !== -1;
                 r.classList.toggle('hidden', !hit);
                 if (hit) vis++;
             });
             if (count) count.textContent = q === '' ? initial : vis + ' de ' + total;
+            table.dispatchEvent(new CustomEvent('mdc:filas', { detail: q !== '' }));
         });
+    }
+
+    // Tabla larga: <table data-tope="30"> enseña las primeras filas, en el orden
+    // que tenga, y un «Ver las N». Al filtrar se busca en todas.
+    function initTope(table) {
+        var tope = parseInt(table.getAttribute('data-tope'), 10);
+        var filas = table.querySelector('tbody').rows;
+        if (filas.length <= tope) return;
+        var p = document.createElement('p');
+        p.className = 'mas';
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ver-todas';
+        b.textContent = 'Ver las ' + filas.length;
+        p.appendChild(b);
+        table.insertAdjacentElement('afterend', p);
+        var filtrando = false;
+        function aplicar() {
+            Array.prototype.forEach.call(filas, function (r, i) { r.classList.toggle('resto', !filtrando && i >= tope); });
+            p.hidden = filtrando;
+        }
+        table.addEventListener('mdc:filas', function (e) {
+            if (typeof e.detail === 'boolean') filtrando = e.detail;
+            aplicar();
+        });
+        b.addEventListener('click', function () {
+            var primera = filas[tope];
+            tope = filas.length;
+            aplicar();
+            p.remove();
+            var a = primera.querySelector('a');
+            if (a) a.focus();
+        });
+        aplicar();
     }
 
     // Fachada de vídeo: al pulsar, sustituye la miniatura por el iframe de
@@ -313,6 +354,7 @@
 
     Array.prototype.forEach.call(document.querySelectorAll('table[data-sortable]'), initSort);
     Array.prototype.forEach.call(document.querySelectorAll('input[data-filter]'), initFilter);
+    Array.prototype.forEach.call(document.querySelectorAll('table[data-tope]'), initTope);
     Array.prototype.forEach.call(document.querySelectorAll('.ytembed[data-ytid]'), initYtFacade);
 
     // Autocompletado global (M3): desplegable en vivo contra /api/buscar.
@@ -448,27 +490,22 @@
             el.href = href;
             el.hidden = false;
         } else {
-            el.textContent = dir;
+            // Si no cabe en una línea, que parta por la arroba.
+            el.replaceChildren(dir.split('@')[0] + '@', document.createElement('wbr'), dir.split('@')[1]);
         }
     });
 
-    // Compartir: botón junto al <h1> de las páginas que lo admiten (<main
-    // data-compartir>, ver layout.php). Abre el menú de compartir del sistema
-    // (WhatsApp, Telegram…); donde no existe (casi todo escritorio Firefox),
-    // copia el enlace. Se comparte solo la URL: la tarjeta (og:*) ya lleva
-    // título y datos.
-    var mainEl = document.getElementById('main-content');
-    var h1 = mainEl && mainEl.hasAttribute('data-compartir') ? mainEl.querySelector('h1') : null;
-    if (h1) {
-        var fila = document.createElement('div');
-        fila.className = 'h1-compartir';
-        h1.parentNode.insertBefore(fila, h1);
-        fila.appendChild(h1);
-
+    // Compartir: botón al final de la línea de la ruta, encima del título, en
+    // las páginas que lo admiten (<main data-compartir>, ver layout.php). Ahí no
+    // le quita ancho al <h1>. Abre el menú de compartir del sistema (WhatsApp,
+    // Telegram…); donde no existe (casi todo escritorio Firefox), copia el
+    // enlace. Se comparte solo la URL: la tarjeta (og:*) ya lleva título y datos.
+    var fila = document.querySelector('main[data-compartir] .ruta-fila');
+    if (fila) {
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'compartir';
-        btn.setAttribute('aria-label', 'Compartir');
+        btn.setAttribute('aria-label', 'Compartir esta página');
         btn.title = 'Compartir';
         btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
         var aviso = document.createElement('span');

@@ -3,7 +3,7 @@
  *  de bandas, de lo más reciente a lo más antiguo. Todo a la vista, sin
  *  desplegables (condición de Javier); los filtros solo recortan si se usan.
  *  La vista la monta App\AcompSerie; aquí solo se pinta.
- *  @var string $h1  @var string $localidad  @var string $slug
+ *  @var string $localidad  @var string $slug
  *  @var string $pieza ('paso' | 'trono')
  *  @var array{eje:array{ini:int,fin:int},nContratos:int,dias:list<array>} $serie
  *  @var array<string,list<array{localidad:string,nombre:string,slug:string,n:int,principal:bool}>> $grupos */
@@ -15,9 +15,7 @@ foreach ($grupos as $ls) {
 }
 $ids = [];
 ?>
-<div class="ficha-cab acomp-loc">
-    <nav class="ruta" aria-label="Ruta"><a href="/">Inicio</a> › <a href="/acompanamientos">Acompañamientos</a> › <?= V::e($localidad) ?></nav>
-    <h1><?= V::e($h1) ?> <span class="registros"><?= number_format($n, 0, ',', '.') ?> <?= $n === 1 ? 'registro' : 'registros' ?></span></h1>
+<?php ob_start(); ?>
     <?php /* Solo con JS: sin él, el histórico se lee entero y a otro municipio se va por el índice. */ ?>
     <div class="acomp-filtros" data-acomp-filtros>
         <label><span>Provincia</span><select class="campo" data-ir><?php foreach ($grupos as $prov => $ls): ?><option value="/acompanamientos/<?= V::e($ls[0]['slug']) ?>"<?= $ls === $suyas ? ' selected' : '' ?>><?= V::e((string) $prov) ?></option><?php endforeach; ?></select></label>
@@ -26,7 +24,9 @@ $ids = [];
         <label><span>Día</span><select class="campo" data-f="dia"><option value="">Todos</option><?php foreach ($dias as $d): ?><option value="<?= V::e($d['slug']) ?>"><?= V::e($d['nombre']) ?></option><?php endforeach; ?></select></label>
         <label><span>Año</span><select class="campo" data-f="anio"><option value="">Todos</option><?php for ($y = $serie['eje']['fin']; $y >= $serie['eje']['ini']; $y--): if (in_array($y, App\AcompSerie::ANIOS_SIN_PROCESION, true)) continue; ?><option><?= $y ?></option><?php endfor; ?></select></label>
     </div>
-</div>
+<?php $filtros = (string) ob_get_clean(); ?>
+<?= V::capture('_cab_pagina', ['ruta' => [['Acompañamientos', '/acompanamientos'], [$localidad, null]], 'sobre' => 'Acompañamientos en', 'titulo' => $localidad,
+    'registros' => number_format($n, 0, ',', '.') . ($n === 1 ? ' registro' : ' registros'), 'dentro' => $filtros]) ?>
 <?php if ($dias === []): ?>
 <p>Todavía no hay acompañamientos registrados para <?= V::e($localidad) ?>.</p>
 <?php endif; ?>

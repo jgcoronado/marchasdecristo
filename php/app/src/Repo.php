@@ -1699,14 +1699,14 @@ final class Repo
     /**
      * Índice A–Z de advocaciones con recuento de marchas (pantalla N-02). Solo
      * canónicas institucionales (PERSONAL = 0) con ≥ DEDIC_MIN_MARCHAS marchas
-     * vivas (con autor); opcionalmente filtradas por localidad/provincia
-     * (LIKE, insensible a mayúsculas/acentos, igual que Repo::searchMarchas).
+     * vivas (con autor); opcionalmente filtradas por localidad, provincia
+     * o nombre (LIKE, insensible a mayúsculas/acentos, igual que Repo::searchMarchas).
      * Se ordena por SLUG_KEY, cuya parte de nombre ya viene sin artículo ni
      * prefijo de tipo, de modo que «La Estrella» alfabetiza por «Estrella».
      *
      * @return list<array{ID_DEDIC:int,NOMBRE:string,LOCALIDAD:string,PROVINCIA:?string,SLUG_KEY:string,N:int}>
      */
-    public static function dedicatoriaIndex(?string $localidad = null, ?string $provincia = null): array
+    public static function dedicatoriaIndex(?string $localidad = null, ?string $provincia = null, ?string $nombre = null): array
     {
         $sql =
             "SELECT d.ID_DEDIC, d.NOMBRE, d.LOCALIDAD, d.PROVINCIA, d.SLUG_KEY,
@@ -1725,6 +1725,11 @@ final class Repo
         if ($provincia !== null && trim($provincia) !== '') {
             $sql .= ' AND NOACC(d.PROVINCIA) LIKE ?';
             $params[] = '%' . Db::noAcc($provincia) . '%';
+        }
+        // El nombre y sus variantes («Hdad Gitanos» también encuentra «Los Gitanos»).
+        foreach (preg_split('/\s+/u', trim(Db::noAcc($nombre)), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $palabra) {
+            $sql .= ' AND (NOACC(d.NOMBRE) LIKE ? OR EXISTS (SELECT 1 FROM dedicatoria_alias dx WHERE dx.ID_DEDIC = d.ID_DEDIC AND NOACC(dx.VARIANTE) LIKE ?))';
+            array_push($params, "%$palabra%", "%$palabra%");
         }
         $sql .= ' GROUP BY d.ID_DEDIC HAVING N >= ' . self::DEDIC_MIN_MARCHAS . ' ORDER BY d.SLUG_KEY';
         return Db::all($sql, $params);
