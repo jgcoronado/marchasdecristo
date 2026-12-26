@@ -344,11 +344,14 @@ final class Api
      * canónica RELATIVA (no absoluta: sirve igual para un enlace en la página y
      * para un location.href del desplegable, ambos en el mismo host).
      *
-     * @return array{q:string,total:int,grupos:array<string,array{etiqueta:string,items:list<array{tipo:string,titulo:string,sub:string,url:string}>,mixta?:bool}>}
+     * @return array{q:string,corregida:?string,total:int,grupos:array<string,array{etiqueta:string,items:list<array{tipo:string,titulo:string,sub:string,url:string}>,mixta?:bool}>}
      */
     public static function buscarItems(string $q, int $limit = 8): array
     {
         $r = Repo::buscarGlobal($q, $limit);
+        // Sin resultados: los de la misma búsqueda sin erratas, y se dice.
+        $corregida = $r['total'] === 0 ? Repo::corregirBusqueda($q) : null;
+        if ($corregida !== null) $r = Repo::buscarGlobal($corregida, $limit);
 
         $marchas = array_map(static function (array $m): array {
             $anio = self::anio($m['FECHA'] ?? null);
@@ -382,6 +385,16 @@ final class Api
             ];
         }, $r['bandas']);
 
+        $dedicatorias = array_map(static function (array $d): array {
+            $loc = trim((string) $d['LOCALIDAD']);
+            return [
+                'tipo' => 'dedicatoria',
+                'titulo' => (string) $d['NOMBRE'],
+                'sub' => ($loc !== '' ? $loc . ' · ' : '') . $d['N'] . ' marchas',
+                'url' => Slug::buildDetailPath('dedicatoria', (int) $d['ID_DEDIC'], $d['NOMBRE'] . ($loc !== '' ? ' ' . $loc : '')),
+            ];
+        }, $r['dedicatorias']);
+
         $discos = array_map(static function (array $d): array {
             $anio = self::anio($d['FECHA_CD'] ?? null);
             $banda = self::str($d['BANDA_BREVE'] ?? null);
@@ -396,11 +409,13 @@ final class Api
 
         return [
             'q' => trim($q),
+            'corregida' => $corregida,
             'total' => (int) $r['total'],
             'grupos' => [
                 'marchas'     => ['etiqueta' => 'Marchas', 'items' => $marchas] + ($r['mixta'] ? ['mixta' => true] : []),
                 'compositores' => ['etiqueta' => 'Compositores', 'items' => $autores],
                 'bandas'      => ['etiqueta' => 'Bandas', 'items' => $bandas],
+                'dedicatorias' => ['etiqueta' => 'Dedicatorias', 'items' => $dedicatorias],
                 'discos'      => ['etiqueta' => 'Discos', 'items' => $discos],
             ],
         ];

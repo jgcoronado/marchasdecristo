@@ -91,10 +91,12 @@ final class Db
         $pdo->exec('PRAGMA busy_timeout = 5000');
         // PDO::sqliteCreateFunction() está deprecado desde PHP 8.5 en favor de
         // Pdo\Sqlite::createFunction() (PHP 8.4+); el fallback cubre PHP <8.4.
-        if (method_exists($pdo, 'createFunction')) {
-            $pdo->createFunction('NOACC', [self::class, 'noAcc'], 1);
-        } else {
-            $pdo->sqliteCreateFunction('NOACC', [self::class, 'noAcc'], 1);
+        foreach (['NOACC' => 'noAcc', 'ORDEN' => 'claveOrden'] as $sql => $metodo) {
+            if (method_exists($pdo, 'createFunction')) {
+                $pdo->createFunction($sql, [self::class, $metodo], 1);
+            } else {
+                $pdo->sqliteCreateFunction($sql, [self::class, $metodo], 1);
+            }
         }
 
         self::$pdo = $pdo;
@@ -111,12 +113,25 @@ final class Db
         if ($s === null || $s === '') {
             return '';
         }
+        if (!preg_match('/[^\x00-\x7F]/', $s)) {
+            return strtolower($s); // sin nada que descomponer: el caso más común
+        }
         $lower = mb_strtolower($s, 'UTF-8');
         $decomposed = \Normalizer::normalize($lower, \Normalizer::FORM_D);
         if ($decomposed === false) {
             return $lower;
         }
         return (string) preg_replace('/\p{Mn}/u', '', $decomposed);
+    }
+
+    /**
+     * Clave de orden alfabético: sin tildes, mayúsculas ni signos iniciales, para
+     * que «Ángel» vaya con la A y «…Y bajó la luna» con la Y (SQLite ordena por
+     * bytes y los mandaba al principio o detrás de la Z). En SQL, ORDEN().
+     */
+    public static function claveOrden(?string $s): string
+    {
+        return (string) preg_replace('/^[^\p{L}\p{N}]+/u', '', self::noAcc($s));
     }
 
     /**

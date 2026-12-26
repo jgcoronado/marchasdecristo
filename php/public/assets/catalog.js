@@ -413,6 +413,13 @@
             input.removeAttribute('aria-activedescendant');
             var grupos = (data && data.grupos) || {};
             var n = 0;
+            if (data && data.corregida) {
+                var nota = document.createElement('div');
+                nota.className = 'ac-group';
+                nota.setAttribute('role', 'presentation');
+                nota.textContent = 'Resultados de «' + data.corregida + '»';
+                panel.appendChild(nota);
+            }
             Object.keys(grupos).forEach(function (key) {
                 var g = grupos[key];
                 if (!g.items || !g.items.length) return;
@@ -456,8 +463,8 @@
             }
             panel.hidden = false;
             input.setAttribute('aria-expanded', 'true');
-            aviso.textContent = !items.length ? 'Sin coincidencias'
-                : items.length === 1 ? '1 sugerencia' : items.length + ' sugerencias';
+            aviso.textContent = (data && data.corregida ? 'Resultados de «' + data.corregida + '»: ' : '') + (!items.length ? 'Sin coincidencias'
+                : items.length === 1 ? '1 sugerencia' : items.length + ' sugerencias');
         }
 
         function fetchNow(query) {

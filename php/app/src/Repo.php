@@ -356,9 +356,9 @@ final class Repo
         // grabaciones de más a menos); ?dir= lo invierte desde la cabecera.
         $dir = (string) ($params['dir'] ?? '');
         $orderBy = match ((string) ($params['orden'] ?? '')) {
-            'grabaciones' => 'N_GRAB ' . ($dir === 'asc' ? 'ASC' : 'DESC') . ', m.TITULO ASC',
-            'fecha' => ($dir === 'asc' ? 'm.FECHA IS NULL, m.FECHA ASC' : 'm.FECHA DESC') . ', m.TITULO ASC',
-            default => 'm.TITULO ' . ($dir === 'desc' ? 'DESC' : 'ASC'),
+            'grabaciones' => 'N_GRAB ' . ($dir === 'asc' ? 'ASC' : 'DESC') . ', ORDEN(m.TITULO) ASC',
+            'fecha' => ($dir === 'asc' ? 'm.FECHA IS NULL, m.FECHA ASC' : 'm.FECHA DESC') . ', ORDEN(m.TITULO) ASC',
+            default => 'ORDEN(m.TITULO) ' . ($dir === 'desc' ? 'DESC' : 'ASC'),
         };
 
         $countRow = Db::one("SELECT COUNT(*) AS n FROM marcha m WHERE $baseWhere", $values);
@@ -451,7 +451,7 @@ final class Repo
              FROM marcha m
              LEFT OUTER JOIN banda b ON b.ID_BANDA = m.BANDA_ESTRENO
              WHERE $where
-             ORDER BY m.TITULO ASC LIMIT ? OFFSET ?",
+             ORDER BY ORDEN(m.TITULO) ASC LIMIT ? OFFSET ?",
             [...$values, $limit, $offset]
         );
         foreach ($rows as &$r) {
@@ -639,7 +639,7 @@ final class Repo
              FROM marcha m
              LEFT OUTER JOIN banda be ON be.ID_BANDA = m.BANDA_ESTRENO
              WHERE $where
-             ORDER BY m.TITULO ASC
+             ORDER BY ORDEN(m.TITULO) ASC
              LIMIT ? OFFSET ?",
             [...$values, $limit, $offset]
         );
@@ -836,7 +836,7 @@ final class Repo
         return Db::all(
             "SELECT ID_AUTOR, (NOMBRE || ' ' || APELLIDOS) AS NOMBRE_COMPLETO
              FROM autor WHERE $where
-             ORDER BY APELLIDOS ASC LIMIT ?",
+             ORDER BY ORDEN(COALESCE(APELLIDOS, '') || ' ' || COALESCE(NOMBRE, '')) ASC LIMIT ?",
             [...$values, $limit]
         );
     }
@@ -989,7 +989,7 @@ final class Repo
                      JOIN marcha m2 ON m2.ID_MARCHA = ma2.ID_MARCHA
                      WHERE ma2.ID_AUTOR = a.ID_AUTOR AND m2.PROVINCIA IS NOT NULL AND m2.PROVINCIA != ''
                      GROUP BY m2.PROVINCIA ORDER BY COUNT(*) DESC, m2.PROVINCIA ASC LIMIT 1) AS TOP_PROVINCIA_N
-             FROM autor a WHERE $where ORDER BY a.APELLIDOS ASC LIMIT ? OFFSET ?",
+             FROM autor a WHERE $where ORDER BY ORDEN(COALESCE(a.APELLIDOS, '') || ' ' || COALESCE(a.NOMBRE, '')) ASC LIMIT ? OFFSET ?",
             [...$values, $limit, $offset]
         );
         return ['rowsReturned' => count($rows), 'totalRows' => $totalRows, 'data' => $rows];
@@ -1026,7 +1026,7 @@ final class Repo
              FROM marcha m
              WHERE m.BANDA_ESTRENO = ?
                AND EXISTS (SELECT 1 FROM marcha_autor am WHERE am.ID_MARCHA = m.ID_MARCHA)
-             ORDER BY m.FECHA DESC, m.TITULO ASC",
+             ORDER BY m.FECHA DESC, ORDEN(m.TITULO) ASC",
             [$id]
         );
         self::attachAutores($marchas); // fetchBanda solo aplica formatAutor, NO normalizeFecha
@@ -1093,7 +1093,7 @@ final class Repo
     }
 
     /** Columnas ordenables del explorador de bandas: clave pública → SQL. */
-    private const BANDA_ORDEN = ['nombre' => 'b.NOMBRE_BREVE', 'localidad' => 'b.LOCALIDAD', 'fundacion' => 'b.FECHA_FUND'];
+    private const BANDA_ORDEN = ['nombre' => 'ORDEN(b.NOMBRE_BREVE)', 'localidad' => 'ORDEN(b.LOCALIDAD)', 'fundacion' => 'b.FECHA_FUND'];
 
     public static function searchBandas(string $query, int $page = 1, int $limit = 20): array
     {
@@ -1104,9 +1104,9 @@ final class Repo
         if (isset(self::BANDA_ORDEN[(string) ($params['orden'] ?? '')])) {
             $col = self::BANDA_ORDEN[$params['orden']];
             $dir = ((string) ($params['dir'] ?? '')) === 'desc' ? 'DESC' : 'ASC';
-            $orderBy = "$col $dir, b.NOMBRE_BREVE ASC";
+            $orderBy = "$col $dir, ORDEN(b.NOMBRE_BREVE) ASC";
         } else {
-            $orderBy = 'b.NOMBRE_BREVE ASC';
+            $orderBy = 'ORDEN(b.NOMBRE_BREVE) ASC';
         }
 
         $countRow = Db::one("SELECT COUNT(*) AS n FROM banda b WHERE $where", $values);
@@ -1170,7 +1170,7 @@ final class Repo
                     (NOMBRE_BREVE || CASE WHEN LOCALIDAD IS NOT NULL AND LOCALIDAD <> ''
                                           THEN ' (' || LOCALIDAD || ')' ELSE '' END) AS LABEL
              FROM banda WHERE $where
-             ORDER BY NOMBRE_BREVE ASC LIMIT ?",
+             ORDER BY ORDEN(NOMBRE_BREVE) ASC LIMIT ?",
             [...$values, $limit]
         );
     }
@@ -1361,7 +1361,7 @@ final class Repo
     }
 
     /** Columnas ordenables del explorador de discos: clave pública → SQL. */
-    private const DISCO_ORDEN = ['nombre' => 'd.NOMBRE_CD', 'banda' => 'b.NOMBRE_BREVE', 'anio' => 'd.FECHA_CD'];
+    private const DISCO_ORDEN = ['nombre' => 'ORDEN(d.NOMBRE_CD)', 'banda' => 'ORDEN(b.NOMBRE_BREVE)', 'anio' => 'd.FECHA_CD'];
 
     public static function searchDiscos(string $query, int $page = 1, int $limit = 20): array
     {
@@ -1372,7 +1372,7 @@ final class Repo
         if (isset(self::DISCO_ORDEN[(string) ($params['orden'] ?? '')])) {
             $col = self::DISCO_ORDEN[$params['orden']];
             $dir = ((string) ($params['dir'] ?? '')) === 'desc' ? 'DESC' : 'ASC';
-            $orderBy = "$col $dir, d.NOMBRE_CD ASC";
+            $orderBy = "$col $dir, ORDEN(d.NOMBRE_CD) ASC";
         } else {
             $orderBy = 'd.FECHA_CD ASC';
         }
@@ -1425,7 +1425,7 @@ final class Repo
     }
 
     /**
-     * Búsqueda unificada sobre las cuatro entidades para una sola caja: la usan
+     * Búsqueda unificada sobre las cuatro entidades y las dedicatorias para una sola caja: la usan
      * la página /buscar y el autocompletado público (/api/buscar). Devuelve como
      * mucho $limit resultados por tipo, cada uno con lo justo para pintar una
      * fila (id, etiqueta, subtítulo) y su URL canónica.
@@ -1444,11 +1444,14 @@ final class Repo
      * con ellas, se buscan repartidas entre título y autor («la saeta serrat»);
      * entonces 'mixta' es true.
      *
-     * @return array{marchas:list<array>,autores:list<array>,bandas:list<array>,discos:list<array>,total:int,mixta:bool}
+     * Las dedicatorias (hermandades y advocaciones) siguen el criterio de su
+     * índice, dedicatoriaIndex(), con más marchas primero.
+     *
+     * @return array{marchas:list<array>,autores:list<array>,bandas:list<array>,dedicatorias:list<array>,discos:list<array>,total:int,mixta:bool}
      */
     public static function buscarGlobal(string $q, int $limit = 8): array
     {
-        $out = ['marchas' => [], 'autores' => [], 'bandas' => [], 'discos' => [], 'total' => 0, 'mixta' => false];
+        $out = ['marchas' => [], 'autores' => [], 'bandas' => [], 'dedicatorias' => [], 'discos' => [], 'total' => 0, 'mixta' => false];
         if (mb_strlen(trim($q)) < 2) {
             return $out;
         }
@@ -1461,7 +1464,7 @@ final class Repo
                  FROM marcha m
                  WHERE m.ID_MARCHA IN (SELECT rowid FROM marcha_fts WHERE marcha_fts MATCH ?)
                    AND EXISTS (SELECT 1 FROM marcha_autor ma WHERE ma.ID_MARCHA = m.ID_MARCHA)
-                 ORDER BY m.TITULO ASC LIMIT ?",
+                 ORDER BY ORDEN(m.TITULO) ASC LIMIT ?",
                 [$fts, $limit]
             );
             $out['autores'] = Db::all(
@@ -1469,7 +1472,7 @@ final class Repo
                         (SELECT COUNT(*) FROM marcha_autor ma WHERE ma.ID_AUTOR = a.ID_AUTOR) AS N_MARCHAS
                  FROM autor a
                  WHERE a.ID_AUTOR IN (SELECT rowid FROM autor_fts WHERE autor_fts MATCH ?)
-                 ORDER BY a.APELLIDOS ASC LIMIT ?",
+                 ORDER BY ORDEN(COALESCE(a.APELLIDOS, '') || ' ' || COALESCE(a.NOMBRE, '')) ASC LIMIT ?",
                 [$fts, $limit]
             );
 
@@ -1486,7 +1489,7 @@ final class Repo
                 $marchas = Db::all(
                     'SELECT m.ID_MARCHA, m.TITULO, m.FECHA, m.PROVINCIA FROM marcha m
                      WHERE EXISTS (SELECT 1 FROM marcha_autor ma WHERE ma.ID_MARCHA = m.ID_MARCHA)
-                       AND ' . implode(' AND ', $conds) . ' ORDER BY m.TITULO ASC LIMIT ?',
+                       AND ' . implode(' AND ', $conds) . ' ORDER BY ORDEN(m.TITULO) ASC LIMIT ?',
                     [...$vals, $limit]
                 );
                 $out['mixta'] = $marchas !== [];
@@ -1512,7 +1515,7 @@ final class Repo
             $out['bandas'] = Db::all(
                 "SELECT b.ID_BANDA, b.NOMBRE_BREVE, b.NOMBRE_COMPLETO, b.LOCALIDAD
                  FROM banda b WHERE " . implode(' AND ', $condsBanda) . "
-                 ORDER BY b.NOMBRE_BREVE ASC LIMIT ?",
+                 ORDER BY ORDEN(b.NOMBRE_BREVE) ASC LIMIT ?",
                 [...$valsBanda, $limit]
             );
 
@@ -1526,14 +1529,96 @@ final class Repo
                 "SELECT d.ID_DISCO, d.NOMBRE_CD, d.FECHA_CD, b.NOMBRE_BREVE AS BANDA_BREVE
                  FROM disco d LEFT JOIN banda b ON b.ID_BANDA = d.BANDADISCO
                  WHERE " . implode(' AND ', $condsDisco) . "
-                 ORDER BY d.NOMBRE_CD ASC LIMIT ?",
+                 ORDER BY ORDEN(d.NOMBRE_CD) ASC LIMIT ?",
                 [...$valsDisco, $limit]
             );
+
+            if (Secciones::visible(Secciones::DEDICATORIAS)) {
+                $dedicatorias = self::dedicatoriaIndex(nombre: $q);
+                usort($dedicatorias, static fn(array $a, array $b): int => $b['N'] <=> $a['N']);
+                $out['dedicatorias'] = array_slice($dedicatorias, 0, $limit);
+            }
         }
 
         $out['total'] = count($out['marchas']) + count($out['autores'])
-            + count($out['bandas']) + count($out['discos']);
+            + count($out['bandas']) + count($out['dedicatorias']) + count($out['discos']);
         return $out;
+    }
+
+    /**
+     * La búsqueda con las erratas corregidas («consuelo jitano» → «consuelo
+     * gitano»), o null si no hay corrección que dé resultados. Solo se llama
+     * cuando la original no ha encontrado nada: recorre el vocabulario entero.
+     *
+     * Se corrige cada palabra de 4 letras o más por la que no empiece ninguna
+     * del catálogo, a una letra de distancia (dos, desde 7 letras). Entre las candidatas gana
+     * la que suena igual (b/v, g/j, c/s/z, ll/y, h) y, después, la más frecuente.
+     */
+    public static function corregirBusqueda(string $q): ?string
+    {
+        $palabras = array_filter(self::palabrasBusqueda($q), static fn(string $p): bool => strlen($p) >= 4 && strlen($p) <= 40);
+        if ($palabras === []) return null;
+
+        // Vocabulario sin tildes: [frecuencia, forma escrita más usada].
+        $textos = array_column(Db::all(
+            "SELECT TITULO AS T FROM marcha
+             UNION ALL SELECT COALESCE(NOMBRE, '') || ' ' || COALESCE(APELLIDOS, '') || ' ' || COALESCE(NOMBRE_ART, '') FROM autor
+             UNION ALL SELECT COALESCE(NOMBRE_BREVE, '') || ' ' || COALESCE(NOMBRE_COMPLETO, '') || ' ' || COALESCE(LOCALIDAD, '') FROM banda
+             UNION ALL SELECT NOMBRE_CD FROM disco
+             UNION ALL SELECT NOMBRE || ' ' || LOCALIDAD FROM dedicatoria"
+        ), 'T');
+        $formas = array_count_values(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower(implode(' ', $textos), 'UTF-8'), -1, PREG_SPLIT_NO_EMPTY) ?: []);
+        arsort($formas);
+        $vocabulario = [];
+        foreach ($formas as $forma => $n) {
+            $plana = Db::noAcc((string) $forma);
+            if (strlen($plana) < 3) continue;
+            $vocabulario[$plana] ??= [0, (string) $forma];
+            $vocabulario[$plana][0] += $n;
+        }
+
+        $cambios = [];
+        foreach ($palabras as $p) {
+            $candidatas = [];
+            foreach ($vocabulario as $v => [$n, $forma]) {
+                $v = (string) $v;
+                if (str_starts_with($v, $p)) continue 2; // está bien escrita
+                if (abs(strlen($v) - strlen($p)) > 2) continue;
+                $d = levenshtein($p, $v);
+                if ($d > (strlen($p) >= 7 ? 2 : 1)) continue;
+                $candidatas[$forma] = [$d + levenshtein(self::sonido($p), self::sonido($v)), -$n];
+            }
+            if ($candidatas === []) return null;
+            asort($candidatas);
+            $cambios[$p] = array_slice(array_map('strval', array_keys($candidatas)), 0, 3);
+        }
+        if ($cambios === []) return null;
+
+        // La mejor combinación que encuentre algo (como mucho, seis intentos).
+        $combinaciones = [[]];
+        foreach ($cambios as $p => $formas) {
+            $siguientes = [];
+            foreach ($combinaciones as $c) {
+                foreach ($formas as $f) $siguientes[] = $c + [$p => $f];
+            }
+            $combinaciones = $siguientes;
+        }
+        usort($combinaciones, static fn(array $a, array $b): int
+            => array_sum(array_map(static fn($p, $f): int => (int) array_search($f, $cambios[$p], true), array_keys($a), $a))
+            <=> array_sum(array_map(static fn($p, $f): int => (int) array_search($f, $cambios[$p], true), array_keys($b), $b)));
+        foreach (array_slice($combinaciones, 0, 6) as $c) {
+            $corregida = (string) preg_replace_callback('/[\p{L}\p{N}]+/u', static fn(array $m): string => $c[Db::noAcc($m[0])] ?? $m[0], trim($q));
+            if (self::buscarGlobal($corregida, 1)['total'] > 0) return $corregida;
+        }
+        return null;
+    }
+
+    /** Cómo suena una palabra (ya sin tildes), a grandes rasgos. */
+    private static function sonido(string $p): string
+    {
+        $p = (string) preg_replace(['/g(?=[ei])/', '/c(?=[ei])|z/', '/qu(?=[ei])|c/', '/gu(?=[ei])/'], ['j', 's', 'k', 'g'], $p);
+        $p = strtr($p, ['ll' => 'y', 'v' => 'b', 'h' => '', 'x' => 's']);
+        return (string) preg_replace('/(.)\1+/', '$1', $p);
     }
 
     // ── Datos mínimos para la og:image dinámica (M4) ─────────────────────────
@@ -1808,7 +1893,7 @@ final class Repo
              LEFT OUTER JOIN banda b ON b.ID_BANDA = m.BANDA_ESTRENO
              WHERE da.ID_DEDIC = ?
                AND EXISTS (SELECT 1 FROM marcha_autor ma WHERE ma.ID_MARCHA = m.ID_MARCHA)
-             ORDER BY (m.FECHA IS NULL OR m.FECHA = ''), m.FECHA, m.TITULO COLLATE NOCASE",
+             ORDER BY (m.FECHA IS NULL OR m.FECHA = ''), m.FECHA, ORDEN(m.TITULO)",
             [$id]
         );
         if ($marchas === []) {
