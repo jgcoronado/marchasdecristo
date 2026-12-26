@@ -99,9 +99,16 @@ final class Http
         }
     }
 
-    /** Cacheable por navegador/proxy (páginas públicas estables). */
+    /**
+     * Cacheable por navegador/proxy (páginas públicas estables). En PRE no se
+     * guarda nada: allí se revisa cada cambio nada más desplegarlo.
+     */
     public static function cachePublic(int $seconds): void
     {
+        if (Entorno::nombre() === Entorno::PRE) {
+            self::noStore();
+            return;
+        }
         header('Cache-Control: public, max-age=' . $seconds);
     }
 
