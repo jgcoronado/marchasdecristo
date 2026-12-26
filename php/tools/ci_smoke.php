@@ -1046,7 +1046,7 @@ $tests['acompanamientos: la ficha de banda resume por hermandad, sin recuentos']
     }
 };
 $tests['resumen por hermandad: periodos, 2020 y 2021 no cortan y el día es el último'] = static function (): void {
-    require_once __DIR__ . '/../app/src/AcompSerie.php';
+    foreach (['Slug', 'Repo', 'AcompSerie'] as $c) require_once __DIR__ . "/../app/src/$c.php";
     $f = static fn(string $h, ?string $d = 'Lunes Santo'): array => ['HERMANDAD' => $h, 'HERMANDAD_SLUG' => $h, 'LOCALIDAD' => 'Sevilla', 'DIA' => $d];
     $r = \App\AcompSerie::porHermandad([
         2023 => [$f('a', 'Madrugá'), $f('a', 'Viernes Santo')], 2022 => [$f('a')], 2019 => [$f('a'), $f('b', null)], 2017 => [$f('a'), $f('b')],
@@ -1054,6 +1054,12 @@ $tests['resumen por hermandad: periodos, 2020 y 2021 no cortan y el día es el �
     $v = [$r['ultimo'], array_column($r['actuales'], 'PERIODOS'), $r['actuales'][0]['DIAS'], array_column($r['anteriores'], 'PERIODOS'), $r['anteriores'][0]['DIAS']];
     $ok = [2023, [['2019–2023', '2017']], ['Madrugá', 'Viernes Santo'], [['2019', '2017']], []];
     if ($v !== $ok) throw new RuntimeException('porHermandad → ' . json_encode($v, JSON_UNESCAPED_UNICODE));
+    $r = \App\AcompSerie::porHermandad([
+        2026 => [$f('v', 'Viernes Santo'), $f('x', null), $f('r', 'Domingo de Ramos')],
+        2025 => [$f('v', 'Viernes Santo'), $f('s', 'Sábado Santo')], 2024 => [$f('m', 'Madrugá'), $f('v', 'Viernes Santo')],
+    ]);
+    $v = [array_column($r['actuales'], 'HERMANDAD'), array_column($r['anteriores'], 'HERMANDAD')];
+    if ($v !== [['r', 'v', 'x'], ['m', 's']]) throw new RuntimeException('porHermandad, orden por día → ' . json_encode($v));
 };
 
 $tests['rankings: las tablas cruzadas salen con sus cifras'] = static function () use ($base): void {
