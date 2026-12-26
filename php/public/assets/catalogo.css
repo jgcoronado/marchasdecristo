@@ -114,7 +114,9 @@ footer.pie :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .pub main a:not(.btn):hover { color: var(--ink); text-decoration: none; }
 .pub main h1 { margin: 0; font: 700 32px/1.05 var(--serif); letter-spacing: 0; color: var(--ink); text-wrap: balance; }
 .pub main h2 { margin: 22px 0 8px; font: 700 25px/1.15 var(--serif); letter-spacing: 0; color: var(--ink); }
-.pub main h3 { margin: 18px 0 6px; font: 700 22px/1.15 var(--serif); letter-spacing: 0; color: var(--ink); }
+.pub main :is(h3, .plegado h4) { margin: 18px 0 6px; font: 700 22px/1.15 var(--serif); letter-spacing: 0; color: var(--ink); }
+.pub main .plegado h4 { font-size: 20px; }
+.js .plegado:not(.abierto) { display: none; }
 .pub main :focus-visible { outline: 3px solid var(--enlace); outline-offset: 2px; }
 .registros { font: 400 16px/1.2 var(--sans); color: var(--muted-c); }
 .prosa { max-width: 75ch; margin: 0 0 16px; font-size: 17px; line-height: 1.5; }
@@ -179,6 +181,8 @@ main a.pest {
 
 /* ── Buscador de los listados ───────────────────────────────────────────── */
 .buscador { padding: 12px 0; border-image: linear-gradient(var(--banda), var(--banda)) fill 0 / 0 / 0 100vmax; }
+.buscador-hub { margin: 0 0 14px; padding-top: 0; }
+.pub main :is(.ficha-cab, .cab-lista):has(+ .buscador-hub) { margin-bottom: 0; }
 .directa { position: relative; display: flex; gap: 8px; }
 .campo, .pub .filter {
     display: block; width: 100%; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 10px; margin: 0;
@@ -255,6 +259,7 @@ dl.datos { margin: 0; }
 .tabla tbody tr:nth-child(even) { background: var(--fila-2); }
 .tabla td a { font: 700 17px/1.35 var(--cond); display: inline-block; padding: 3px 0; }
 .tabla td.s a { font-weight: 400; font-size: 16px; padding: 2px 0; }
+.tabla .periodo { display: block; white-space: nowrap; }
 .tabla .linea { display: block; }
 .tabla .linea + .linea { color: var(--muted-c); }
 .tabla .bajo { display: block; margin-top: 4px; line-height: 1; }
@@ -553,6 +558,7 @@ ul.prosa { padding-left: 20px; }
     .ico { width: 10pt; height: 10pt; }
     .audio > span { margin-right: 4pt; }
     .linea { display: block; }
+    .periodo + .periodo::before { content: ', '; }
     .acomp { break-inside: avoid; margin-bottom: 8pt; }
     .acomp-serie { margin: 0; padding: 0; list-style: none; }
     .acomp-serie li { display: grid; grid-template-columns: 6rem 1fr; }

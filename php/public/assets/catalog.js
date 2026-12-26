@@ -84,7 +84,7 @@
                 if (hit) vis++;
             });
             if (count) count.textContent = q === '' ? initial : vis + ' de ' + total;
-            table.dispatchEvent(new CustomEvent('mdc:filas', { detail: q !== '' }));
+            table.dispatchEvent(new CustomEvent('mdc:filas'));
         });
     }
 
@@ -99,18 +99,15 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'ver-todas';
-        b.textContent = 'Ver las ' + filas.length;
+        b.textContent = table.getAttribute('data-tope-rotulo') || 'Ver las ' + filas.length;
         p.appendChild(b);
         table.insertAdjacentElement('afterend', p);
-        var filtrando = false;
         function aplicar() {
+            var filtrando = table.querySelector('tr.hidden, tr.dec-off') !== null;
             Array.prototype.forEach.call(filas, function (r, i) { r.classList.toggle('resto', !filtrando && i >= tope); });
             p.hidden = filtrando;
         }
-        table.addEventListener('mdc:filas', function (e) {
-            if (typeof e.detail === 'boolean') filtrando = e.detail;
-            aplicar();
-        });
+        table.addEventListener('mdc:filas', aplicar);
         b.addEventListener('click', function () {
             var primera = filas[tope];
             tope = filas.length;
@@ -120,6 +117,25 @@
             if (a) a.focus();
         });
         aplicar();
+    }
+
+    // Bloque plegado: <div class="plegado" data-plegado="Ver los 44 años">. El
+    // botón lo abre del todo; el CSS solo lo esconde si hay JS.
+    function initPlegado(caja) {
+        var p = document.createElement('p');
+        p.className = 'mas';
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ver-todas';
+        b.textContent = caja.getAttribute('data-plegado');
+        p.appendChild(b);
+        caja.parentNode.insertBefore(p, caja);
+        b.addEventListener('click', function () {
+            caja.classList.add('abierto');
+            p.remove();
+            var a = caja.querySelector('a');
+            if (a) a.focus({ preventScroll: true });
+        });
     }
 
     // Fachada de vídeo: al pulsar, sustituye la miniatura por el iframe de
@@ -217,6 +233,7 @@
                     r.classList.toggle('dec-off', !hit);
                     if (hit) vis++;
                 });
+                table.dispatchEvent(new CustomEvent('mdc:filas'));
                 if (!count) return;
                 count.textContent = on ? 'Años ' + dec + ' a ' + (parseInt(dec, 10) + 9) + ': ' + vis + ' de ' + rows.length + '. ' : initial;
                 if (!on) return;
@@ -364,6 +381,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('table[data-sortable]'), initSort);
     Array.prototype.forEach.call(document.querySelectorAll('input[data-filter]'), initFilter);
     Array.prototype.forEach.call(document.querySelectorAll('table[data-tope]'), initTope);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-plegado]'), initPlegado);
     Array.prototype.forEach.call(document.querySelectorAll('.ytembed[data-ytid]'), initYtFacade);
 
     // Autocompletado global (M3): desplegable en vivo contra /api/buscar.

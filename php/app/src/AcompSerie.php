@@ -123,6 +123,57 @@ final class AcompSerie
         return $ini === $fin ? (string) $ini : $ini . '–' . $fin;
     }
 
+    /**
+     * Resumen por hermandad de los acompañamientos de una banda: las del último
+     * año con datos y las anteriores, cada una con sus periodos seguidos (del
+     * más reciente al más antiguo). Los años sin procesiones no cortan un
+     * periodo; un año sin registro, sí. El día es el de la última vez.
+     *
+     * @param array<int,list<array<string,mixed>>> $porAnio  Repo::acompanamientosDeBanda(), del año más reciente al más antiguo
+     * @return array{ultimo:int,actuales:list<array<string,mixed>>,anteriores:list<array<string,mixed>>}
+     *         cada fila es la del último año más PERIODOS (list<string>) y DIAS (list<string>)
+     */
+    public static function porHermandad(array $porAnio): array
+    {
+        $ultimo = $porAnio === [] ? 0 : max(array_keys($porAnio));
+        $hs = [];
+        foreach ($porAnio as $anio => $filas) {
+            foreach ($filas as $f) {
+                $k = $f['LOCALIDAD'] . '|' . $f['HERMANDAD_SLUG'];
+                $hs[$k] ??= $f + ['DIAS' => [], '_a' => []];
+                $hs[$k]['_a'][$anio] = true;
+                if ($f['DIA'] !== null && $anio === max(array_keys($hs[$k]['_a']))) $hs[$k]['DIAS'][] = $f['DIA'];
+            }
+        }
+
+        $filas = [];
+        foreach ($hs as $h) {
+            $anios = array_keys($h['_a']);
+            sort($anios);
+            $tramos = [];
+            foreach ($anios as $y) {
+                $n = count($tramos) - 1;
+                $seguido = $n >= 0 && self::aniosConProcesion(['anioInicio' => $tramos[$n][1] + 1, 'anioFin' => $y]) === [$y];
+                if ($seguido) $tramos[$n][1] = $y;
+                else $tramos[] = [$y, $y];
+            }
+            $h['PERIODOS'] = array_map(static fn(array $t): string => self::anios($t[0], $t[1]), array_reverse($tramos));
+            $h['_fin'] = $anios[count($anios) - 1];
+            $h['_n'] = count($anios);
+            $filas[] = $h;
+        }
+        // La que dejó más tarde, primero; entre iguales, la que más años suma.
+        usort($filas, static fn(array $a, array $b): int => [$b['_fin'], $b['_n']] <=> [$a['_fin'], $a['_n']]);
+
+        $out = ['ultimo' => $ultimo, 'actuales' => [], 'anteriores' => []];
+        foreach ($filas as $h) {
+            $grupo = $h['_fin'] === $ultimo ? 'actuales' : 'anteriores';
+            unset($h['_a'], $h['_fin'], $h['_n']);
+            $out[$grupo][] = $h;
+        }
+        return $out;
+    }
+
     /** @param array{anioInicio:int, anioFin:int} $rango @return list<int> */
     private static function aniosConProcesion(array $rango): array
     {

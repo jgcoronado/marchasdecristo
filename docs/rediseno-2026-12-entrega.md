@@ -230,3 +230,8 @@ Console.
 - **Dedicatorias enlazadas:** la ficha de marcha y el ranking de hermandades llevan a su
   página cuando está en el índice público (`Repo::dedicatoriaDe`). El ranking cuenta por
   dedicatoria canónica, no por el texto, y da la misma cifra que esa página.
+- **Páginas largas:** los acompañamientos de una banda se abren con un resumen por
+  hermandad (`AcompSerie::porHermandad`) y el año a año queda plegado (`data-plegado`);
+  2020 y 2021 ya no cuentan ahí. Estrenos y hubs arrancan con 30 filas. Los hubs de año,
+  provincia y estilo llevan un buscador por título que filtra en `/marcha`, no en la
+  página visible. Sin JS sale todo.

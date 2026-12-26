@@ -404,6 +404,7 @@ final class Pages
 
         self::renderMarchaHub([
             'path' => self::anioHubPath($anio),
+            'criterios' => ['fechaDesde' => $anio, 'fechaHasta' => $anio],
             'h1' => "Marchas procesionales de $anio",
             'sobre' => 'Marchas procesionales de',
             'crumb' => $anio,
@@ -442,6 +443,7 @@ final class Pages
         $desc = "Catálogo de las $n marchas procesionales de {$def['label']} de Semana Santa, con sus compositores, bandas de estreno y grabaciones para escuchar.";
         self::renderMarchaHub([
             'path' => '/marcha/estilo/' . $slug,
+            'criterios' => ['estilo' => $def['db']],
             'h1' => 'Marchas de ' . $def['label'],
             'sobre' => 'Marchas de',
             'crumb' => ucfirst($def['label']),
@@ -518,6 +520,7 @@ final class Pages
             : "Catálogo de las $n marchas procesionales de la provincia de $nombre, con sus compositores, bandas de estreno y grabaciones.";
         self::renderMarchaHub([
             'path' => self::provinciaHubPath($nombre),
+            'criterios' => ['provincia' => $nombre],
             'h1' => "Marchas procesionales de $nombre",
             'sobre' => 'Marchas procesionales de',
             'crumb' => $nombre,
@@ -534,11 +537,13 @@ final class Pages
      * canónica limpia (page 1) o con ?page=N, noindex si el hub es thin,
      * JSON-LD CollectionPage + breadcrumbs.
      *
-     * 'sobre' es el arranque del h1 que la página pinta en pequeño.
+     * 'sobre' es el arranque del h1 que la página pinta en pequeño. 'criterios'
+     * es el mismo conjunto como filtros de /marcha, para buscar dentro de él;
+     * las advocaciones no lo llevan: /marcha no busca por palabra entera.
      *
      * @param array{path:string,h1:string,sobre:string,crumb:string,title:string,description:string,
      *              result:array,page:int,vease:list<array{href:string,label:string,cnt:?int}>,
-     *              anuario?:?array{autor:?array,estreno:?array,grabada:?array}} $o
+     *              criterios?:array<string,string>,anuario?:?array{autor:?array,estreno:?array,grabada:?array}} $o
      */
     private static function renderMarchaHub(array $o): void
     {
@@ -566,6 +571,7 @@ final class Pages
             'basePath' => $o['path'],
             'vease' => $o['vease'],
             'anuario' => $o['anuario'] ?? null,
+            'criterios' => $o['criterios'] ?? [],
         ], [
             'title' => $o['title'],
             'description' => $o['description'],

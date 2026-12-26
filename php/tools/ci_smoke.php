@@ -1038,6 +1038,24 @@ $tests['acompanamientos: la ficha de banda los lista y enlaza a la localidad'] =
     assertContains('/banda/banda-de-cctt-ntra-sra-de-la-victoria-las-cigarreras-1', 'href="/acompanamientos/sevilla"', $base);
 };
 
+$tests['acompanamientos: la ficha de banda resume por hermandad, sin recuentos'] = static function () use ($base): void {
+    $h = assertStatus('/banda/banda-de-cctt-ntra-sra-de-la-victoria-las-cigarreras-1', 200, $base)['body'];
+    $s = substr($h, (int) strpos($h, 'id="acompanamientos"'));
+    if (!str_contains($s, '<h3>En 2026</h3>') || !str_contains($s, '<span class="periodo">2026</span>')) {
+        throw new RuntimeException('ficha de banda → falta el resumen de acompañamientos por hermandad');
+    }
+};
+$tests['resumen por hermandad: periodos, 2020 y 2021 no cortan y el día es el último'] = static function (): void {
+    require_once __DIR__ . '/../app/src/AcompSerie.php';
+    $f = static fn(string $h, ?string $d = 'Lunes Santo'): array => ['HERMANDAD' => $h, 'HERMANDAD_SLUG' => $h, 'LOCALIDAD' => 'Sevilla', 'DIA' => $d];
+    $r = \App\AcompSerie::porHermandad([
+        2023 => [$f('a', 'Madrugá'), $f('a', 'Viernes Santo')], 2022 => [$f('a')], 2019 => [$f('a'), $f('b', null)], 2017 => [$f('a'), $f('b')],
+    ]);
+    $v = [$r['ultimo'], array_column($r['actuales'], 'PERIODOS'), $r['actuales'][0]['DIAS'], array_column($r['anteriores'], 'PERIODOS'), $r['anteriores'][0]['DIAS']];
+    $ok = [2023, [['2019–2023', '2017']], ['Madrugá', 'Viernes Santo'], [['2019', '2017']], []];
+    if ($v !== $ok) throw new RuntimeException('porHermandad → ' . json_encode($v, JSON_UNESCAPED_UNICODE));
+};
+
 // /rosario solo existe en PRE (y en local, para probarla). La pasada PRO
 // garantiza que en producción no responden ni la página ni el POST que escribe
 // el CSV, aunque el código llegue allí con la fusión de pre en main.

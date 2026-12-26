@@ -4,11 +4,25 @@
  *  @var string $intro  @var array $result  @var int $page
  *  @var string $basePath  canónica del hub sin ?page
  *  @var list<array{href:string,label:string,cnt:?int}> $vease
+ *  @var array<string,string> $criterios  el hub como filtros de /marcha ([] = sin buscador)
  *  @var ?array{autor:?array,estreno:?array,grabada:?array} $anuario  solo en el hub de año (N-08) */
 $num = static fn($n): string => number_format((int) $n, 0, ',', '.');
 $total = (int) $result['totalRows'];
+$nPag = count($result['data']);
+$tope = 30;
 ?>
 <?= V::capture('_cab_pagina', ['ruta' => [['Marchas', '/marcha'], [$crumb, null]], 'sobre' => $sobre, 'titulo' => $nombre, 'registros' => $num($total) . ($total === 1 ? ' registro' : ' registros')]) ?>
+<?php if ($criterios !== [] && $total > $tope): ?>
+<div class="buscador buscador-hub">
+    <form class="directa" action="/marcha" method="get" role="search" aria-label="<?= V::e('Buscar en ' . $crumb) ?>">
+        <input class="campo" type="search" name="titulo" required placeholder="<?= V::e('Título en ' . $crumb) ?>" aria-label="<?= V::e('Título en ' . $crumb) ?>">
+<?php foreach ($criterios as $k => $v): ?>
+        <input type="hidden" name="<?= V::e($k) ?>" value="<?= V::e($v) ?>">
+<?php endforeach; ?>
+        <button class="boton" type="submit">Buscar</button>
+    </form>
+</div>
+<?php endif; ?>
 <p class="prosa"><?= V::e($intro) ?></p>
 
 <?php if (!empty($anuario)): ?>
@@ -31,7 +45,8 @@ $total = (int) $result['totalRows'];
 <?php endif; ?>
 
 <section class="resultados" aria-label="Marchas">
-    <?= V::capture('_tabla_marchas', ['filas' => $result['data'], 'columnas' => ['autor', 'anio', 'dedicatoria', 'localidad']]) ?>
+    <?= V::capture('_tabla_marchas', ['filas' => $result['data'], 'columnas' => ['autor', 'anio', 'dedicatoria', 'localidad'],
+        'tope' => $tope, 'topeRotulo' => $total > $nPag ? "Ver las $nPag de esta página" : '']) ?>
     <?= H::paginador($page, $total, Repo::HUB_PAGE_SIZE, $basePath, [], []) ?>
 </section>
 
