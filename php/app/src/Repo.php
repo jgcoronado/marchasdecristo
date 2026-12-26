@@ -2385,7 +2385,8 @@ final class Repo
      * día extra del paso, día histórico o el actual); una hermandad que ese
      * año fue con la banda dos días distintos sale una vez por día. Sin
      * hermandad en la nómina, DIA es null y va al final.
-     * Cruces de guía fuera, como en el resto de pantallas de acompañamientos.
+     * Cruces de guía y años sin procesiones fuera, como en el resto de
+     * pantallas de acompañamientos.
      * @return array<int, list<array{DIA:?string,HERMANDAD:string,HERMANDAD_SLUG:string,
      *                              LOCALIDAD:string,EN_NOMINA:bool}>>
      */
@@ -2399,7 +2400,7 @@ final class Repo
              INNER JOIN contrato_localidad cl ON cl.ID_CONTRATO = c.ID_CONTRATO
              LEFT JOIN hermandad h ON h.LOCALIDAD = cl.LOCALIDAD AND h.SLUG = c.HERMANDAD_SLUG
              LEFT JOIN contrato_paso cp ON cp.ID_CONTRATO = c.ID_CONTRATO
-             WHERE c.ID_BANDA = ? AND " . self::sqlContratoSinCruzDeGuia() . "
+             WHERE c.ID_BANDA = ? AND c.ANIO NOT IN (" . implode(',', AcompSerie::ANIOS_SIN_PROCESION) . ") AND " . self::sqlContratoSinCruzDeGuia() . "
              GROUP BY c.ANIO, cl.LOCALIDAD, c.HERMANDAD_SLUG, DIA_SALIDA", // alias propio: «DIA» casaría con h.DIA
             [$idBanda]
         );

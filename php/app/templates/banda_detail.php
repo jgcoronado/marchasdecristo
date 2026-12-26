@@ -1,4 +1,4 @@
-<?php use App\View as V; use App\Slug as S; use App\Html as H;
+<?php use App\View as V; use App\Slug as S; use App\Html as H; use App\AcompSerie;
 /** @var array<string,mixed> $b @var string|null $url @var array<string,string> $enlaces
  *  @var array<int,list<array<string,mixed>>> $acomp Repo::acompanamientosDeBanda(), año → filas */
 $t = static fn($v): bool => !($v === null || $v === '' || $v === 0 || $v === 0.0 || $v === false);
@@ -232,24 +232,44 @@ if ($nAcomp > 0) $pestanas['acompanamientos'] = 'Acompañamientos (' . $num($nAc
 <?php else: ?>
     <div class="filtro"><span id="est-table-n" role="status"></span></div>
 <?php endif; ?>
-    <?= V::capture('_tabla_marchas', ['filas' => $b['marchas'], 'columnas' => ['autor', 'anio'], 'id' => 'est-table', 'ordenaJs' => true]) ?>
+    <?= V::capture('_tabla_marchas', ['filas' => $b['marchas'], 'columnas' => ['autor', 'anio'], 'id' => 'est-table', 'ordenaJs' => true, 'tope' => 30]) ?>
 <?php endif; ?>
 </section>
 
 <?php if ($nAcomp > 0): ?>
 <section id="acompanamientos" class="seccion" aria-label="Acompañamientos">
     <h2 class="seccion-t">Acompañamientos</h2>
-<?php foreach ($acomp as $anio => $filasAnio): ?>
-    <h3><?= (int) $anio ?> <span class="registros"><?= count($filasAnio) ?> <?= count($filasAnio) === 1 ? 'salida' : 'salidas' ?></span></h3>
-    <table class="tabla con-dia">
-        <thead><tr><th scope="col" class="dia">Día</th><th scope="col" class="p">Hermandad</th><th scope="col" class="s">Localidad</th></tr></thead>
+<?php
+$porHdad = AcompSerie::porHermandad($acomp);
+$hrefHdad = static fn(array $f): string => '/acompanamientos/' . S::slugify((string) $f['LOCALIDAD']) . ($f['EN_NOMINA'] ? '#h-' . $f['HERMANDAD_SLUG'] : '');
+foreach ([['En ' . $porHdad['ultimo'], $porHdad['actuales'], ''], ['Antes', $porHdad['anteriores'], ' data-tope="10"']] as [$titulo, $filasHdad, $tope]):
+    if ($filasHdad === []) continue; ?>
+    <h3><?= $titulo ?></h3>
+    <table class="tabla num-1 num-ancho"<?= $tope ?>>
+        <thead><tr><th scope="col" class="p">Hermandad</th><th scope="col" class="s">Localidad</th><th scope="col" class="s">Día</th><th scope="col" class="n n1">Años</th></tr></thead>
         <tbody>
-<?php foreach ($filasAnio as $f): $locUrl = '/acompanamientos/' . S::slugify((string) $f['LOCALIDAD']); ?>
-            <tr><td class="dia"><?= $f['DIA'] !== null ? V::e($f['DIA']) : '' ?></td><td class="p"><a href="<?= V::e($locUrl . ($f['EN_NOMINA'] ? '#h-' . $f['HERMANDAD_SLUG'] : '')) ?>"><?= V::e($f['HERMANDAD']) ?></a></td><td class="s"><a href="<?= V::e($locUrl) ?>"><?= V::e($f['LOCALIDAD_NOMBRE']) ?></a></td></tr>
+<?php foreach ($filasHdad as $f): ?>
+            <tr><td class="p"><a href="<?= V::e($hrefHdad($f)) ?>"><?= V::e($f['HERMANDAD']) ?></a></td><td class="s"><a href="<?= V::e('/acompanamientos/' . S::slugify((string) $f['LOCALIDAD'])) ?>"><?= V::e($f['LOCALIDAD_NOMBRE']) ?></a></td><td class="s"><?= V::e(V::listaY($f['DIAS'])) ?></td><td class="n n1"><div><?php foreach ($f['PERIODOS'] as $per): ?><span class="periodo"><?= $per ?></span> <?php endforeach; ?></div></td></tr>
 <?php endforeach; ?>
         </tbody>
     </table>
 <?php endforeach; ?>
+<?php if (count($acomp) > 1): ?>
+    <h3>Año a año</h3>
+    <div class="plegado" data-plegado="Ver los <?= count($acomp) ?> años">
+<?php foreach ($acomp as $anio => $filasAnio): ?>
+    <h4><?= (int) $anio ?></h4>
+    <table class="tabla con-dia">
+        <thead><tr><th scope="col" class="dia">Día</th><th scope="col" class="p">Hermandad</th><th scope="col" class="s">Localidad</th></tr></thead>
+        <tbody>
+<?php foreach ($filasAnio as $f): ?>
+            <tr><td class="dia"><?= $f['DIA'] !== null ? V::e($f['DIA']) : '' ?></td><td class="p"><a href="<?= V::e($hrefHdad($f)) ?>"><?= V::e($f['HERMANDAD']) ?></a></td><td class="s"><a href="<?= V::e('/acompanamientos/' . S::slugify((string) $f['LOCALIDAD'])) ?>"><?= V::e($f['LOCALIDAD_NOMBRE']) ?></a></td></tr>
+<?php endforeach; ?>
+        </tbody>
+    </table>
+<?php endforeach; ?>
+    </div>
+<?php endif; ?>
 </section>
 <?php endif; ?>
 
